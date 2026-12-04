@@ -7,40 +7,36 @@ const PORT = process.env.PORT || 3000;
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 
-app.post('/api/generate', async (req, res) => {
+app.post('/api/engineer', async (req, res) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return res.status(500).json({ error: 'مفتاح GEMINI_API_KEY غير مضاف في إعدادات Render.' });
   }
 
-  const { topic, platform, tone, duration } = req.body;
-  if (!topic || !topic.trim()) {
-    return res.status(400).json({ error: 'يرجى كتابة فكرة الفيديو أولاً.' });
+  const { idea, category, lang, level } = req.body;
+  if (!idea || !idea.trim()) {
+    return res.status(400).json({ error: 'يرجى كتابة فكرتك أولاً.' });
   }
 
-  const prompt = `أنت كاتب محتوى محترف متخصص في فيديوهات ${platform} الفيروسية.
-اكتب خطة فيديو قصير باللغة العربية الواضحة والجذابة حول الفكرة التالية:
-- الفكرة: ${topic}
-- المنصة: ${platform}
-- الأسلوب: ${tone}
-- المدة: ${duration}
+  const prompt = `أنت خبير عالمي في هندسة الأوامر (Prompt Engineering) لجميع نماذج الذكاء الاصطناعي.
+المستخدم لديه فكرة بسيطة ويريد تحويلها إلى أمر (Prompt) احترافي خارق.
 
-نسّق الإجابة بشكل منظم وبدون رموز نجمية (**) كالتالي:
-🔥 3 هوكات نارية (اختر واحداً لأول 3 ثوانٍ):
-1. ...
-2. ...
-3. ...
+تفاصيل الطلب:
+- الفكرة: ${idea}
+- المجال المستهدف: ${category}
+- لغة الأمر المطلوب إخراجه: ${lang}
+- مستوى التفصيل: ${level}
 
-🎬 السكريبت الكامل:
-- البداية (0-3 ثوانٍ): ...
-- المحتوى الرئيسي: ...
-- الخاتمة والدعوة للتفاعل (CTA): ...
+المطلوب منك:
+1. أعد صياغة الفكرة إلى أمر احترافي متكامل يتضمن: الدور (Role)، السياق، التعليمات الدقيقة، وشكل المخرجات المطلوب. (إذا كان المجال توليد صور، أضف تفاصيل الإضاءة، الزاوية، الجودة، والأسلوب الفني).
+2. التزم أن يكون نص الأمر نفسه بلغة "${lang}" التي اختارها المستخدم.
+3. نسّق إجابتك بوضوح بدون استخدام علامات النجمة (**) كالتالي:
 
-🎥 نصيحة تصوير سريعة:
-...
+⚡ الأمر الاحترافي الجاهز:
+[ضع هنا الأمر الكامل جاهزاً للنسخ مباشرة]
 
-📝 الكابشن والهاشتاغات:
-...`;
+🎯 نقاط القوة في هذا الأمر:
+- [اشرح باختصار شديد في نقطتين باللغة العربية لماذا سيعطي هذا الأمر نتيجة ممتازة، وما الذي يمكن للمستخدم تعديله داخل الأقواس إن وُجدت].`;
 
   const models = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash'];
   let lastError = 'تعذر الاتصال بخدمة الذكاء الاصطناعي.';
@@ -57,7 +53,7 @@ app.post('/api/generate', async (req, res) => {
           },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.9 }
+            generationConfig: { temperature: 0.8 }
           })
         }
       );
