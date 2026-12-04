@@ -3,119 +3,191 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AURA PROMPT | استوديو هندسة الأوامر</title>
+  <title>NOVA AI | استوديو الذكاء التفاعلي</title>
   <style>
     :root {
-      --bg: #050507;
-      --card: #0c0d12;
-      --border: rgba(212, 175, 55, 0.22);
-      --gold: #d4af37;
-      --gold-light: #f3d576;
-      --text: #f4f4f5;
-      --muted: #9ca3af;
+      --bg: #030306;
+      --panel: rgba(14, 15, 24, 0.82);
+      --cyan: #00f5d4;
+      --violet: #8b5cf6;
+      --pink: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at top center, rgba(212, 175, 55, 0.08), var(--bg) 55%);
       background-color: var(--bg);
       color: var(--text);
-      padding: 28px 16px 48px;
+      padding: 28px 16px 56px;
       display: flex;
       justify-content: center;
+      overflow-x: hidden;
+      position: relative;
     }
-    .wrap { max-width: 740px; width: 100%; }
-    header { text-align: center; margin-bottom: 30px; }
-    .logo {
-      display: inline-block;
-      font-size: 0.78rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--gold-light);
-      border: 1px solid var(--border);
-      background: rgba(212, 175, 55, 0.06);
+
+    /* خلفية توهج حي متحرك */
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.35;
+      z-index: -1;
+      animation: floatOrb 10s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 320px; height: 320px; background: var(--violet); top: -80px; right: -60px; }
+    .orb-2 { width: 280px; height: 280px; background: var(--cyan); bottom: -80px; left: -60px; animation-delay: 2s; }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(25px, 30px) scale(1.12); }
+    }
+
+    .wrap { max-width: 760px; width: 100%; }
+
+    header { text-align: center; margin-bottom: 26px; }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       padding: 6px 16px;
       border-radius: 999px;
+      background: rgba(0, 245, 212, 0.08);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      color: var(--cyan);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
       margin-bottom: 14px;
+      box-shadow: 0 0 20px rgba(0, 245, 212, 0.2);
     }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
     h1 {
-      font-size: 2rem;
-      font-weight: 800;
+      font-size: 2.1rem;
+      font-weight: 900;
       margin-bottom: 10px;
-      background: linear-gradient(135deg, #ffffff 30%, var(--gold-light) 100%);
+      background: linear-gradient(90deg, #ffffff, var(--cyan), #c084fc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     header p { color: var(--muted); font-size: 0.96rem; line-height: 1.6; }
 
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-      margin-bottom: 20px;
-    }
-
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    /* تبويبات الأدوات */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
       margin-bottom: 18px;
     }
-    .preset-btn {
+    .tab-btn {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.1);
       color: var(--muted);
-      padding: 6px 12px;
+      padding: 14px 12px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 245, 212, 0.14), rgba(139, 92, 246, 0.18));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(0, 245, 212, 0.18);
+    }
+
+    .panel {
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      margin-bottom: 20px;
+      transition: border-color 0.3s;
+    }
+    .panel:focus-within {
+      border-color: rgba(0, 245, 212, 0.45);
+    }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .preset {
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #ddd6fe;
+      padding: 6px 13px;
       border-radius: 999px;
       font-size: 0.82rem;
       cursor: pointer;
       transition: all 0.2s;
     }
-    .preset-btn:hover {
-      border-color: var(--gold);
-      color: var(--gold-light);
+    .preset:hover {
+      background: rgba(0, 245, 212, 0.16);
+      border-color: var(--cyan);
+      color: #fff;
+      transform: translateY(-1px);
     }
 
-    label { display: block; font-size: 0.9rem; color: #d1d5db; margin-bottom: 8px; font-weight: 600; }
+    label { display: block; font-size: 0.9rem; color: #e2e8f0; margin-bottom: 8px; font-weight: 600; }
     textarea, select {
       width: 100%;
-      background: #07080b;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 6, 10, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: var(--text);
       border-radius: 12px;
       padding: 13px 14px;
       font-size: 0.98rem;
       margin-bottom: 16px;
       outline: none;
-      transition: border-color 0.2s;
+      transition: all 0.2s;
     }
-    textarea:focus, select:focus { border-color: var(--gold); }
+    textarea:focus, select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.15);
+    }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 12px;
     }
 
-    .btn-gold {
+    /* زر متوهج متحرك */
+    .btn-neon {
       width: 100%;
       padding: 15px;
       border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-light));
-      color: #050507;
-      font-size: 1.02rem;
-      font-weight: 800;
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
+      background-size: 200% auto;
+      color: #030306;
+      font-size: 1.05rem;
+      font-weight: 900;
       cursor: pointer;
-      transition: transform 0.15s, opacity 0.2s;
+      box-shadow: 0 0 28px rgba(0, 245, 212, 0.35);
+      transition: all 0.3s ease;
     }
-    .btn-gold:hover { opacity: 0.94; }
-    .btn-gold:active { transform: scale(0.99); }
-    .btn-gold:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-neon:hover {
+      background-position: right center;
+      box-shadow: 0 0 38px rgba(139, 92, 246, 0.55);
+      transform: translateY(-1px);
+    }
+    .btn-neon:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
-    .result-panel { display: none; }
+    .result-panel {
+      display: none;
+      border-color: rgba(0, 245, 212, 0.35);
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
     .result-top {
       display: flex;
       justify-content: space-between;
@@ -124,45 +196,55 @@
       padding-bottom: 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .result-title { color: var(--gold-light); font-weight: 700; font-size: 1rem; }
+    .result-title { color: var(--cyan); font-weight: 800; font-size: 1rem; }
     .copy-btn {
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid var(--border);
-      color: var(--gold-light);
-      padding: 6px 14px;
-      border-radius: 8px;
+      background: rgba(0, 245, 212, 0.12);
+      border: 1px solid rgba(0, 245, 212, 0.4);
+      color: var(--cyan);
+      padding: 7px 15px;
+      border-radius: 9px;
       font-size: 0.85rem;
+      font-weight: 700;
       cursor: pointer;
     }
-    .output {
-      white-space: pre-wrap;
-      line-height: 1.85;
-      color: #e5e7eb;
-      font-size: 0.97rem;
-    }
-    .error { color: #f87171; text-align: center; margin-top: 12px; font-size: 0.92rem; }
+    .output { white-space: pre-wrap; line-height: 1.85; color: #f1f5f9; font-size: 0.97rem; }
+    .error { color: #fb7185; text-align: center; margin-top: 12px; font-size: 0.92rem; font-weight: 600; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
   <div class="wrap">
     <header>
-      <div class="logo">AURA PROMPT STUDIO</div>
-      <h1>حـوّل فكرتك البسيطة إلى أمر ذكي خارق</h1>
-      <p>أداة متخصصة في هندسة الأوامر تمنحك أدق وأقوى النتائج في المحادثة، الصور، البرمجة، والتسويق.</p>
+      <div class="brand-pill"><span class="dot"></span> NOVA AI STUDIO</div>
+      <h1>عقل ذكي يصنع لك الأوامر والخطط</h1>
+      <p>حوّل أي جملة بسيطة إلى Prompt أسطوري، أو اصنع خطة عمل كاملة لأي هدف في ثوانٍ.</p>
     </header>
 
+    <div class="tabs">
+      <button class="tab-btn active" id="tabPrompt" onclick="switchMode('prompt')">⚡ صانع الأوامر الأسطورية</button>
+      <button class="tab-btn" id="tabPlan" onclick="switchMode('blueprint')">🚀 مُخطط الأهداف الفوري</button>
+    </div>
+
     <div class="panel">
-      <label>أمثلة سريعة للتجربة:</label>
-      <div class="presets">
-        <button class="preset-btn" onclick="usePreset('تصميم شعار فخم لشركة عطور باللون الأسود والذهبي', 'توليد صور احترافية (Midjourney / AI Art)', 'الإنجليزية')">شعار فخم بالذكاء الاصطناعي</button>
-        <button class="preset-btn" onclick="usePreset('أريد خطة تسويق لبيع منتجات رقمية على إنستغرام بميزانية صفر', 'تسويق وإعلانات ومحتوى', 'العربية')">خطة تسويق مجانية</button>
-        <button class="preset-btn" onclick="usePreset('كتابة صفحة هبوط احترافية لمتجر إلكتروني متجاوبة مع الهاتف', 'برمجة وتطوير مواقع وتطبيقات', 'الإنجليزية')">كود صفحة هبوط</button>
+      <div id="promptPresets" class="presets">
+        <button class="preset" onclick="fillInput('صورة سيارة رياضية سوداء في شوارع طوكيو الممطرة ليلاً')">سيارة نيون في طوكيو</button>
+        <button class="preset" onclick="fillInput('أريد أن أتعلم البرمجة من الصفر وأصنع أول موقع لي')">خطة تعلم البرمجة</button>
+        <button class="preset" onclick="fillInput('إعلان جذاب لبيع ساعة ذكية بأسلوب مشوق')">إعلان ساعة ذكية</button>
       </div>
 
-      <label for="idea">اكتب فكرتك بأبسط طريقة:</label>
-      <textarea id="idea" rows="3" placeholder="مثال: أريد صورة لسيارة رياضية وسط مدينة مستقبلية ليلاً تحت المطر..."></textarea>
+      <div id="planPresets" class="presets hidden">
+        <button class="preset" onclick="fillInput('أريد إطلاق متجر إلكتروني مجاني من الهاتف وتحقيق أول مبيعة')">إطلاق متجر مجاني</button>
+        <button class="preset" onclick="fillInput('أريد الوصول إلى 10 آلاف متابع على تيك توك في شهر')">نمو حساب تيك توك</button>
+        <button class="preset" onclick="fillInput('تنظيم وقتي للمذاكرة والعمل معاً بدون ضغط')">تنظيم الوقت</button>
+      </div>
 
-      <div class="grid">
+      <label id="ideaLabel" for="idea">اكتب جملتك البسيطة لتتحول إلى Prompt أسطوري:</label>
+      <textarea id="idea" rows="3" placeholder="مثال: أريد تصميم شعار فخم لقناة ألعاب..."></textarea>
+
+      <div id="promptOptions" class="grid">
         <div>
           <label for="category">المجال</label>
           <select id="category">
@@ -180,22 +262,41 @@
           </select>
         </div>
         <div>
-          <label for="level">قوة التفصيل</label>
+          <label for="level">القوة</label>
           <select id="level">
             <option value="احترافي متوازن">احترافي متوازن</option>
-            <option value="خبير شامل ومفصل جداً">خبير شامل ومفصل جداً</option>
+            <option value="خبير شامل ومفصل جداً">خبير أسطوري مفصل</option>
             <option value="مختصر ومركز">مختصر ومركز</option>
           </select>
         </div>
       </div>
 
-      <button id="goBtn" class="btn-gold" onclick="buildPrompt()">هندسة الأمر الاحترافي الآن</button>
+      <div id="planOptions" class="grid hidden">
+        <div>
+          <label for="goalTime">المدة المستهدفة</label>
+          <select id="goalTime">
+            <option value="أسبوع واحد (خطة سريعة)">أسبوع واحد</option>
+            <option value="شهر كامل">شهر كامل</option>
+            <option value="3 أشهر">3 أشهر</option>
+            <option value="مرن حسب التفرغ">مرن</option>
+          </select>
+        </div>
+        <div>
+          <label for="planLevel">عمق الخطة</label>
+          <select id="planLevel">
+            <option value="احترافي متوازن">متوازن وعملي</option>
+            <option value="مفصل جداً خطوة بخطوة">مفصل جداً</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="goBtn" class="btn-neon" onclick="runAI()">اصنع الأمر الأسطوري الآن ⚡</button>
       <div id="err" class="error"></div>
     </div>
 
     <div id="resPanel" class="panel result-panel">
       <div class="result-top">
-        <span class="result-title">الأمر الجاهز للاستخدام</span>
+        <span class="result-title" id="resTitle">النتيجة الجاهزة</span>
         <button class="copy-btn" onclick="copyOut()">نسخ النتيجة</button>
       </div>
       <div id="out" class="output"></div>
@@ -203,17 +304,40 @@
   </div>
 
   <script>
-    function usePreset(text, cat, lng) {
-      document.getElementById('idea').value = text;
-      document.getElementById('category').value = cat;
-      document.getElementById('lang').value = lng;
+    let currentMode = 'prompt';
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tabPrompt').classList.toggle('active', mode === 'prompt');
+      document.getElementById('tabPlan').classList.toggle('active', mode === 'blueprint');
+      document.getElementById('promptOptions').classList.toggle('hidden', mode !== 'prompt');
+      document.getElementById('promptPresets').classList.toggle('hidden', mode !== 'prompt');
+      document.getElementById('planOptions').classList.toggle('hidden', mode !== 'blueprint');
+      document.getElementById('planPresets').classList.toggle('hidden', mode !== 'blueprint');
+
+      const label = document.getElementById('ideaLabel');
+      const textarea = document.getElementById('idea');
+      const btn = document.getElementById('goBtn');
+
+      if (mode === 'prompt') {
+        label.textContent = 'اكتب جملتك البسيطة لتتحول إلى Prompt أسطوري:';
+        textarea.placeholder = 'مثال: أريد تصميم شعار فخم لقناة ألعاب...';
+        btn.textContent = 'اصنع الأمر الأسطوري الآن ⚡';
+      } else {
+        label.textContent = 'ما الهدف أو المشروع الذي تريد خطة له؟';
+        textarea.placeholder = 'مثال: أريد بناء مشروع دخل إضافي بمهارة التصميم...';
+        btn.textContent = 'ابنِ خطة العمل الفورية 🚀';
+      }
+      document.getElementById('resPanel').style.display = 'none';
+      document.getElementById('err').textContent = '';
     }
 
-    async function buildPrompt() {
+    function fillInput(text) {
+      document.getElementById('idea').value = text;
+    }
+
+    async function runAI() {
       const idea = document.getElementById('idea').value.trim();
-      const category = document.getElementById('category').value;
-      const lang = document.getElementById('lang').value;
-      const level = document.getElementById('level').value;
       const btn = document.getElementById('goBtn');
       const err = document.getElementById('err');
       const resPanel = document.getElementById('resPanel');
@@ -225,35 +349,46 @@
         return;
       }
 
+      const payload = {
+        mode: currentMode,
+        idea,
+        category: document.getElementById('category').value,
+        lang: document.getElementById('lang').value,
+        level: currentMode === 'prompt' ? document.getElementById('level').value : document.getElementById('planLevel').value,
+        goalTime: document.getElementById('goalTime').value
+      };
+
       btn.disabled = true;
-      btn.textContent = 'جاري صياغة الأمر الاحترافي...';
+      btn.textContent = currentMode === 'prompt' ? 'جاري هندسة الأمر الأسطوري...' : 'جاري رسم خطة العمل...';
       resPanel.style.display = 'none';
 
       try {
-        const res = await fetch('/api/engineer', {
+        const res = await fetch('/api/ai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idea, category, lang, level })
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
         if (!res.ok) {
           err.textContent = data.error || 'حدث خطأ أثناء المعالجة.';
         } else {
           out.textContent = data.result;
+          document.getElementById('resTitle').textContent = currentMode === 'prompt' ? '⚡ الأمر الأسطوري الجاهز' : '🚀 خطة التنفيذ الخاصة بك';
           resPanel.style.display = 'block';
+          resPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       } catch (e) {
         err.textContent = 'تعذر الاتصال بالخادم، حاول مجدداً.';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'هندسة الأمر الاحترافي الآن';
+        btn.textContent = currentMode === 'prompt' ? 'اصنع الأمر الأسطوري الآن ⚡' : 'ابنِ خطة العمل الفورية 🚀';
       }
     }
 
     function copyOut() {
       navigator.clipboard.writeText(document.getElementById('out').textContent);
       const btn = document.querySelector('.copy-btn');
-      btn.textContent = 'تم النسخ!';
+      btn.textContent = 'تم النسخ ✓';
       setTimeout(() => btn.textContent = 'نسخ النتيجة', 2000);
     }
   </script>
