@@ -9,8 +9,8 @@
       --bg: #0b0d12;
       --sidebar: #11141c;
       --surface: #181c26;
-      --surface-hover: #212634;
-      --border: rgba(255, 255, 255, 0.08);
+      --surface-hover: #222836;
+      --border: rgba(255, 255, 255, 0.09);
       --accent: #4f9cf9;
       --accent-2: #a855f7;
       --text: #eef2f6;
@@ -69,8 +69,8 @@
     }
     .history-item:hover, .history-item.active { background: var(--surface); color: #fff; }
     .history-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
-    .del-chat { color: var(--muted); font-size: 0.8rem; padding: 2px 6px; border-radius: 6px; }
-    .del-chat:hover { color: #f87171; background: rgba(248,113,113,0.1); }
+    .del-chat { color: var(--muted); font-size: 0.85rem; padding: 2px 6px; border-radius: 6px; }
+    .del-chat:hover { color: #f87171; background: rgba(248,113,113,0.12); }
 
     .main {
       flex: 1;
@@ -99,11 +99,11 @@
       padding: 4px 8px;
     }
     .spark {
-      width: 26px; height: 26px; border-radius: 8px;
+      width: 28px; height: 28px; border-radius: 9px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.9rem; color: #fff;
-      box-shadow: 0 0 16px rgba(79, 156, 249, 0.35);
+      font-weight: 900; font-size: 0.95rem; color: #fff;
+      box-shadow: 0 0 18px rgba(79, 156, 249, 0.4);
     }
     .brand-name { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.5px; }
 
@@ -117,7 +117,7 @@
     }
     .welcome {
       margin: auto;
-      max-width: 620px;
+      max-width: 640px;
       width: 100%;
       text-align: center;
       padding: 20px 10px;
@@ -130,7 +130,7 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .welcome p { color: var(--muted); margin-bottom: 24px; font-size: 0.95rem; }
+    .welcome p { color: var(--muted); margin-bottom: 24px; font-size: 0.96rem; }
     .suggestions {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -225,6 +225,14 @@
       border-radius: 6px;
       font-size: 0.74rem;
       cursor: pointer;
+    }
+    code.inline-code {
+      background: rgba(255,255,255,0.08);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.88em;
+      direction: ltr;
+      display: inline-block;
     }
 
     .composer-wrap {
@@ -359,7 +367,13 @@
   </main>
 
   <script>
-    let chats = JSON.parse(localStorage.getItem('iyed_ai_chats') || '[]');
+    let chats = [];
+    try {
+      chats = JSON.parse(localStorage.getItem('iyed_ai_chats') || '[]');
+    } catch (e) {
+      chats = [];
+    }
+
     let currentChatId = null;
     let attachedImage = null;
     let recognition = null;
@@ -386,10 +400,10 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = function () {
         const result = reader.result;
         const base64 = result.split(',')[1];
-        attachedImage = { dataUrl: result, base64, mime: file.type };
+        attachedImage = { dataUrl: result, base64: base64, mime: file.type };
         document.getElementById('imgPreview').src = result;
         document.getElementById('imgPreviewWrap').style.display = 'flex';
       };
@@ -416,12 +430,125 @@
       recognition = new SpeechRec();
       recognition.lang = 'ar-SA';
       recognition.interimResults = false;
-      recognition.onstart = () => { isRecording = true; btn.classList.add('recording'); };
-      recognition.onend = () => { isRecording = false; btn.classList.remove('recording'); };
-      recognition.onresult = (event) => {
+      recognition.onstart = function () { isRecording = true; btn.classList.add('recording'); };
+      recognition.onend = function () { isRecording = false; btn.classList.remove('recording'); };
+      recognition.onresult = function (event) {
         const transcript = event.results[0][0].transcript;
         const box = document.getElementById('msgInput');
         box.value = (box.value ? box.value + ' ' : '') + transcript;
         autoResize(box);
       };
       recognition.start();
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const fenceRegex = new RegExp('\\x60\\x60\\x60[\\s\\S]*?\\x60\\x60\\x60', 'g');
+      const utter = new SpeechSynthesisUtterance(text.replace(fenceRegex, ''));
+      utter.lang = 'ar-SA';
+      window.speechSynthesis.speak(utter);
+    }
+
+    function formatMessage(text) {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      const codeBlockRegex = new RegExp('\\x60\\x60\\x60(\\w*)\\n?([\\s\\S]*?)\\x60\\x60\\x60', 'g');
+      const inlineCodeRegex = new RegExp('\\x60([^\\x60]+)\\x60', 'g');
+      return escaped
+        .replace(codeBlockRegex, function (_, lang, code) {
+          return '<pre><button class="code-copy" onclick="copyCode(this)">نسخ</button><code>' + code.trim() + '</code></pre>';
+        })
+        .replace(inlineCodeRegex, '<code class="inline-code">$1</code>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function copyCode(btn) {
+      const code = btn.nextElementSibling.textContent;
+      navigator.clipboard.writeText(code);
+      btn.textContent = 'تم النسخ';
+      setTimeout(function () { btn.textContent = 'نسخ'; }, 1800);
+    }
+
+    function saveChats() {
+      try {
+        localStorage.setItem('iyed_ai_chats', JSON.stringify(chats.slice(0, 20)));
+      } catch (e) {}
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
+      chats.forEach(function (chat) {
+        const row = document.createElement('button');
+        row.className = 'history-item' + (chat.id === currentChatId ? ' active' : '');
+        row.onclick = function () { loadChat(chat.id); };
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'history-title';
+        titleSpan.textContent = chat.title;
+
+        const delSpan = document.createElement('span');
+        delSpan.className = 'del-chat';
+        delSpan.textContent = '✕';
+        delSpan.onclick = function (e) { deleteChat(e, chat.id); };
+
+        row.appendChild(titleSpan);
+        row.appendChild(delSpan);
+        list.appendChild(row);
+      });
+    }
+
+    function deleteChat(e, id) {
+      e.stopPropagation();
+      chats = chats.filter(function (c) { return c.id !== id; });
+      if (currentChatId === id) startNewChat();
+      else saveChats();
+    }
+
+    function startNewChat() {
+      currentChatId = null;
+      renderMessages([]);
+      renderHistory();
+      if (window.innerWidth <= 768 && document.getElementById('sidebar').classList.contains('open')) {
+        toggleSidebar();
+      }
+    }
+
+    function loadChat(id) {
+      currentChatId = id;
+      const chat = chats.find(function (c) { return c.id === id; });
+      renderMessages(chat ? chat.messages : []);
+      renderHistory();
+      if (window.innerWidth <= 768) toggleSidebar();
+    }
+
+    function quickAsk(text) {
+      document.getElementById('msgInput').value = text;
+      sendMessage();
+    }
+
+    function renderMessages(messages) {
+      const area = document.getElementById('chatArea');
+      if (!messages.length) {
+        area.innerHTML =
+          '<div class="welcome">' +
+            '<h1>كيف يمكنني مساعدتك اليوم؟</h1>' +
+            '<p>أنا IYED AI — اسألني أي شيء، أرسل صورة لتحليلها، أو اطلب مني رسم أي صورة.</p>' +
+            '<div class="suggestions">' +
+              '<div class="sug-card" onclick="quickAsk(\'اشرح لي كيف أبدأ تعلم البرمجة من الصفر\')">اشرح لي كيف أبدأ تعلم البرمجة من الصفر</div>' +
+              '<div class="sug-card" onclick="quickAsk(\'ارسم لي سيارة رياضية سوداء تحت أضواء النيون ليلاً\')">ارسم لي سيارة رياضية تحت أضواء النيون</div>' +
+              '<div class="sug-card" onclick="quickAsk(\'اكتب لي كود صفحة ويب بسيطة وجميلة\')">اكتب لي كود صفحة ويب بسيطة</div>' +
+              '<div class="sug-card" onclick="quickAsk(\'أعطني 5 أفكار مشاريع ذكاء اصطناعي مميزة\')">أفكار مشاريع ذكاء اصطناعي مميزة</div>' +
+            '</div>' +
+          '</div>';
+        return;
+      }
+
+      area.innerHTML = '';
+      messages.forEach(function (m) {
+        const row = document.createElement('div');
