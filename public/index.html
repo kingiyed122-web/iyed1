@@ -552,3 +552,123 @@
       area.innerHTML = '';
       messages.forEach(function (m) {
         const row = document.createElement('div');
+        row.className = 'msg-row ' + (m.role === 'user' ? 'user' : 'model');
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.innerHTML = formatMessage(m.text || '');
+
+        if (m.imageDataUrl || m.imageUrl) {
+          const img = document.createElement('img');
+          img.className = 'msg-img';
+          img.src = m.imageDataUrl || m.imageUrl;
+          bubble.appendChild(img);
+        }
+
+        row.appendChild(bubble);
+
+        if (m.role === 'model') {
+          const actions = document.createElement('div');
+          actions.className = 'msg-actions';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'mini-btn';
+          copyBtn.textContent = 'نسخ';
+          copyBtn.onclick = function () {
+            navigator.clipboard.writeText(m.text || '');
+            copyBtn.textContent = 'تم النسخ';
+            setTimeout(function () { copyBtn.textContent = 'نسخ'; }, 1500);
+          };
+          actions.appendChild(copyBtn);
+
+          const speakBtn = document.createElement('button');
+          speakBtn.className = 'mini-btn';
+          speakBtn.textContent = 'استماع';
+          speakBtn.onclick = function () { speakText(m.text || ''); };
+          actions.appendChild(speakBtn);
+
+          if (m.imageUrl) {
+            const dl = document.createElement('a');
+            dl.className = 'mini-btn';
+            dl.href = m.imageUrl;
+            dl.download = 'iyed-ai-image.png';
+            dl.target = '_blank';
+            dl.textContent = 'تحميل الصورة';
+            actions.appendChild(dl);
+          }
+
+          row.appendChild(actions);
+        }
+        area.appendChild(row);
+      });
+      area.scrollTop = area.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const box = document.getElementById('msgInput');
+      const text = box.value.trim();
+      if (!text && !attachedImage) return;
+
+      if (!currentChatId) {
+        currentChatId = Date.now().toString();
+        chats.unshift({ id: currentChatId, title: text || 'صورة', messages: [] });
+      }
+      const chat = chats.find(function (c) { return c.id === currentChatId; });
+
+      const userMsg = {
+        role: 'user',
+        text: text || 'حلل هذه الصورة',
+        imageBase64: attachedImage ? attachedImage.base64 : null,
+        imageMime: attachedImage ? attachedImage.mime : null,
+        imageDataUrl: attachedImage ? attachedImage.dataUrl : null
+      };
+
+      chat.messages.push(userMsg);
+      box.value = '';
+      box.style.height = 'auto';
+      clearAttachedImage();
+
+      renderMessages(chat.messages.concat([{ role: 'model', text: 'جاري التفكير...' }]));
+
+      const sendBtn = document.getElementById('sendBtn');
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: chat.messages.map(function (m) {
+              return {
+                role: m.role,
+                text: m.text,
+                imageBase64: m.imageBase64,
+                imageMime: m.imageMime
+              };
+            })
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          chat.messages.push({ role: 'model', text: 'حدث خطأ: ' + (data.error || 'حاول مجدداً') });
+        } else {
+          chat.messages.push({
+            role: 'model',
+            text: data.text || '',
+            imageUrl: data.imageUrl || null
+          });
+        }
+      } catch (e) {
+        chat.messages.push({ role: 'model', text: 'تعذر الاتصال بالخادم.' });
+      } finally {
+        sendBtn.disabled = false;
+        saveChats();
+        renderMessages(chat.messages);
+      }
+    }
+
+    renderHistory();
+    renderMessages([]);
+  </script>
+</body>
+</html>
