@@ -8,14 +8,14 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json({ limit: '15mb' }));
 
 async function callGemini(apiKey, contents, systemInstruction) {
-  const models = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash'];
+  const models = ['gemini-3.8-flash', 'gemini-2.5-flash'];
   let lastError = 'تعذر الاتصال بخدمة الذكاء الاصطناعي.';
 
   for (const model of models) {
     try {
       const body = {
         contents,
-        generationConfig: { temperature: 0.8 }
+        generationConfig: { temperature: 0.75 }
       };
       if (systemInstruction) {
         body.systemInstruction = { parts: [{ text: systemInstruction }] };
@@ -46,7 +46,34 @@ async function callGemini(apiKey, contents, systemInstruction) {
   return { error: lastError };
 }
 
-async function generateImageWithHorde(prompt) {
+async function generateImageFast(apiKey, engPrompt) {
+  const imageModels = ['gemini-3.1-flash-image-preview', 'gemini-2.5-flash-image'];
+  for (const model of imageModels) {
+    try {
+      const imgRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: engPrompt }] }],
+            generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+          })
+        }
+      );
+      const imgData = await imgRes.json();
+      const parts = imgData?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
+      if (imgRes.ok && imgPart) {
+        const mime = imgPart.inlineData.mimeType || 'image/png';
+        return `data:${mime};base64,${imgPart.inlineData.data}`;
+      }
+    } catch (_) {}
+  }
+
   const submitRes = await fetch('https://stablehorde.net/api/v2/generate/async', {
     method: 'POST',
     headers: {
@@ -54,13 +81,8 @@ async function generateImageWithHorde(prompt) {
       'apikey': '0000000000'
     },
     body: JSON.stringify({
-      prompt,
-      params: {
-        width: 512,
-        height: 512,
-        steps: 22,
-        n: 1
-      },
+      prompt: engPrompt,
+      params: { width: 512, height: 512, steps: 15, n: 1 },
       nsfw: false,
       censor_nsfw: true
     })
@@ -68,12 +90,12 @@ async function generateImageWithHorde(prompt) {
 
   const submitData = await submitRes.json();
   if (!submitRes.ok || !submitData.id) {
-    throw new Error(submitData.message || 'تعذر بدء توليد الصورة.');
+    throw new Error(submitData.message || 'تعذر بدء صناعة الصورة.');
   }
 
   const id = submitData.id;
-  for (let i = 0; i < 25; i++) {
-    await new Promise(r => setTimeout(r, 2000));
+  for (let i = 0; i < 14; i++) {
+    await new Promise(r => setTimeout(r, 1800));
     const statusRes = await fetch(`https://stablehorde.net/api/v2/generate/status/${id}`);
     const statusData = await statusRes.json();
     if (statusData.done && statusData.generations && statusData.generations[0]) {
@@ -81,10 +103,10 @@ async function generateImageWithHorde(prompt) {
       return img.startsWith('http') ? img : `data:image/webp;base64,${img}`;
     }
     if (statusData.faulted) {
-      throw new Error('فشل توليد الصورة، حاول بوصف آخر.');
+      throw new Error('تعذر توليد هذه الصورة، جرب وصفاً أبسط.');
     }
   }
-  throw new Error('استغرق توليد الصورة وقتاً طويلاً، حاول مجدداً.');
+  throw new Error('خادم الصور المجاني مزدحم حالياً، أعد المحاولة بعد لحظات.');
 }
 
 app.post('/api/chat', async (req, res) => {
@@ -93,66 +115,16 @@ app.post('/api/chat', async (req, res) => {
     return res.status(500).json({ error: 'مفتاح GEMINI_API_KEY غير موجود في إعدادات Render.' });
   }
 
-  const { mode, messages } = req.body;
+  const { messages } = req.body;
   if (!Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({ error: 'أرسل رسالة أولاً.' });
   }
 
-  const lastMsg = messages[messages.length - 1];
+  const sysPrompt = `أنت IYED AI، مساعد ذكاء اصطناعي شامل، سريع، وذكي. تساعد المستخدم في كل شيء: الإجابة على الأسئلة، البرمجة، تحليل الصور المرفوعة، الكتابة، الأفكار، وكل ما يطلبه.
+قاعدة خاصة بالصور: إذا طلب المستخدم صراحةً رسم أو إنشاء أو توليد صورة جديدة (وليس تحليل صورة مرفوعة)، يجب أن ترد فقط بهذه الصيغة في سطر واحد بدون أي كلام إضافي:
+GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل للصورة المطلوبة>
 
-  if (mode === 'image') {
-    const rawIdea = lastMsg.text || '';
-    if (!rawIdea.trim()) {
-      return res.status(400).json({ error: 'اكتب وصف الصورة التي تريدها.' });
-    }
-
-    const trans = await callGemini(apiKey, [{
-      role: 'user',
-      parts: [{ text: `Translate and enhance this image request into a clean, detailed English prompt (max 35 words). Request: "${rawIdea}". Return ONLY the English prompt.` }]
-    }]);
-    const engPrompt = trans.text ? trans.text.trim() : rawIdea;
-
-    const imageModels = ['gemini-3.1-flash-image-preview', 'gemini-2.5-flash-image'];
-    for (const model of imageModels) {
-      try {
-        const imgRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey
-            },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: engPrompt }] }],
-              generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
-            })
-          }
-        );
-        const imgData = await imgRes.json();
-        const parts = imgData?.candidates?.[0]?.content?.parts || [];
-        const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
-        if (imgRes.ok && imgPart) {
-          const mime = imgPart.inlineData.mimeType || 'image/png';
-          return res.json({ imageUrl: `data:${mime};base64,${imgPart.inlineData.data}`, text: `تم تصميم الصورة: ${rawIdea}` });
-        }
-      } catch (_) {}
-    }
-
-    try {
-      const hordeUrl = await generateImageWithHorde(engPrompt);
-      return res.json({ imageUrl: hordeUrl, text: `تم تصميم الصورة: ${rawIdea}` });
-    } catch (err) {
-      return res.status(500).json({ error: err.message });
-    }
-  }
-
-  let sysPrompt = 'أنت IYED AI، مساعد ذكي سريع، دقيق، وودود يتحدث العربية بطلاقة. تجيب بوضوح واختصار مفيد، وتنظم إجاباتك بنقاط وأكواد واضحة عند الحاجة.';
-  if (mode === 'prompt') {
-    sysPrompt = 'أنت IYED AI في وضع هندسة الأوامر. حوّل أي جملة يكتبها المستخدم إلى Prompt احترافي متكامل وجاهز للنسخ، مع ذكر الدور والسياق والمخرجات المطلوبة، ثم أضف سطراً يوضح ما يمكن تعديله.';
-  } else if (mode === 'creators') {
-    sysPrompt = 'أنت IYED AI في وضع اكتشاف صناع المحتوى. عندما يذكر المستخدم مجالاً، اعرض له أفضل 6 صناع محتوى حقيقيين ومعروفين في هذا المجال (3 عرب و3 عالميين) مع ذكر المنصة الرئيسية وسبب تميز كل واحد في سطر واحد.';
-  }
+أما في أي طلب آخر، أجب بشكل طبيعي، واضح، وسريع بنفس لغة المستخدم.`;
 
   const contents = messages.slice(-12).map(m => {
     const parts = [];
@@ -171,9 +143,21 @@ app.post('/api/chat', async (req, res) => {
     };
   });
 
-  const result = await callGemini(apiKey, contents, sysPrompt);
-  if (result.error) return res.status(500).json({ error: result.error });
-  res.json({ text: result.text });
+  const aiResult = await callGemini(apiKey, contents, sysPrompt);
+  if (aiResult.error) return res.status(500).json({ error: aiResult.error });
+
+  const reply = aiResult.text.trim();
+  if (reply.startsWith('GENERATE_IMAGE:')) {
+    const engPrompt = reply.replace('GENERATE_IMAGE:', '').trim();
+    try {
+      const imageUrl = await generateImageFast(apiKey, engPrompt);
+      return res.json({ text: 'إليك الصورة التي طلبتها:', imageUrl });
+    } catch (err) {
+      return res.json({ text: err.message });
+    }
+  }
+
+  res.json({ text: reply });
 });
 
 app.get('*', (req, res) => {
