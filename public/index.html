@@ -3,56 +3,193 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>موقعي الأول | iyed1</title>
+  <title>صانع محتوى تيك توك وريلز بالذكاء الاصطناعي</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
+      background: radial-gradient(circle at top right, #1e1b4b, #090d16 60%);
       color: #f8fafc;
-      padding: 20px;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
     }
+    .container { max-width: 680px; width: 100%; }
+    header { text-align: center; margin-bottom: 28px; }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(37, 244, 238, 0.12);
+      border: 1px solid rgba(37, 244, 238, 0.35);
+      color: #25f4ee;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 1.9rem; margin-bottom: 8px; }
+    h1 span { color: #fe2c55; }
+    header p { color: #94a3b8; font-size: 0.95rem; }
     .card {
-      max-width: 520px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    label { display: block; margin-bottom: 8px; font-weight: 600; color: #e2e8f0; font-size: 0.95rem; }
+    textarea, select {
       width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 16px;
-      padding: 32px;
-      text-align: center;
-    }
-    h1 { font-size: 2rem; margin-bottom: 12px; color: #38bdf8; }
-    p { color: #cbd5e1; line-height: 1.7; margin-bottom: 24px; }
-    button {
-      background: #38bdf8;
-      color: #0f172a;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 12px 14px;
       font-size: 1rem;
-      font-weight: bold;
-      cursor: pointer;
+      margin-bottom: 16px;
+      outline: none;
     }
-    button:hover { background: #7dd3fc; }
-    #result { margin-top: 16px; color: #4ade80; font-weight: 600; }
+    textarea:focus, select:focus { border-color: #25f4ee; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .btn-main {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #fe2c55, #25f4ee);
+      color: #090d16;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result-box { display: none; }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .output {
+      white-space: pre-wrap;
+      line-height: 1.8;
+      color: #e2e8f0;
+      font-size: 0.98rem;
+    }
+    .error { color: #f87171; margin-top: 12px; text-align: center; font-size: 0.95rem; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>أهلاً بك في موقعي</h1>
-    <p>تم تشغيل الموقع بنجاح على Render عبر GitHub. يمكنك الآن تعديل التصميم وإضافة الصفحات التي تريدها.</p>
-    <button onclick="checkServer()">اختبر اتصال الخادم</button>
-    <div id="result"></div>
+  <div class="container">
+    <header>
+      <div class="badge">مدعوم بذكاء Gemini الحقيقي</div>
+      <h1>صانع سكريبتات <span>تيك توك وريلز</span></h1>
+      <p>اكتب فكرتك واحصل فوراً على هوكات نارية، سكريبت كامل، وهاشتاغات جاهزة.</p>
+    </header>
+
+    <div class="card">
+      <label for="topic">ما فكرة الفيديو أو الموضوع؟</label>
+      <textarea id="topic" rows="3" placeholder="مثال: 3 أخطاء يقع فيها المبتدئون في الجيم، أو مراجعة أرخص سماعة ألعاب..."></textarea>
+
+      <div class="grid">
+        <div>
+          <label for="platform">المنصة</label>
+          <select id="platform">
+            <option value="TikTok">TikTok</option>
+            <option value="Instagram Reels">Instagram Reels</option>
+            <option value="YouTube Shorts">YouTube Shorts</option>
+          </select>
+        </div>
+        <div>
+          <label for="tone">الأسلوب</label>
+          <select id="tone">
+            <option value="حماسي وسريع">حماسي وسريع</option>
+            <option value="تعليمي ومبسط">تعليمي ومبسط</option>
+            <option value="كوميدي وخفيف">كوميدي وخفيف</option>
+            <option value="غامض ومثير للفضول">غامض ومثير للفضول</option>
+          </select>
+        </div>
+        <div>
+          <label for="duration">المدة</label>
+          <select id="duration">
+            <option value="30 ثانية">30 ثانية</option>
+            <option value="15 ثانية">15 ثانية</option>
+            <option value="60 ثانية">60 ثانية</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="genBtn" class="btn-main" onclick="generateScript()">اصنع السكريبت الآن</button>
+      <div id="errorMsg" class="error"></div>
+    </div>
+
+    <div id="resultBox" class="card result-box">
+      <div class="result-header">
+        <strong>النتيجة الجاهزة:</strong>
+        <button class="btn-copy" onclick="copyText()">نسخ الكل</button>
+      </div>
+      <div id="output" class="output"></div>
+    </div>
   </div>
 
   <script>
-    async function checkServer() {
-      const res = await fetch('/api/status');
-      const data = await res.json();
-      document.getElementById('result').textContent = data.message;
+    async function generateScript() {
+      const topic = document.getElementById('topic').value.trim();
+      const platform = document.getElementById('platform').value;
+      const tone = document.getElementById('tone').value;
+      const duration = document.getElementById('duration').value;
+      const btn = document.getElementById('genBtn');
+      const errorMsg = document.getElementById('errorMsg');
+      const resultBox = document.getElementById('resultBox');
+      const output = document.getElementById('output');
+
+      errorMsg.textContent = '';
+      if (!topic) {
+        errorMsg.textContent = 'اكتب فكرة الفيديو أولاً!';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'جاري التفكير وكتابة السكريبت...';
+      resultBox.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, platform, tone, duration })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorMsg.textContent = data.error || 'حدث خطأ غير متوقع.';
+        } else {
+          output.textContent = data.result;
+          resultBox.style.display = 'block';
+        }
+      } catch (e) {
+        errorMsg.textContent = 'تعذر الاتصال بالخادم، حاول مرة أخرى.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'اصنع السكريبت الآن';
+      }
+    }
+
+    function copyText() {
+      const text = document.getElementById('output').textContent;
+      navigator.clipboard.writeText(text);
+      const btn = document.querySelector('.btn-copy');
+      btn.textContent = 'تم النسخ!';
+      setTimeout(() => btn.textContent = 'نسخ الكل', 2000);
     }
   </script>
 </body>
