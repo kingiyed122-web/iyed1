@@ -3,193 +3,258 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>صانع محتوى تيك توك وريلز بالذكاء الاصطناعي</title>
+  <title>AURA PROMPT | استوديو هندسة الأوامر</title>
   <style>
+    :root {
+      --bg: #050507;
+      --card: #0c0d12;
+      --border: rgba(212, 175, 55, 0.22);
+      --gold: #d4af37;
+      --gold-light: #f3d576;
+      --text: #f4f4f5;
+      --muted: #9ca3af;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at top right, #1e1b4b, #090d16 60%);
-      color: #f8fafc;
-      padding: 24px 16px;
+      background: radial-gradient(circle at top center, rgba(212, 175, 55, 0.08), var(--bg) 55%);
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 28px 16px 48px;
       display: flex;
       justify-content: center;
     }
-    .container { max-width: 680px; width: 100%; }
-    header { text-align: center; margin-bottom: 28px; }
-    .badge {
+    .wrap { max-width: 740px; width: 100%; }
+    header { text-align: center; margin-bottom: 30px; }
+    .logo {
       display: inline-block;
-      padding: 6px 14px;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      border: 1px solid var(--border);
+      background: rgba(212, 175, 55, 0.06);
+      padding: 6px 16px;
       border-radius: 999px;
-      background: rgba(37, 244, 238, 0.12);
-      border: 1px solid rgba(37, 244, 238, 0.35);
-      color: #25f4ee;
-      font-size: 0.85rem;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    h1 { font-size: 1.9rem; margin-bottom: 8px; }
-    h1 span { color: #fe2c55; }
-    header p { color: #94a3b8; font-size: 0.95rem; }
-    .card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 18px;
-      padding: 22px;
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 30%, var(--gold-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p { color: var(--muted); font-size: 0.96rem; line-height: 1.6; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
       margin-bottom: 20px;
     }
-    label { display: block; margin-bottom: 8px; font-weight: 600; color: #e2e8f0; font-size: 0.95rem; }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    label { display: block; font-size: 0.9rem; color: #d1d5db; margin-bottom: 8px; font-weight: 600; }
     textarea, select {
       width: 100%;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #f8fafc;
+      background: #07080b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
       border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 1rem;
+      padding: 13px 14px;
+      font-size: 0.98rem;
       margin-bottom: 16px;
       outline: none;
+      transition: border-color 0.2s;
     }
-    textarea:focus, select:focus { border-color: #25f4ee; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-    .btn-main {
+    textarea:focus, select:focus { border-color: var(--gold); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .btn-gold {
       width: 100%;
-      padding: 14px;
+      padding: 15px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(90deg, #fe2c55, #25f4ee);
-      color: #090d16;
-      font-size: 1.05rem;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: #050507;
+      font-size: 1.02rem;
       font-weight: 800;
       cursor: pointer;
-      transition: opacity 0.2s;
+      transition: transform 0.15s, opacity 0.2s;
     }
-    .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
-    .result-box { display: none; }
-    .result-header {
+    .btn-gold:hover { opacity: 0.94; }
+    .btn-gold:active { transform: scale(0.99); }
+    .btn-gold:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .result-panel { display: none; }
+    .result-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .btn-copy {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+    .result-title { color: var(--gold-light); font-weight: 700; font-size: 1rem; }
+    .copy-btn {
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--border);
+      color: var(--gold-light);
       padding: 6px 14px;
       border-radius: 8px;
-      cursor: pointer;
       font-size: 0.85rem;
+      cursor: pointer;
     }
     .output {
       white-space: pre-wrap;
-      line-height: 1.8;
-      color: #e2e8f0;
-      font-size: 0.98rem;
+      line-height: 1.85;
+      color: #e5e7eb;
+      font-size: 0.97rem;
     }
-    .error { color: #f87171; margin-top: 12px; text-align: center; font-size: 0.95rem; }
+    .error { color: #f87171; text-align: center; margin-top: 12px; font-size: 0.92rem; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wrap">
     <header>
-      <div class="badge">مدعوم بذكاء Gemini الحقيقي</div>
-      <h1>صانع سكريبتات <span>تيك توك وريلز</span></h1>
-      <p>اكتب فكرتك واحصل فوراً على هوكات نارية، سكريبت كامل، وهاشتاغات جاهزة.</p>
+      <div class="logo">AURA PROMPT STUDIO</div>
+      <h1>حـوّل فكرتك البسيطة إلى أمر ذكي خارق</h1>
+      <p>أداة متخصصة في هندسة الأوامر تمنحك أدق وأقوى النتائج في المحادثة، الصور، البرمجة، والتسويق.</p>
     </header>
 
-    <div class="card">
-      <label for="topic">ما فكرة الفيديو أو الموضوع؟</label>
-      <textarea id="topic" rows="3" placeholder="مثال: 3 أخطاء يقع فيها المبتدئون في الجيم، أو مراجعة أرخص سماعة ألعاب..."></textarea>
+    <div class="panel">
+      <label>أمثلة سريعة للتجربة:</label>
+      <div class="presets">
+        <button class="preset-btn" onclick="usePreset('تصميم شعار فخم لشركة عطور باللون الأسود والذهبي', 'توليد صور احترافية (Midjourney / AI Art)', 'الإنجليزية')">شعار فخم بالذكاء الاصطناعي</button>
+        <button class="preset-btn" onclick="usePreset('أريد خطة تسويق لبيع منتجات رقمية على إنستغرام بميزانية صفر', 'تسويق وإعلانات ومحتوى', 'العربية')">خطة تسويق مجانية</button>
+        <button class="preset-btn" onclick="usePreset('كتابة صفحة هبوط احترافية لمتجر إلكتروني متجاوبة مع الهاتف', 'برمجة وتطوير مواقع وتطبيقات', 'الإنجليزية')">كود صفحة هبوط</button>
+      </div>
+
+      <label for="idea">اكتب فكرتك بأبسط طريقة:</label>
+      <textarea id="idea" rows="3" placeholder="مثال: أريد صورة لسيارة رياضية وسط مدينة مستقبلية ليلاً تحت المطر..."></textarea>
 
       <div class="grid">
         <div>
-          <label for="platform">المنصة</label>
-          <select id="platform">
-            <option value="TikTok">TikTok</option>
-            <option value="Instagram Reels">Instagram Reels</option>
-            <option value="YouTube Shorts">YouTube Shorts</option>
+          <label for="category">المجال</label>
+          <select id="category">
+            <option value="نصوص وبحث ومحادثة (ChatGPT / Gemini)">نصوص وبحث ومحادثة</option>
+            <option value="توليد صور احترافية (Midjourney / AI Art)">توليد صور احترافية</option>
+            <option value="برمجة وتطوير مواقع وتطبيقات">برمجة وتطوير</option>
+            <option value="تسويق وإعلانات ومحتوى">تسويق ومحتوى</option>
           </select>
         </div>
         <div>
-          <label for="tone">الأسلوب</label>
-          <select id="tone">
-            <option value="حماسي وسريع">حماسي وسريع</option>
-            <option value="تعليمي ومبسط">تعليمي ومبسط</option>
-            <option value="كوميدي وخفيف">كوميدي وخفيف</option>
-            <option value="غامض ومثير للفضول">غامض ومثير للفضول</option>
+          <label for="lang">لغة الأمر الناتج</label>
+          <select id="lang">
+            <option value="العربية">العربية</option>
+            <option value="الإنجليزية">الإنجليزية (أقوى للصور والبرمجة)</option>
           </select>
         </div>
         <div>
-          <label for="duration">المدة</label>
-          <select id="duration">
-            <option value="30 ثانية">30 ثانية</option>
-            <option value="15 ثانية">15 ثانية</option>
-            <option value="60 ثانية">60 ثانية</option>
+          <label for="level">قوة التفصيل</label>
+          <select id="level">
+            <option value="احترافي متوازن">احترافي متوازن</option>
+            <option value="خبير شامل ومفصل جداً">خبير شامل ومفصل جداً</option>
+            <option value="مختصر ومركز">مختصر ومركز</option>
           </select>
         </div>
       </div>
 
-      <button id="genBtn" class="btn-main" onclick="generateScript()">اصنع السكريبت الآن</button>
-      <div id="errorMsg" class="error"></div>
+      <button id="goBtn" class="btn-gold" onclick="buildPrompt()">هندسة الأمر الاحترافي الآن</button>
+      <div id="err" class="error"></div>
     </div>
 
-    <div id="resultBox" class="card result-box">
-      <div class="result-header">
-        <strong>النتيجة الجاهزة:</strong>
-        <button class="btn-copy" onclick="copyText()">نسخ الكل</button>
+    <div id="resPanel" class="panel result-panel">
+      <div class="result-top">
+        <span class="result-title">الأمر الجاهز للاستخدام</span>
+        <button class="copy-btn" onclick="copyOut()">نسخ النتيجة</button>
       </div>
-      <div id="output" class="output"></div>
+      <div id="out" class="output"></div>
     </div>
   </div>
 
   <script>
-    async function generateScript() {
-      const topic = document.getElementById('topic').value.trim();
-      const platform = document.getElementById('platform').value;
-      const tone = document.getElementById('tone').value;
-      const duration = document.getElementById('duration').value;
-      const btn = document.getElementById('genBtn');
-      const errorMsg = document.getElementById('errorMsg');
-      const resultBox = document.getElementById('resultBox');
-      const output = document.getElementById('output');
+    function usePreset(text, cat, lng) {
+      document.getElementById('idea').value = text;
+      document.getElementById('category').value = cat;
+      document.getElementById('lang').value = lng;
+    }
 
-      errorMsg.textContent = '';
-      if (!topic) {
-        errorMsg.textContent = 'اكتب فكرة الفيديو أولاً!';
+    async function buildPrompt() {
+      const idea = document.getElementById('idea').value.trim();
+      const category = document.getElementById('category').value;
+      const lang = document.getElementById('lang').value;
+      const level = document.getElementById('level').value;
+      const btn = document.getElementById('goBtn');
+      const err = document.getElementById('err');
+      const resPanel = document.getElementById('resPanel');
+      const out = document.getElementById('out');
+
+      err.textContent = '';
+      if (!idea) {
+        err.textContent = 'اكتب فكرتك أولاً!';
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = 'جاري التفكير وكتابة السكريبت...';
-      resultBox.style.display = 'none';
+      btn.textContent = 'جاري صياغة الأمر الاحترافي...';
+      resPanel.style.display = 'none';
 
       try {
-        const res = await fetch('/api/generate', {
+        const res = await fetch('/api/engineer', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic, platform, tone, duration })
+          body: JSON.stringify({ idea, category, lang, level })
         });
         const data = await res.json();
-
         if (!res.ok) {
-          errorMsg.textContent = data.error || 'حدث خطأ غير متوقع.';
+          err.textContent = data.error || 'حدث خطأ أثناء المعالجة.';
         } else {
-          output.textContent = data.result;
-          resultBox.style.display = 'block';
+          out.textContent = data.result;
+          resPanel.style.display = 'block';
         }
       } catch (e) {
-        errorMsg.textContent = 'تعذر الاتصال بالخادم، حاول مرة أخرى.';
+        err.textContent = 'تعذر الاتصال بالخادم، حاول مجدداً.';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'اصنع السكريبت الآن';
+        btn.textContent = 'هندسة الأمر الاحترافي الآن';
       }
     }
 
-    function copyText() {
-      const text = document.getElementById('output').textContent;
-      navigator.clipboard.writeText(text);
-      const btn = document.querySelector('.btn-copy');
+    function copyOut() {
+      navigator.clipboard.writeText(document.getElementById('out').textContent);
+      const btn = document.querySelector('.copy-btn');
       btn.textContent = 'تم النسخ!';
-      setTimeout(() => btn.textContent = 'نسخ الكل', 2000);
+      setTimeout(() => btn.textContent = 'نسخ النتيجة', 2000);
     }
   </script>
 </body>
