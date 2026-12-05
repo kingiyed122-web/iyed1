@@ -7,161 +7,281 @@
   <script src="https://js.puter.com/v2/"></script>
   <style>
     :root {
-      --bg: #07080b;
-      --panel: #0e1117;
-      --card: #141923;
-      --border: rgba(255, 255, 255, 0.08);
-      --mint: #2dd4bf;
-      --amber: #f59e0b;
-      --text: #f3f4f6;
-      --muted: #8b95a5;
+      --bg: #04040a;
+      --panel: rgba(13, 15, 26, 0.86);
+      --card: rgba(22, 26, 42, 0.9);
+      --border: rgba(255, 255, 255, 0.1);
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --pink: #ec4899;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
       height: 100dvh;
-      background: radial-gradient(circle at top right, rgba(45, 212, 191, 0.09), transparent 45%),
-                  radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.07), transparent 45%),
-                  var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
     }
+
+    /* توهج خلفي متحرك */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.34;
+      z-index: -1;
+      pointer-events: none;
+      animation: floatOrb 9s ease-in-out infinite alternate;
+    }
+    .orb-a { width: 290px; height: 290px; background: var(--violet); top: -80px; right: -60px; }
+    .orb-b { width: 270px; height: 270px; background: var(--cyan); bottom: -80px; left: -60px; animation-delay: 2s; }
+    .orb-c { width: 200px; height: 200px; background: var(--pink); top: 45%; left: 30%; opacity: 0.14; animation-delay: 4s; }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(20px, 24px) scale(1.12); }
+    }
+
+    /* الشريط العلوي المتناسق */
     .topbar {
-      height: 52px; padding: 0 14px; display: flex; align-items: center;
-      justify-content: space-between; border-bottom: 1px solid var(--border);
-      background: rgba(7, 8, 11, 0.9); backdrop-filter: blur(10px);
+      height: 54px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(6, 7, 14, 0.85);
+      backdrop-filter: blur(16px);
+      z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .logo {
-      width: 26px; height: 26px; border-radius: 8px;
-      background: linear-gradient(135deg, var(--mint), var(--amber));
+      width: 28px; height: 28px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet), var(--pink));
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; color: #07080b; font-size: 0.85rem;
+      font-weight: 900; color: #fff; font-size: 0.9rem;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.55);
     }
-    .brand-name { font-weight: 800; font-size: 0.96rem; letter-spacing: 0.5px; }
+    .brand-name {
+      font-weight: 900; font-size: 0.92rem; letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
     .switcher {
-      display: flex; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 10px; padding: 3px; gap: 3px;
+      display: flex;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 2px;
     }
     .sw-btn {
       background: transparent; border: none; color: var(--muted);
-      padding: 5px 12px; border-radius: 7px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      padding: 5px 11px; border-radius: 8px; font-size: 0.78rem;
+      font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.25s;
     }
-    .sw-btn.active { background: var(--card); color: var(--mint); }
-    .top-btns { display: flex; gap: 6px; }
+    .sw-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.26));
+      color: #fff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+    }
+
+    .top-btns { display: flex; gap: 5px; flex-shrink: 0; }
     .sm-btn {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 5px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      padding: 6px 10px; border-radius: 9px; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.2s;
     }
-    .sm-btn:hover { border-color: var(--mint); }
+    .sm-btn:hover { border-color: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+
+    /* قائمة السجل */
     .drawer {
-      position: fixed; top: 52px; right: 0; bottom: 0; width: 240px;
-      background: var(--panel); border-left: 1px solid var(--border);
-      padding: 12px; transform: translateX(100%); transition: transform 0.22s ease;
+      position: fixed; top: 54px; right: 0; bottom: 0; width: 245px;
+      background: rgba(10, 12, 22, 0.96); backdrop-filter: blur(18px);
+      border-left: 1px solid var(--border); padding: 12px;
+      transform: translateX(100%); transition: transform 0.25s ease;
       z-index: 40; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
     }
     .drawer.open { transform: translateX(0); }
     .hist-item {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 10px; border-radius: 8px; background: var(--card);
+      padding: 9px 11px; border-radius: 10px; background: var(--card);
       font-size: 0.82rem; cursor: pointer; border: 1px solid transparent;
     }
-    .hist-item.active { border-color: var(--mint); }
-    .hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 165px; }
-    .hist-del { color: #f87171; padding: 0 4px; }
+    .hist-item.active { border-color: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.2); }
+    .hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
+    .hist-del { color: #fb7185; padding: 0 4px; }
+
     .main-view { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; }
     .hidden { display: none !important; }
-    .welcome { margin: auto; max-width: 540px; width: 100%; text-align: center; }
+
+    /* شاشة الترحيب */
+    .welcome { margin: auto; max-width: 560px; width: 100%; text-align: center; }
+    .welcome-orb {
+      width: 56px; height: 56px; border-radius: 18px; margin: 0 auto 14px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet), var(--pink));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; font-weight: 900; color: #fff;
+      box-shadow: 0 0 32px rgba(168, 85, 247, 0.55);
+      animation: pulseGlow 2.6s infinite ease-in-out;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 42px rgba(236, 72, 153, 0.65); }
+    }
     .welcome h1 {
-      font-size: 1.45rem; font-weight: 800; margin-bottom: 14px;
-      background: linear-gradient(90deg, #ffffff, var(--mint));
+      font-size: 1.5rem; font-weight: 900; margin-bottom: 16px;
+      background: linear-gradient(90deg, #fff, var(--cyan), var(--pink));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .sug-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: right; }
     .sug-card {
-      background: var(--card); border: 1px solid var(--border);
-      padding: 11px; border-radius: 12px; font-size: 0.82rem; color: #cbd5e1; cursor: pointer;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 12px; border-radius: 14px; font-size: 0.82rem; color: #e2e8f0;
+      cursor: pointer; transition: all 0.22s; backdrop-filter: blur(10px);
     }
-    .sug-card:hover { border-color: var(--mint); color: #fff; }
-    .msg-row { max-width: 680px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 4px; }
+    .sug-card:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+      transform: translateY(-2px);
+    }
+
+    /* رسائل الشات */
+    .msg-row {
+      max-width: 680px; width: 100%; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 5px;
+      animation: msgIn 0.25s ease;
+    }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .msg-row.user { align-items: flex-start; }
     .msg-row.model { align-items: stretch; }
     .bubble {
-      padding: 10px 14px; border-radius: 14px; line-height: 1.65;
-      font-size: 0.9rem; max-width: 90%; word-wrap: break-word;
+      padding: 11px 15px; border-radius: 16px; line-height: 1.68;
+      font-size: 0.91rem; max-width: 90%; word-wrap: break-word;
     }
-    .msg-row.user .bubble { background: var(--card); border: 1px solid var(--border); }
-    .msg-row.model .bubble { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); max-width: 100%; }
-    .msg-img { max-width: 280px; width: 100%; border-radius: 12px; margin-top: 8px; display: block; border: 1px solid var(--border); }
+    .msg-row.user .bubble {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+    .msg-row.model .bubble {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .msg-img {
+      max-width: 280px; width: 100%; border-radius: 14px; margin-top: 8px;
+      display: block; border: 1px solid rgba(56, 189, 248, 0.3);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.25);
+    }
     .msg-actions { display: flex; gap: 6px; }
     .mini-btn {
-      background: transparent; border: 1px solid var(--border); color: var(--muted);
-      padding: 3px 9px; border-radius: 6px; font-size: 0.74rem; cursor: pointer; text-decoration: none;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 4px 10px; border-radius: 7px; font-size: 0.74rem; cursor: pointer; text-decoration: none;
     }
-    .mini-btn:hover { color: #fff; border-color: var(--mint); }
+    .mini-btn:hover { color: #fff; border-color: var(--cyan); }
     pre {
-      background: #040507; border: 1px solid var(--border); border-radius: 10px;
+      background: #05060b; border: 1px solid var(--border); border-radius: 10px;
       padding: 10px; overflow-x: auto; margin: 8px 0; direction: ltr; text-align: left;
       font-size: 0.82rem; position: relative;
     }
     .code-copy {
       position: absolute; top: 6px; right: 6px; background: var(--card); color: var(--text);
-      border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; font-size: 0.7rem; cursor: pointer;
+      border: 1px solid var(--border); padding: 2px 8px; border-radius: 5px; font-size: 0.7rem; cursor: pointer;
     }
-    .studio-wrap { max-width: 640px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+    /* قسم الأدوات */
+    .studio-wrap { max-width: 660px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
     .studio-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .s-tab {
-      background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      padding: 9px 6px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+      padding: 9px 6px; border-radius: 11px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s;
     }
-    .s-tab.active { border-color: var(--mint); color: var(--mint); }
+    .s-tab.active {
+      border-color: var(--cyan); color: #fff;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.18));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+    }
     .studio-card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      background: var(--panel); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; display: flex; flex-direction: column; gap: 9px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
     }
     .s-input, .s-select, .s-textarea {
-      width: 100%; background: var(--card); border: 1px solid var(--border);
-      color: var(--text); border-radius: 9px; padding: 9px 11px; font-size: 0.88rem; outline: none;
+      width: 100%; background: rgba(7, 8, 16, 0.9); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 9px 11px; font-size: 0.86rem; outline: none;
     }
+    .s-input:focus, .s-textarea:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.2); }
     .s-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-main {
-      background: linear-gradient(135deg, var(--mint), var(--amber));
-      color: #07080b; border: none; padding: 10px; border-radius: 10px;
-      font-weight: 800; font-size: 0.9rem; cursor: pointer; text-align: center; text-decoration: none;
+    .btn-glow {
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
+      background-size: 200% auto;
+      color: #fff; border: none; padding: 10px; border-radius: 11px;
+      font-weight: 800; font-size: 0.88rem; cursor: pointer; text-align: center; text-decoration: none;
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.35);
+      transition: all 0.3s;
     }
-    .btn-main:disabled { opacity: 0.5; cursor: not-allowed; }
-    .poster-canvas { width: 100%; max-width: 340px; margin: 0 auto; border-radius: 14px; border: 1px solid var(--border); display: block; }
-    .live-frame { width: 100%; height: 300px; background: #fff; border-radius: 10px; border: 1px solid var(--border); }
+    .btn-glow:hover { background-position: right center; box-shadow: 0 0 28px rgba(56, 189, 248, 0.5); }
+    .btn-glow:disabled { opacity: 0.5; cursor: not-allowed; }
+    .poster-canvas {
+      width: 100%; max-width: 340px; margin: 0 auto;
+      border-radius: 12px; border: 1px solid var(--border); display: block;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    .live-frame { width: 100%; height: 290px; background: #fff; border-radius: 10px; border: 1px solid var(--border); }
+    .tool-output {
+      background: rgba(5, 6, 12, 0.85); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px; font-size: 0.88rem; line-height: 1.7;
+      white-space: pre-wrap; display: none;
+    }
+
+    /* شريط الإدخال */
     .composer-wrap { padding: 8px 12px 12px; background: linear-gradient(to top, var(--bg) 75%, transparent); }
     .composer {
       max-width: 680px; margin: 0 auto; background: var(--panel);
-      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px;
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 20px;
       padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
     }
-    .composer:focus-within { border-color: var(--mint); }
+    .composer:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.22);
+    }
     .preview-bar { display: none; align-items: center; gap: 8px; }
     .preview-img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
-    .remove-img { background: rgba(248,113,113,0.15); color: #f87171; border: none; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; cursor: pointer; }
+    .remove-img { background: rgba(244,63,94,0.18); color: #fb7185; border: none; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; cursor: pointer; }
     .input-row { display: flex; align-items: flex-end; gap: 6px; }
     .msg-input {
       flex: 1; background: transparent; border: none; color: var(--text);
       font-size: 0.92rem; resize: none; max-height: 100px; outline: none; padding: 5px 4px; line-height: 1.45;
     }
     .icon-btn {
-      width: 34px; height: 34px; border-radius: 50%; border: none;
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
       background: var(--card); color: var(--text); cursor: pointer;
       display: flex; align-items: center; justify-content: center; font-size: 0.88rem; flex-shrink: 0;
     }
-    .icon-btn.recording { background: #ef4444; color: #fff; }
+    .icon-btn.recording { background: #ef4444; color: #fff; box-shadow: 0 0 14px #ef4444; }
     .send-btn {
-      background: linear-gradient(135deg, var(--mint), var(--amber));
-      color: #07080b; font-weight: 800; width: auto; padding: 0 14px; border-radius: 14px; font-size: 0.84rem;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #fff; font-weight: 800; width: auto; padding: 0 14px; border-radius: 14px;
+      font-size: 0.84rem; border: none; box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
     }
     .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body>
+  <div class="ambient-orb orb-a"></div>
+  <div class="ambient-orb orb-b"></div>
+  <div class="ambient-orb orb-c"></div>
+
   <header class="topbar">
     <div class="brand">
       <div class="logo">I</div>
@@ -178,7 +298,7 @@
   </header>
 
   <aside class="drawer" id="drawer">
-    <div style="font-size:0.76rem;color:var(--muted);margin-bottom:4px;">السجل</div>
+    <div style="font-size:0.76rem;color:var(--muted);margin-bottom:4px;">المحادثات</div>
     <div id="historyList"></div>
   </aside>
 
@@ -187,57 +307,58 @@
   <section class="main-view hidden" id="studioView">
     <div class="studio-wrap">
       <div class="studio-tabs">
-        <button class="s-tab active" data-stab="poster">بطاقتي</button>
-        <button class="s-tab" data-stab="sandbox">مختبر</button>
-        <button class="s-tab" data-stab="focus">تركيز</button>
+        <button class="s-tab active" data-stab="cv">سيرة ذاتية</button>
+        <button class="s-tab" data-stab="writer">المُحرّر الذكي</button>
+        <button class="s-tab" data-stab="sandbox">مختبر المواقع</button>
       </div>
 
-      <div class="studio-card" id="stab-poster">
+      <!-- صانع السيرة الذاتية الاحترافية -->
+      <div class="studio-card" id="stab-cv">
         <div class="s-grid">
-          <input class="s-input" id="pTitle" placeholder="الاسم أو اللقب" value="SONIC FF" />
-          <input class="s-input" id="pSub" placeholder="التخصص أو اللعبة" value="فري فاير" />
+          <input class="s-input" id="cvName" placeholder="الاسم الكامل" value="إياد" />
+          <input class="s-input" id="cvRole" placeholder="التخصص / الوظيفة" value="مطور ويب ومصمم" />
         </div>
-        <input class="s-input" id="pBio" placeholder="نبذة قصيرة أو ID" value="صانع محتوى ولاعب محترف" />
-        <input class="s-input" id="pSocial" placeholder="حساب التواصل (مثل: @iyed)" value="@iyed" />
         <div class="s-grid">
-          <select class="s-select" id="pTheme">
-            <option value="gold">ذهبي فخم</option>
-            <option value="mint">نعناعي وذهبي</option>
-            <option value="indigo">أزرق وبنفسجي</option>
-            <option value="rose">أحمر ناري</option>
-          </select>
-          <select class="s-select" id="pSize">
-            <option value="square">مربع</option>
-            <option value="story">عمودي</option>
-          </select>
+          <input class="s-input" id="cvCountry" placeholder="البلد والمدينة" value="تونس - بنزرت" />
+          <input class="s-input" id="cvContact" placeholder="البريد أو الهاتف" value="iyed@email.com" />
         </div>
-        <button class="btn-main" id="renderPosterBtn">إنشاء البطاقة</button>
-        <canvas id="posterCanvas" class="poster-canvas" width="800" height="800"></canvas>
+        <input class="s-input" id="cvSkills" placeholder="المهارات (افصلها بفاصلة)" value="HTML, CSS, JavaScript, AI, التصميم" />
+        <textarea class="s-textarea" id="cvBio" rows="2" placeholder="النبذة والخبرة باختصار...">شغوف ببناء مواقع وتطبيقات ذكية سريعة، مع خبرة في أدوات الذكاء الاصطناعي وتصميم الواجهات.</textarea>
+        <select class="s-select" id="cvTheme">
+          <option value="exec">تنفيذي أزرق داكن</option>
+          <option value="royal">أسود وذهبي فخم</option>
+          <option value="clean">عصري فاتح وأنيق</option>
+        </select>
+        <button class="btn-glow" id="renderCvBtn">تصميم السيرة الذاتية</button>
+        <canvas id="cvCanvas" class="poster-canvas" width="840" height="1180"></canvas>
         <div class="s-grid">
-          <a id="dlPosterBtn" class="btn-main" download="iyed-card.png">تحميل الصورة</a>
-          <button id="shareCardBtn" class="sm-btn" style="padding:10px;font-size:0.86rem;">مشاركة البطاقة</button>
+          <a id="dlCvBtn" class="btn-glow" download="iyed-cv.png">تحميل السيرة</a>
+          <button id="shareCvBtn" class="sm-btn" style="padding:10px;font-size:0.84rem;">مشاركة الرابط</button>
         </div>
       </div>
 
+      <!-- المُحرّر والمترجم الذكي -->
+      <div class="studio-card hidden" id="stab-writer">
+        <textarea class="s-textarea" id="wrInput" rows="3" placeholder="اكتب أي نص أو فكرة..."></textarea>
+        <div class="s-grid">
+          <select class="s-select" id="wrTask">
+            <option value="ترجم هذا النص إلى الإنجليزية باحترافية">ترجمة للإنجليزية</option>
+            <option value="ترجم هذا النص إلى العربية الفصحى السلسة">ترجمة للعربية</option>
+            <option value="لخّص هذا النص في 4 نقاط مركزة وواضحة">تلخيص سريع</option>
+            <option value="أعد صياغة هذا النص بأسلوب احترافي ومقنع">إعادة صياغة فخمة</option>
+            <option value="حوّل هذه الفكرة إلى Prompt احترافي مفصل باللغة الإنجليزية">تحويل إلى Prompt</option>
+          </select>
+          <button class="btn-glow" id="wrBtn">تنفيذ</button>
+        </div>
+        <div id="wrOut" class="tool-output"></div>
+        <button id="wrCopyBtn" class="sm-btn hidden">نسخ النتيجة</button>
+      </div>
+
+      <!-- مختبر المواقع -->
       <div class="studio-card hidden" id="stab-sandbox">
-        <textarea class="s-textarea" id="sbPrompt" rows="2" placeholder="اكتب فكرة أداة أو لعبة ليبنيها الـ AI فوراً..."></textarea>
-        <button class="btn-main" id="sbBuildBtn">بناء وتشغيل</button>
+        <textarea class="s-textarea" id="sbPrompt" rows="2" placeholder="اكتب فكرة لعبة أو أداة ليبنيها الـ AI أمامك..."></textarea>
+        <button class="btn-glow" id="sbBuildBtn">بناء وتشغيل</button>
         <iframe id="sbFrame" class="live-frame" sandbox="allow-scripts"></iframe>
-      </div>
-
-      <div class="studio-card hidden" id="stab-focus">
-        <div style="text-align:center;padding:6px 0;">
-          <div id="timerDisplay" style="font-size:2.6rem;font-weight:900;color:var(--mint);">25:00</div>
-          <div style="display:flex;gap:6px;justify-content:center;margin-top:8px;">
-            <button class="btn-main" id="tStartBtn" style="padding:8px 20px;">بدء</button>
-            <button class="sm-btn" id="tResetBtn">ضبط</button>
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <input class="s-input" id="todoInput" placeholder="مهمة جديدة..." />
-          <button class="btn-main" id="todoAddBtn" style="padding:0 14px;">+</button>
-        </div>
-        <div id="todoList" style="display:flex;flex-direction:column;gap:5px;"></div>
       </div>
     </div>
   </section>
@@ -252,7 +373,7 @@
         <input type="file" id="fileInput" accept="image/*" hidden />
         <button class="icon-btn" id="imgBtn" title="صورة">📷</button>
         <button class="icon-btn" id="micBtn" title="صوت">🎤</button>
-        <textarea class="msg-input" id="msgInput" rows="1" placeholder="اكتب سؤالك أو اطلب صورة..."></textarea>
+        <textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل أو اطلب صورة..."></textarea>
         <button class="icon-btn send-btn" id="sendBtn">إرسال</button>
       </div>
     </div>
@@ -263,9 +384,7 @@
       fetch('/api/ping').catch(function () {});
 
       var chats = [];
-      try { chats = JSON.parse(localStorage.getItem('iyed_ai_v5') || '[]'); } catch (e) { chats = []; }
-      var todos = [];
-      try { todos = JSON.parse(localStorage.getItem('iyed_todos') || '[]'); } catch (e) { todos = []; }
+      try { chats = JSON.parse(localStorage.getItem('iyed_ai_v6') || '[]'); } catch (e) { chats = []; }
 
       var currentChatId = null;
       var attachedImage = null;
@@ -297,7 +416,7 @@
       }
 
       navChatBtn.addEventListener('click', function () { switchView('chat'); });
-      navStudioBtn.addEventListener('click', function () { switchView('studio'); drawPoster(); });
+      navStudioBtn.addEventListener('click', function () { switchView('studio'); drawCV(); });
       document.getElementById('historyBtn').addEventListener('click', function () { drawer.classList.toggle('open'); });
       document.getElementById('newChatBtn').addEventListener('click', function () {
         switchView('chat');
@@ -373,7 +492,7 @@
       }
 
       function saveChats() {
-        try { localStorage.setItem('iyed_ai_v5', JSON.stringify(chats.slice(0, 20))); } catch (e) {}
+        try { localStorage.setItem('iyed_ai_v6', JSON.stringify(chats.slice(0, 20))); } catch (e) {}
         renderHistory();
       }
 
@@ -411,12 +530,12 @@
         if (!messages.length) {
           var w = document.createElement('div');
           w.className = 'welcome';
-          w.innerHTML = '<h1>كيف أساعدك اليوم؟</h1>';
+          w.innerHTML = '<div class="welcome-orb">I</div><h1>كيف أساعدك اليوم؟</h1>';
           var grid = document.createElement('div');
           grid.className = 'sug-grid';
           [
             'اشرح فكرة صعبة ببساطة',
-            'ارسم سيارة رياضية في مدينة مستقبلية',
+            'ارسم أسداً يرتدي بدلة فضاء',
             'كود لعبة سريعة بـ HTML',
             'خطة مشروع رقمي ناجح'
           ].forEach(function (p) {
@@ -452,7 +571,7 @@
           }
           row.appendChild(bubble);
 
-          if (m.role === 'model' && m.text !== 'جاري التفكير...') {
+          if (m.role === 'model' && m.text !== 'جاري التفكير...' && m.text !== 'جاري رسم الصورة...') {
             var actions = document.createElement('div');
             actions.className = 'msg-actions';
             var copyB = document.createElement('button');
@@ -540,109 +659,188 @@
           var name = tab.getAttribute('data-stab');
           document.querySelectorAll('.s-tab').forEach(function (t) { t.classList.remove('active'); });
           tab.classList.add('active');
-          ['poster', 'sandbox', 'focus'].forEach(function (id) {
+          ['cv', 'writer', 'sandbox'].forEach(function (id) {
             document.getElementById('stab-' + id).classList.toggle('hidden', id !== name);
           });
         });
       });
 
-      function drawPoster() {
-        var canvas = document.getElementById('posterCanvas');
-        var ctx = canvas.getContext('2d');
-        var size = document.getElementById('pSize').value;
-        canvas.width = 800;
-        canvas.height = size === 'story' ? 1100 : 800;
-        var w = canvas.width, h = canvas.height;
-        var themes = {
-          gold: ['#080706', '#f59e0b', '#78350f'],
-          mint: ['#07080b', '#2dd4bf', '#f59e0b'],
-          indigo: ['#060812', '#6366f1', '#00e5ff'],
-          rose: ['#0d0507', '#fb7185', '#ea580c']
-        };
-        var pal = themes[document.getElementById('pTheme').value] || themes.gold;
-        ctx.fillStyle = pal[0];
-        ctx.fillRect(0, 0, w, h);
-
-        var grad = ctx.createRadialGradient(w * 0.8, h * 0.2, 20, w * 0.8, h * 0.2, w * 0.7);
-        grad.addColorStop(0, pal[1] + '44');
-        grad.addColorStop(1, 'transparent');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.strokeStyle = pal[1] + '55';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(36, 36, w - 72, h - 72);
-
-        var title = document.getElementById('pTitle').value || 'IYED AI';
-        var sub = document.getElementById('pSub').value || '';
-        var bio = document.getElementById('pBio').value || '';
-        var social = document.getElementById('pSocial').value || '';
-
-        ctx.fillStyle = pal[1];
-        ctx.beginPath();
-        ctx.arc(w / 2, h * 0.28, 64, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = pal[0];
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 56px system-ui, sans-serif';
-        ctx.fillText(title.charAt(0).toUpperCase(), w / 2, h * 0.28 + 20);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 62px system-ui, sans-serif';
-        ctx.fillText(title, w / 2, h * 0.48);
-
-        ctx.fillStyle = pal[1];
-        ctx.font = 'bold 34px system-ui, sans-serif';
-        ctx.fillText(sub, w / 2, h * 0.56);
-
-        ctx.fillStyle = 'rgba(255,255,255,0.8)';
-        ctx.font = '500 26px system-ui, sans-serif';
-        ctx.fillText(bio, w / 2, h * 0.66);
-
-        ctx.fillStyle = 'rgba(255,255,255,0.5)';
-        ctx.font = '600 24px system-ui, sans-serif';
-        ctx.fillText(social, w / 2, h * 0.78);
-
-        ctx.fillStyle = 'rgba(255,255,255,0.35)';
-        ctx.font = '600 18px system-ui, sans-serif';
-        ctx.fillText('IYED AI CARD', w / 2, h - 60);
-
-        document.getElementById('dlPosterBtn').href = canvas.toDataURL('image/png');
+      /* صانع السيرة الذاتية */
+      function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+        var words = text.split(' '), line = '';
+        for (var n = 0; n < words.length; n++) {
+          var testLine = line + words[n] + ' ';
+          if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), x, y);
+            line = words[n] + ' ';
+            y += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line.trim(), x, y);
+        return y + lineHeight;
       }
 
-      document.getElementById('renderPosterBtn').addEventListener('click', drawPoster);
-      document.getElementById('shareCardBtn').addEventListener('click', async function () {
-        var data = {
-          t: document.getElementById('pTitle').value,
-          s: document.getElementById('pSub').value,
-          b: document.getElementById('pBio').value,
-          c: document.getElementById('pSocial').value,
-          th: document.getElementById('pTheme').value
+      function drawCV() {
+        var canvas = document.getElementById('cvCanvas');
+        var ctx = canvas.getContext('2d');
+        var w = canvas.width, h = canvas.height;
+        var theme = document.getElementById('cvTheme').value;
+        var palettes = {
+          exec: { bg: '#0b1120', header: '#1e293b', accent: '#38bdf8', text: '#f8fafc', sub: '#94a3b8', chip: '#172554' },
+          royal: { bg: '#09090b', header: '#18181b', accent: '#f59e0b', text: '#fafafa', sub: '#a1a1aa', chip: '#27272a' },
+          clean: { bg: '#f8fafc', header: '#0f172a', accent: '#2563eb', text: '#0f172a', sub: '#475569', chip: '#dbeafe' }
         };
-        var url = location.origin + '/#card=' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+        var p = palettes[theme] || palettes.exec;
+
+        ctx.fillStyle = p.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = p.header;
+        ctx.fillRect(0, 0, w, 290);
+
+        ctx.fillStyle = p.accent;
+        ctx.fillRect(0, 290, w, 6);
+
+        var name = document.getElementById('cvName').value || 'الاسم';
+        var role = document.getElementById('cvRole').value || '';
+        var country = document.getElementById('cvCountry').value || '';
+        var contact = document.getElementById('cvContact').value || '';
+        var skills = (document.getElementById('cvSkills').value || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        var bio = document.getElementById('cvBio').value || '';
+
+        ctx.fillStyle = p.accent;
+        ctx.beginPath();
+        ctx.arc(w - 115, 145, 58, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#04040a';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 52px system-ui, sans-serif';
+        ctx.fillText(name.charAt(0).toUpperCase(), w - 115, 164);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 48px system-ui, sans-serif';
+        ctx.fillText(name, w - 205, 120);
+
+        ctx.fillStyle = p.accent;
+        ctx.font = 'bold 28px system-ui, sans-serif';
+        ctx.fillText(role, w - 205, 170);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '500 22px system-ui, sans-serif';
+        ctx.fillText(country + (country && contact ? '  |  ' : '') + contact, w - 205, 225);
+
+        var curY = 370;
+        ctx.fillStyle = p.accent;
+        ctx.font = 'bold 28px system-ui, sans-serif';
+        ctx.fillText('النبذة والخبرة المهنية', w - 60, curY);
+        curY += 48;
+
+        ctx.fillStyle = p.text;
+        ctx.font = '500 24px system-ui, sans-serif';
+        curY = wrapText(ctx, bio, w - 60, curY, w - 120, 38) + 45;
+
+        ctx.fillStyle = p.accent;
+        ctx.font = 'bold 28px system-ui, sans-serif';
+        ctx.fillText('المهارات الأساسية', w - 60, curY);
+        curY += 35;
+
+        var rx = w - 60;
+        ctx.font = 'bold 22px system-ui, sans-serif';
+        skills.forEach(function (sk) {
+          var tw = ctx.measureText(sk).width + 38;
+          if (rx - tw < 60) { rx = w - 60; curY += 56; }
+          ctx.fillStyle = p.chip;
+          ctx.beginPath();
+          ctx.roundRect(rx - tw, curY, tw, 42, 21);
+          ctx.fill();
+          ctx.fillStyle = theme === 'clean' ? '#1e40af' : '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.fillText(sk, rx - tw / 2, curY + 29);
+          ctx.textAlign = 'right';
+          rx -= (tw + 14);
+        });
+
+        ctx.fillStyle = p.sub;
+        ctx.textAlign = 'center';
+        ctx.font = '600 18px system-ui, sans-serif';
+        ctx.fillText('IYED AI RESUME', w / 2, h - 42);
+
+        document.getElementById('dlCvBtn').href = canvas.toDataURL('image/png');
+      }
+
+      document.getElementById('renderCvBtn').addEventListener('click', drawCV);
+      document.getElementById('shareCvBtn').addEventListener('click', async function () {
+        var data = {
+          n: document.getElementById('cvName').value,
+          r: document.getElementById('cvRole').value,
+          c: document.getElementById('cvCountry').value,
+          k: document.getElementById('cvContact').value,
+          s: document.getElementById('cvSkills').value,
+          b: document.getElementById('cvBio').value,
+          th: document.getElementById('cvTheme').value
+        };
+        var url = location.origin + '/#cv=' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
         if (navigator.share) {
-          try { await navigator.share({ title: data.t, text: data.s, url: url }); return; } catch (_) {}
+          try { await navigator.share({ title: data.n, text: data.r, url: url }); return; } catch (_) {}
         }
         navigator.clipboard.writeText(url);
-        var btn = document.getElementById('shareCardBtn');
+        var btn = document.getElementById('shareCvBtn');
         btn.textContent = 'تم نسخ الرابط';
-        setTimeout(function () { btn.textContent = 'مشاركة البطاقة'; }, 2000);
+        setTimeout(function () { btn.textContent = 'مشاركة الرابط'; }, 2000);
       });
 
-      if (location.hash.startsWith('#card=')) {
+      if (location.hash.startsWith('#cv=')) {
         try {
-          var c = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
-          if (c.t) document.getElementById('pTitle').value = c.t;
-          if (c.s) document.getElementById('pSub').value = c.s;
-          if (c.b) document.getElementById('pBio').value = c.b;
-          if (c.c) document.getElementById('pSocial').value = c.c;
-          if (c.th) document.getElementById('pTheme').value = c.th;
+          var c = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(4)))));
+          if (c.n) document.getElementById('cvName').value = c.n;
+          if (c.r) document.getElementById('cvRole').value = c.r;
+          if (c.c) document.getElementById('cvCountry').value = c.c;
+          if (c.k) document.getElementById('cvContact').value = c.k;
+          if (c.s) document.getElementById('cvSkills').value = c.s;
+          if (c.b) document.getElementById('cvBio').value = c.b;
+          if (c.th) document.getElementById('cvTheme').value = c.th;
           switchView('studio');
-          drawPoster();
+          drawCV();
         } catch (_) {}
       }
 
+      /* المُحرّر الذكي */
+      var wrBtn = document.getElementById('wrBtn');
+      var wrOut = document.getElementById('wrOut');
+      var wrCopy = document.getElementById('wrCopyBtn');
+      wrBtn.addEventListener('click', async function () {
+        var txt = document.getElementById('wrInput').value.trim();
+        var task = document.getElementById('wrTask').value;
+        if (!txt) return;
+        wrBtn.disabled = true;
+        wrBtn.textContent = 'جاري التنفيذ...';
+        try {
+          var res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              system: 'نفّذ المهمة بدقة واحترافية واختصار مباشر بدون مقدمات.',
+              messages: [{ role: 'user', text: task + ':\n' + txt }]
+            })
+          });
+          var data = await res.json();
+          wrOut.style.display = 'block';
+          wrOut.textContent = res.ok ? data.text : (data.error || 'خطأ');
+          wrCopy.classList.remove('hidden');
+        } catch (_) {}
+        wrBtn.disabled = false;
+        wrBtn.textContent = 'تنفيذ';
+      });
+      wrCopy.addEventListener('click', function () {
+        navigator.clipboard.writeText(wrOut.textContent);
+        wrCopy.textContent = 'تم النسخ';
+        setTimeout(function () { wrCopy.textContent = 'نسخ النتيجة'; }, 1500);
+      });
+
+      /* مختبر المواقع */
       var sbBtn = document.getElementById('sbBuildBtn');
       sbBtn.addEventListener('click', async function () {
         var idea = document.getElementById('sbPrompt').value.trim();
@@ -668,54 +866,6 @@
         sbBtn.textContent = 'بناء وتشغيل';
       });
 
-      var secLeft = 25 * 60, timerId = null;
-      var tDisp = document.getElementById('timerDisplay');
-      var tStart = document.getElementById('tStartBtn');
-      function updateTimer() {
-        var m = String(Math.floor(secLeft / 60)).padStart(2, '0');
-        var s = String(secLeft % 60).padStart(2, '0');
-        tDisp.textContent = m + ':' + s;
-      }
-      tStart.addEventListener('click', function () {
-        if (timerId) {
-          clearInterval(timerId); timerId = null; tStart.textContent = 'بدء';
-        } else {
-          tStart.textContent = 'إيقاف';
-          timerId = setInterval(function () {
-            if (secLeft > 0) { secLeft--; updateTimer(); }
-            else { clearInterval(timerId); timerId = null; tStart.textContent = 'بدء'; }
-          }, 1000);
-        }
-      });
-      document.getElementById('tResetBtn').addEventListener('click', function () {
-        clearInterval(timerId); timerId = null; secLeft = 25 * 60; tStart.textContent = 'بدء'; updateTimer();
-      });
-
-      function renderTodos() {
-        var list = document.getElementById('todoList');
-        list.innerHTML = '';
-        todos.forEach(function (td, idx) {
-          var row = document.createElement('div');
-          row.className = 'hist-item';
-          row.innerHTML = '<span style="' + (td.done ? 'text-decoration:line-through;opacity:0.5;' : '') + '">' + td.text + '</span><span class="hist-del">✕</span>';
-          row.firstChild.addEventListener('click', function () { todos[idx].done = !todos[idx].done; saveTodos(); });
-          row.lastChild.addEventListener('click', function () { todos.splice(idx, 1); saveTodos(); });
-          list.appendChild(row);
-        });
-      }
-      function saveTodos() {
-        try { localStorage.setItem('iyed_todos', JSON.stringify(todos)); } catch (e) {}
-        renderTodos();
-      }
-      document.getElementById('todoAddBtn').addEventListener('click', function () {
-        var val = document.getElementById('todoInput').value.trim();
-        if (!val) return;
-        todos.unshift({ text: val, done: false });
-        document.getElementById('todoInput').value = '';
-        saveTodos();
-      });
-
-      renderTodos();
       renderHistory();
       renderMessages([]);
     });
