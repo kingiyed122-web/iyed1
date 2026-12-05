@@ -40,53 +40,46 @@ async function callGemini(key, contents, sysText) {
   return { error: lastErr };
 }
 
-async function generateImage(key, engPrompt) {
-  for (const m of ['gemini-3.1-flash-image-preview', 'gemini-2.5-flash-image']) {
+async function generateImageHF(hfToken, engPrompt) {
+  if (!hfToken) {
+    throw new Error('مفتاح HF_TOKEN غير مضاف في إعدادات Render.');
+  }
+
+  const models = [
+    'black-forest-labs/FLUX.1-schnell',
+    'stabilityai/stable-diffusion-xl-base-1.0'
+  ];
+
+  let lastErr = 'تعذر توليد الصورة.';
+  for (const model of models) {
     try {
       const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
+        `https://router.huggingface.co/hf-inference/models/${model}`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: engPrompt }] }],
-            generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
-          }),
-          signal: AbortSignal.timeout(15000)
+          headers: {
+            'Authorization': `Bearer ${hfToken}`,
+            'Content-Type': 'application/json',
+            'Accept': 'image/png'
+          },
+          body: JSON.stringify({ inputs: engPrompt }),
+          signal: AbortSignal.timeout(25000)
         }
       );
-      const d = await r.json();
-      const p = d?.candidates?.[0]?.content?.parts?.find(x => x.inlineData && x.inlineData.data);
-      if (r.ok && p) return `data:${p.inlineData.mimeType || 'image/png'};base64,${p.inlineData.data}`;
-    } catch (_) {}
-  }
 
-  const s = await fetch('https://stablehorde.net/api/v2/generate/async', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'apikey': '0000000000' },
-    body: JSON.stringify({
-      prompt: `${engPrompt}, highly detailed, sharp focus, cinematic lighting`,
-      params: { width: 512, height: 512, steps: 16, cfg_scale: 7.5, karras: true, n: 1 },
-      r2: true,
-      nsfw: false,
-      censor_nsfw: true
-    }),
-    signal: AbortSignal.timeout(10000)
-  });
-  const sd = await s.json();
-  if (!s.ok || !sd.id) throw new Error(sd.message || 'تعذر بدء توليد الصورة.');
+      const contentType = r.headers.get('content-type') || '';
+      if (r.ok && contentType.startsWith('image/')) {
+        const buf = Buffer.from(await r.arrayBuffer());
+        return `data:${contentType};base64,${buf.toString('base64')}`;
+      }
 
-  for (let i = 0; i < 16; i++) {
-    await new Promise(r => setTimeout(r, 1500));
-    const stRes = await fetch(`https://stablehorde.net/api/v2/generate/status/${sd.id}`);
-    const st = await stRes.json();
-    if (st.done && st.generations && st.generations[0]) {
-      const img = st.generations[0].img;
-      return img.startsWith('http') ? img : `data:image/webp;base64,${img}`;
+      const errData = await r.json().catch(() => ({}));
+      lastErr = errData.error || `خطأ (${r.status})`;
+    } catch (e) {
+      lastErr = e.message;
     }
-    if (st.faulted) throw new Error('تعذر توليد هذه الصورة، جرب وصفاً مختلفاً.');
   }
-  throw new Error('خادم الصور مزدحم حالياً، أعد المحاولة بعد لحظات.');
+  throw new Error(lastErr);
 }
 
 app.post('/api/chat', async (req, res) => {
@@ -121,7 +114,7 @@ GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل للصورة المط
   const reply = out.text.trim();
   if (reply.startsWith('GENERATE_IMAGE:')) {
     try {
-      const imageUrl = await generateImage(key, reply.replace('GENERATE_IMAGE:', '').trim());
+      const imageUrl = await generateImageHF(process.env.HF_TOKEN, reply.replace('GENERATE_IMAGE:', '').trim());
       return res.json({ text: 'إليك الصورة:', imageUrl });
     } catch (e) {
       return res.json({ text: e.message });
