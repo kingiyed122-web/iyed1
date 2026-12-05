@@ -40,36 +40,6 @@ async function callGemini(key, contents, sysText) {
   return { error: lastErr };
 }
 
-async function generateImageHF(hfToken, engPrompt) {
-  if (!hfToken) {
-    throw new Error('مفتاح HF_TOKEN غير مضاف في إعدادات Render.');
-  }
-
-  const { InferenceClient } = await import('@huggingface/inference');
-  const client = new InferenceClient(hfToken);
-
-  const models = [
-    'black-forest-labs/FLUX.1-schnell',
-    'black-forest-labs/FLUX.1-dev'
-  ];
-
-  let lastErr = 'تعذر توليد الصورة.';
-  for (const model of models) {
-    try {
-      const blob = await client.textToImage({
-        model,
-        inputs: engPrompt
-      });
-      const buf = Buffer.from(await blob.arrayBuffer());
-      const mime = blob.type || 'image/png';
-      return `data:${mime};base64,${buf.toString('base64')}`;
-    } catch (e) {
-      lastErr = e.message || lastErr;
-    }
-  }
-  throw new Error(lastErr);
-}
-
 app.post('/api/chat', async (req, res) => {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: 'مفتاح GEMINI_API_KEY غير مضاف في Render.' });
@@ -101,12 +71,10 @@ GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل للصورة المط
 
   const reply = out.text.trim();
   if (reply.startsWith('GENERATE_IMAGE:')) {
-    try {
-      const imageUrl = await generateImageHF(process.env.HF_TOKEN, reply.replace('GENERATE_IMAGE:', '').trim());
-      return res.json({ text: 'إليك الصورة:', imageUrl });
-    } catch (e) {
-      return res.json({ text: e.message });
-    }
+    return res.json({
+      text: 'إليك الصورة:',
+      imagePrompt: reply.replace('GENERATE_IMAGE:', '').trim()
+    });
   }
   res.json({ text: reply });
 });
