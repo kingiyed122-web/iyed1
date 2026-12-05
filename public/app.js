@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
+  fetch('/api/ping').catch(function () {});
+
   var chats = [];
   try {
     chats = JSON.parse(localStorage.getItem('iyed_ai_v2') || '[]');
@@ -174,8 +176,7 @@ document.addEventListener('DOMContentLoaded', function () {
       welcome.className = 'welcome';
       welcome.innerHTML =
         '<div class="welcome-ring">I</div>' +
-        '<h1>كيف يمكنني مساعدتك اليوم؟</h1>' +
-        '<p>اسألني أي شيء، أرسل صورة لتحليلها، أو اطلب رسم أي صورة.</p>';
+        '<h1>كيف يمكنني مساعدتك اليوم؟</h1>';
 
       var grid = document.createElement('div');
       grid.className = 'sug-grid';
@@ -304,7 +305,13 @@ document.addEventListener('DOMContentLoaded', function () {
           })
         })
       });
-      var data = await res.json();
+      var rawText = await res.text();
+      var data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        throw new Error('الخادم قيد إعادة التشغيل أو غير جاهز (' + res.status + ').');
+      }
       if (!res.ok) {
         chat.messages.push({ role: 'model', text: 'حدث خطأ: ' + (data.error || 'حاول مجدداً') });
       } else {
@@ -315,7 +322,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
       }
     } catch (e) {
-      chat.messages.push({ role: 'model', text: 'تعذر الاتصال بالخادم.' });
+      chat.messages.push({ role: 'model', text: 'تعذر الاتصال: ' + e.message });
     } finally {
       sendBtn.disabled = false;
       saveChats();
