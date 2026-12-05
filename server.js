@@ -20,7 +20,7 @@ app.post('/api/chat', async (req, res) => {
     return res.status(400).json({ error: 'أرسل رسالة أولاً.' });
   }
 
-  const sysText = system || 'أنت IYED AI، مساعد ذكي شامل وسريع. تجيب بوضوح واحترافية بنفس لغة المستخدم، وتساعد في البرمجة، الدراسة، الأعمال، الأفكار، وتحليل الصور.';
+  const sysText = system || 'أنت IYED AI، مساعد ذكي سريع ومباشر. أجب بوضوح واختصار مفيد، ونظّم الحلول في نقاط قصيرة أو أكواد جاهزة. حلّل الصور بدقة عند إرسالها وتحدث بنفس لغة المستخدم.';
 
   const contents = messages.slice(-14).map(m => {
     const parts = [];
@@ -48,7 +48,7 @@ app.post('/api/chat', async (req, res) => {
           body: JSON.stringify({
             contents,
             systemInstruction: { parts: [{ text: sysText }] },
-            generationConfig: { temperature: 0.75 }
+            generationConfig: { temperature: 0.7 }
           }),
           signal: AbortSignal.timeout(15000)
         }
