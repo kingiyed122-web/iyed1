@@ -28,7 +28,6 @@
       position: relative;
     }
 
-    /* توهج خلفي متحرك */
     .ambient-orb {
       position: fixed;
       border-radius: 50%;
@@ -46,20 +45,18 @@
       100% { transform: translate(20px, 24px) scale(1.12); }
     }
 
-    /* الشريط العلوي المتناسق */
     .topbar {
       height: 54px;
-      padding: 0 12px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
       border-bottom: 1px solid var(--border);
       background: rgba(6, 7, 14, 0.85);
       backdrop-filter: blur(16px);
       z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .brand { display: flex; align-items: center; gap: 8px; }
     .logo {
       width: 28px; height: 28px; border-radius: 9px;
       background: linear-gradient(135deg, var(--cyan), var(--violet), var(--pink));
@@ -68,41 +65,21 @@
       box-shadow: 0 0 18px rgba(168, 85, 247, 0.55);
     }
     .brand-name {
-      font-weight: 900; font-size: 0.92rem; letter-spacing: 0.6px;
+      font-weight: 900; font-size: 0.98rem; letter-spacing: 0.6px;
       background: linear-gradient(90deg, #fff, var(--cyan));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
 
-    .switcher {
-      display: flex;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 3px;
-      gap: 2px;
-    }
-    .sw-btn {
-      background: transparent; border: none; color: var(--muted);
-      padding: 5px 11px; border-radius: 8px; font-size: 0.78rem;
-      font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.25s;
-    }
-    .sw-btn.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.26));
-      color: #fff;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
-    }
-
-    .top-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .top-btns { display: flex; gap: 6px; }
     .sm-btn {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 10px; border-radius: 9px; font-size: 0.76rem; font-weight: 700;
+      padding: 6px 12px; border-radius: 9px; font-size: 0.78rem; font-weight: 700;
       cursor: pointer; white-space: nowrap; transition: all 0.2s;
     }
     .sm-btn:hover { border-color: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
 
-    /* قائمة السجل */
     .drawer {
-      position: fixed; top: 54px; right: 0; bottom: 0; width: 245px;
+      position: fixed; top: 54px; right: 0; bottom: 0; width: 250px;
       background: rgba(10, 12, 22, 0.96); backdrop-filter: blur(18px);
       border-left: 1px solid var(--border); padding: 12px;
       transform: translateX(100%); transition: transform 0.25s ease;
@@ -115,20 +92,17 @@
       font-size: 0.82rem; cursor: pointer; border: 1px solid transparent;
     }
     .hist-item.active { border-color: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.2); }
-    .hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
+    .hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 175px; }
     .hist-del { color: #fb7185; padding: 0 4px; }
 
-    .main-view { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; }
-    .hidden { display: none !important; }
+    .main-view { flex: 1; overflow-y: auto; padding: 16px 12px; display: flex; flex-direction: column; gap: 12px; }
 
-    /* شاشة الترحيب */
     .welcome { margin: auto; max-width: 560px; width: 100%; text-align: center; }
     .welcome-orb {
       width: 56px; height: 56px; border-radius: 18px; margin: 0 auto 14px;
       background: linear-gradient(135deg, var(--cyan), var(--violet), var(--pink));
       display: flex; align-items: center; justify-content: center;
       font-size: 1.5rem; font-weight: 900; color: #fff;
-      box-shadow: 0 0 32px rgba(168, 85, 247, 0.55);
       animation: pulseGlow 2.6s infinite ease-in-out;
     }
     @keyframes pulseGlow {
@@ -152,7 +126,6 @@
       transform: translateY(-2px);
     }
 
-    /* رسائل الشات */
     .msg-row {
       max-width: 680px; width: 100%; margin: 0 auto;
       display: flex; flex-direction: column; gap: 5px;
@@ -168,15 +141,14 @@
     .msg-row.user .bubble {
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.18));
       border: 1px solid rgba(56, 189, 248, 0.35);
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
     }
     .msg-row.model .bubble {
       background: var(--panel);
       border: 1px solid var(--border);
       max-width: 100%;
     }
-    .msg-img {
-      max-width: 280px; width: 100%; border-radius: 14px; margin-top: 8px;
+    .msg-media {
+      max-width: 300px; width: 100%; border-radius: 14px; margin-top: 8px;
       display: block; border: 1px solid rgba(56, 189, 248, 0.3);
       box-shadow: 0 0 24px rgba(168, 85, 247, 0.25);
     }
@@ -196,54 +168,6 @@
       border: 1px solid var(--border); padding: 2px 8px; border-radius: 5px; font-size: 0.7rem; cursor: pointer;
     }
 
-    /* قسم الأدوات */
-    .studio-wrap { max-width: 660px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-    .studio-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .s-tab {
-      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
-      padding: 9px 6px; border-radius: 11px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-      transition: all 0.2s;
-    }
-    .s-tab.active {
-      border-color: var(--cyan); color: #fff;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.18));
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
-    }
-    .studio-card {
-      background: var(--panel); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px; display: flex; flex-direction: column; gap: 9px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
-    }
-    .s-input, .s-select, .s-textarea {
-      width: 100%; background: rgba(7, 8, 16, 0.9); border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 9px 11px; font-size: 0.86rem; outline: none;
-    }
-    .s-input:focus, .s-textarea:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.2); }
-    .s-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-glow {
-      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
-      background-size: 200% auto;
-      color: #fff; border: none; padding: 10px; border-radius: 11px;
-      font-weight: 800; font-size: 0.88rem; cursor: pointer; text-align: center; text-decoration: none;
-      box-shadow: 0 0 22px rgba(168, 85, 247, 0.35);
-      transition: all 0.3s;
-    }
-    .btn-glow:hover { background-position: right center; box-shadow: 0 0 28px rgba(56, 189, 248, 0.5); }
-    .btn-glow:disabled { opacity: 0.5; cursor: not-allowed; }
-    .poster-canvas {
-      width: 100%; max-width: 340px; margin: 0 auto;
-      border-radius: 12px; border: 1px solid var(--border); display: block;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-    }
-    .live-frame { width: 100%; height: 290px; background: #fff; border-radius: 10px; border: 1px solid var(--border); }
-    .tool-output {
-      background: rgba(5, 6, 12, 0.85); border: 1px solid var(--border);
-      border-radius: 10px; padding: 11px; font-size: 0.88rem; line-height: 1.7;
-      white-space: pre-wrap; display: none;
-    }
-
-    /* شريط الإدخال */
     .composer-wrap { padding: 8px 12px 12px; background: linear-gradient(to top, var(--bg) 75%, transparent); }
     .composer {
       max-width: 680px; margin: 0 auto; background: var(--panel);
@@ -287,10 +211,6 @@
       <div class="logo">I</div>
       <span class="brand-name">IYED AI</span>
     </div>
-    <div class="switcher">
-      <button class="sw-btn active" id="navChatBtn">المساعد</button>
-      <button class="sw-btn" id="navStudioBtn">الأدوات</button>
-    </div>
     <div class="top-btns">
       <button class="sm-btn" id="newChatBtn">+ جديد</button>
       <button class="sm-btn" id="historyBtn">السجل</button>
@@ -304,66 +224,7 @@
 
   <main class="main-view" id="chatView"></main>
 
-  <section class="main-view hidden" id="studioView">
-    <div class="studio-wrap">
-      <div class="studio-tabs">
-        <button class="s-tab active" data-stab="cv">سيرة ذاتية</button>
-        <button class="s-tab" data-stab="writer">المُحرّر الذكي</button>
-        <button class="s-tab" data-stab="sandbox">مختبر المواقع</button>
-      </div>
-
-      <!-- صانع السيرة الذاتية الاحترافية -->
-      <div class="studio-card" id="stab-cv">
-        <div class="s-grid">
-          <input class="s-input" id="cvName" placeholder="الاسم الكامل" value="إياد" />
-          <input class="s-input" id="cvRole" placeholder="التخصص / الوظيفة" value="مطور ويب ومصمم" />
-        </div>
-        <div class="s-grid">
-          <input class="s-input" id="cvCountry" placeholder="البلد والمدينة" value="تونس - بنزرت" />
-          <input class="s-input" id="cvContact" placeholder="البريد أو الهاتف" value="iyed@email.com" />
-        </div>
-        <input class="s-input" id="cvSkills" placeholder="المهارات (افصلها بفاصلة)" value="HTML, CSS, JavaScript, AI, التصميم" />
-        <textarea class="s-textarea" id="cvBio" rows="2" placeholder="النبذة والخبرة باختصار...">شغوف ببناء مواقع وتطبيقات ذكية سريعة، مع خبرة في أدوات الذكاء الاصطناعي وتصميم الواجهات.</textarea>
-        <select class="s-select" id="cvTheme">
-          <option value="exec">تنفيذي أزرق داكن</option>
-          <option value="royal">أسود وذهبي فخم</option>
-          <option value="clean">عصري فاتح وأنيق</option>
-        </select>
-        <button class="btn-glow" id="renderCvBtn">تصميم السيرة الذاتية</button>
-        <canvas id="cvCanvas" class="poster-canvas" width="840" height="1180"></canvas>
-        <div class="s-grid">
-          <a id="dlCvBtn" class="btn-glow" download="iyed-cv.png">تحميل السيرة</a>
-          <button id="shareCvBtn" class="sm-btn" style="padding:10px;font-size:0.84rem;">مشاركة الرابط</button>
-        </div>
-      </div>
-
-      <!-- المُحرّر والمترجم الذكي -->
-      <div class="studio-card hidden" id="stab-writer">
-        <textarea class="s-textarea" id="wrInput" rows="3" placeholder="اكتب أي نص أو فكرة..."></textarea>
-        <div class="s-grid">
-          <select class="s-select" id="wrTask">
-            <option value="ترجم هذا النص إلى الإنجليزية باحترافية">ترجمة للإنجليزية</option>
-            <option value="ترجم هذا النص إلى العربية الفصحى السلسة">ترجمة للعربية</option>
-            <option value="لخّص هذا النص في 4 نقاط مركزة وواضحة">تلخيص سريع</option>
-            <option value="أعد صياغة هذا النص بأسلوب احترافي ومقنع">إعادة صياغة فخمة</option>
-            <option value="حوّل هذه الفكرة إلى Prompt احترافي مفصل باللغة الإنجليزية">تحويل إلى Prompt</option>
-          </select>
-          <button class="btn-glow" id="wrBtn">تنفيذ</button>
-        </div>
-        <div id="wrOut" class="tool-output"></div>
-        <button id="wrCopyBtn" class="sm-btn hidden">نسخ النتيجة</button>
-      </div>
-
-      <!-- مختبر المواقع -->
-      <div class="studio-card hidden" id="stab-sandbox">
-        <textarea class="s-textarea" id="sbPrompt" rows="2" placeholder="اكتب فكرة لعبة أو أداة ليبنيها الـ AI أمامك..."></textarea>
-        <button class="btn-glow" id="sbBuildBtn">بناء وتشغيل</button>
-        <iframe id="sbFrame" class="live-frame" sandbox="allow-scripts"></iframe>
-      </div>
-    </div>
-  </section>
-
-  <div class="composer-wrap" id="composerWrap">
+  <div class="composer-wrap">
     <div class="composer">
       <div class="preview-bar" id="previewBar">
         <img id="previewImg" class="preview-img" alt="preview" />
@@ -373,7 +234,7 @@
         <input type="file" id="fileInput" accept="image/*" hidden />
         <button class="icon-btn" id="imgBtn" title="صورة">📷</button>
         <button class="icon-btn" id="micBtn" title="صوت">🎤</button>
-        <textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل أو اطلب صورة..."></textarea>
+        <textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل، اطلب صورة، أو اطلب فيديو..."></textarea>
         <button class="icon-btn send-btn" id="sendBtn">إرسال</button>
       </div>
     </div>
@@ -384,7 +245,7 @@
       fetch('/api/ping').catch(function () {});
 
       var chats = [];
-      try { chats = JSON.parse(localStorage.getItem('iyed_ai_v6') || '[]'); } catch (e) { chats = []; }
+      try { chats = JSON.parse(localStorage.getItem('iyed_ai_v7') || '[]'); } catch (e) { chats = []; }
 
       var currentChatId = null;
       var attachedImage = null;
@@ -392,10 +253,6 @@
       var isRecording = false;
 
       var chatView = document.getElementById('chatView');
-      var studioView = document.getElementById('studioView');
-      var composerWrap = document.getElementById('composerWrap');
-      var navChatBtn = document.getElementById('navChatBtn');
-      var navStudioBtn = document.getElementById('navStudioBtn');
       var drawer = document.getElementById('drawer');
       var historyList = document.getElementById('historyList');
       var msgInput = document.getElementById('msgInput');
@@ -405,22 +262,10 @@
       var previewImg = document.getElementById('previewImg');
       var micBtn = document.getElementById('micBtn');
 
-      function switchView(view) {
-        var isChat = view === 'chat';
-        chatView.classList.toggle('hidden', !isChat);
-        composerWrap.classList.toggle('hidden', !isChat);
-        studioView.classList.toggle('hidden', isChat);
-        navChatBtn.classList.toggle('active', isChat);
-        navStudioBtn.classList.toggle('active', !isChat);
-        drawer.classList.remove('open');
-      }
-
-      navChatBtn.addEventListener('click', function () { switchView('chat'); });
-      navStudioBtn.addEventListener('click', function () { switchView('studio'); drawCV(); });
       document.getElementById('historyBtn').addEventListener('click', function () { drawer.classList.toggle('open'); });
       document.getElementById('newChatBtn').addEventListener('click', function () {
-        switchView('chat');
         currentChatId = null;
+        drawer.classList.remove('open');
         renderMessages([]);
         renderHistory();
       });
@@ -492,7 +337,7 @@
       }
 
       function saveChats() {
-        try { localStorage.setItem('iyed_ai_v6', JSON.stringify(chats.slice(0, 20))); } catch (e) {}
+        try { localStorage.setItem('iyed_ai_v7', JSON.stringify(chats.slice(0, 20))); } catch (e) {}
         renderHistory();
       }
 
@@ -506,7 +351,7 @@
           t.textContent = chat.title;
           t.addEventListener('click', function () {
             currentChatId = chat.id;
-            switchView('chat');
+            drawer.classList.remove('open');
             renderMessages(chat.messages);
             renderHistory();
           });
@@ -534,10 +379,10 @@
           var grid = document.createElement('div');
           grid.className = 'sug-grid';
           [
-            'اشرح فكرة صعبة ببساطة',
             'ارسم أسداً يرتدي بدلة فضاء',
-            'كود لعبة سريعة بـ HTML',
-            'خطة مشروع رقمي ناجح'
+            'اصنع فيديو لغروب الشمس فوق البحر',
+            'اكتب لي سيرة ذاتية احترافية',
+            'اكتب كود لعبة سريعة بـ HTML'
           ].forEach(function (p) {
             var card = document.createElement('div');
             card.className = 'sug-card';
@@ -565,13 +410,21 @@
           });
           if (m.imageDataUrl || m.imageUrl) {
             var img = document.createElement('img');
-            img.className = 'msg-img';
+            img.className = 'msg-media';
             img.src = m.imageDataUrl || m.imageUrl;
             bubble.appendChild(img);
           }
+          if (m.videoUrl) {
+            var vid = document.createElement('video');
+            vid.className = 'msg-media';
+            vid.src = m.videoUrl;
+            vid.controls = true;
+            vid.playsInline = true;
+            bubble.appendChild(vid);
+          }
           row.appendChild(bubble);
 
-          if (m.role === 'model' && m.text !== 'جاري التفكير...' && m.text !== 'جاري رسم الصورة...') {
+          if (m.role === 'model' && m.text !== 'جاري التفكير...' && m.text !== 'جاري رسم الصورة...' && m.text !== 'جاري صناعة الفيديو...') {
             var actions = document.createElement('div');
             actions.className = 'msg-actions';
             var copyB = document.createElement('button');
@@ -588,11 +441,11 @@
             speakB.addEventListener('click', function () { speakText(m.text || ''); });
             actions.appendChild(copyB);
             actions.appendChild(speakB);
-            if (m.imageUrl) {
+            if (m.imageUrl || m.videoUrl) {
               var dl = document.createElement('a');
               dl.className = 'mini-btn';
-              dl.href = m.imageUrl;
-              dl.download = 'iyed-ai.png';
+              dl.href = m.videoUrl || m.imageUrl;
+              dl.download = m.videoUrl ? 'iyed-ai-video.mp4' : 'iyed-ai.png';
               dl.target = '_blank';
               dl.textContent = 'تحميل';
               actions.appendChild(dl);
@@ -642,8 +495,12 @@
             renderMessages(chat.messages.concat([{ role: 'model', text: 'جاري رسم الصورة...' }]));
             var imgEl = await puter.ai.txt2img(data.imagePrompt);
             chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgEl.src });
+          } else if (data.videoPrompt) {
+            renderMessages(chat.messages.concat([{ role: 'model', text: 'جاري صناعة الفيديو...' }]));
+            var vidEl = await puter.ai.txt2vid(data.videoPrompt);
+            chat.messages.push({ role: 'model', text: 'إليك الفيديو:', videoUrl: vidEl.src });
           } else {
-            chat.messages.push({ role: 'model', text: data.text || '', imageUrl: data.imageUrl || null });
+            chat.messages.push({ role: 'model', text: data.text || '' });
           }
         } catch (e) {
           chat.messages.push({ role: 'model', text: 'تعذر إتمام الطلب، حاول مجدداً.' });
@@ -653,218 +510,6 @@
           renderMessages(chat.messages);
         }
       }
-
-      document.querySelectorAll('.s-tab').forEach(function (tab) {
-        tab.addEventListener('click', function () {
-          var name = tab.getAttribute('data-stab');
-          document.querySelectorAll('.s-tab').forEach(function (t) { t.classList.remove('active'); });
-          tab.classList.add('active');
-          ['cv', 'writer', 'sandbox'].forEach(function (id) {
-            document.getElementById('stab-' + id).classList.toggle('hidden', id !== name);
-          });
-        });
-      });
-
-      /* صانع السيرة الذاتية */
-      function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-        var words = text.split(' '), line = '';
-        for (var n = 0; n < words.length; n++) {
-          var testLine = line + words[n] + ' ';
-          if (ctx.measureText(testLine).width > maxWidth && n > 0) {
-            ctx.fillText(line.trim(), x, y);
-            line = words[n] + ' ';
-            y += lineHeight;
-          } else {
-            line = testLine;
-          }
-        }
-        ctx.fillText(line.trim(), x, y);
-        return y + lineHeight;
-      }
-
-      function drawCV() {
-        var canvas = document.getElementById('cvCanvas');
-        var ctx = canvas.getContext('2d');
-        var w = canvas.width, h = canvas.height;
-        var theme = document.getElementById('cvTheme').value;
-        var palettes = {
-          exec: { bg: '#0b1120', header: '#1e293b', accent: '#38bdf8', text: '#f8fafc', sub: '#94a3b8', chip: '#172554' },
-          royal: { bg: '#09090b', header: '#18181b', accent: '#f59e0b', text: '#fafafa', sub: '#a1a1aa', chip: '#27272a' },
-          clean: { bg: '#f8fafc', header: '#0f172a', accent: '#2563eb', text: '#0f172a', sub: '#475569', chip: '#dbeafe' }
-        };
-        var p = palettes[theme] || palettes.exec;
-
-        ctx.fillStyle = p.bg;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.fillStyle = p.header;
-        ctx.fillRect(0, 0, w, 290);
-
-        ctx.fillStyle = p.accent;
-        ctx.fillRect(0, 290, w, 6);
-
-        var name = document.getElementById('cvName').value || 'الاسم';
-        var role = document.getElementById('cvRole').value || '';
-        var country = document.getElementById('cvCountry').value || '';
-        var contact = document.getElementById('cvContact').value || '';
-        var skills = (document.getElementById('cvSkills').value || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-        var bio = document.getElementById('cvBio').value || '';
-
-        ctx.fillStyle = p.accent;
-        ctx.beginPath();
-        ctx.arc(w - 115, 145, 58, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#04040a';
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 52px system-ui, sans-serif';
-        ctx.fillText(name.charAt(0).toUpperCase(), w - 115, 164);
-
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 48px system-ui, sans-serif';
-        ctx.fillText(name, w - 205, 120);
-
-        ctx.fillStyle = p.accent;
-        ctx.font = 'bold 28px system-ui, sans-serif';
-        ctx.fillText(role, w - 205, 170);
-
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '500 22px system-ui, sans-serif';
-        ctx.fillText(country + (country && contact ? '  |  ' : '') + contact, w - 205, 225);
-
-        var curY = 370;
-        ctx.fillStyle = p.accent;
-        ctx.font = 'bold 28px system-ui, sans-serif';
-        ctx.fillText('النبذة والخبرة المهنية', w - 60, curY);
-        curY += 48;
-
-        ctx.fillStyle = p.text;
-        ctx.font = '500 24px system-ui, sans-serif';
-        curY = wrapText(ctx, bio, w - 60, curY, w - 120, 38) + 45;
-
-        ctx.fillStyle = p.accent;
-        ctx.font = 'bold 28px system-ui, sans-serif';
-        ctx.fillText('المهارات الأساسية', w - 60, curY);
-        curY += 35;
-
-        var rx = w - 60;
-        ctx.font = 'bold 22px system-ui, sans-serif';
-        skills.forEach(function (sk) {
-          var tw = ctx.measureText(sk).width + 38;
-          if (rx - tw < 60) { rx = w - 60; curY += 56; }
-          ctx.fillStyle = p.chip;
-          ctx.beginPath();
-          ctx.roundRect(rx - tw, curY, tw, 42, 21);
-          ctx.fill();
-          ctx.fillStyle = theme === 'clean' ? '#1e40af' : '#ffffff';
-          ctx.textAlign = 'center';
-          ctx.fillText(sk, rx - tw / 2, curY + 29);
-          ctx.textAlign = 'right';
-          rx -= (tw + 14);
-        });
-
-        ctx.fillStyle = p.sub;
-        ctx.textAlign = 'center';
-        ctx.font = '600 18px system-ui, sans-serif';
-        ctx.fillText('IYED AI RESUME', w / 2, h - 42);
-
-        document.getElementById('dlCvBtn').href = canvas.toDataURL('image/png');
-      }
-
-      document.getElementById('renderCvBtn').addEventListener('click', drawCV);
-      document.getElementById('shareCvBtn').addEventListener('click', async function () {
-        var data = {
-          n: document.getElementById('cvName').value,
-          r: document.getElementById('cvRole').value,
-          c: document.getElementById('cvCountry').value,
-          k: document.getElementById('cvContact').value,
-          s: document.getElementById('cvSkills').value,
-          b: document.getElementById('cvBio').value,
-          th: document.getElementById('cvTheme').value
-        };
-        var url = location.origin + '/#cv=' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-        if (navigator.share) {
-          try { await navigator.share({ title: data.n, text: data.r, url: url }); return; } catch (_) {}
-        }
-        navigator.clipboard.writeText(url);
-        var btn = document.getElementById('shareCvBtn');
-        btn.textContent = 'تم نسخ الرابط';
-        setTimeout(function () { btn.textContent = 'مشاركة الرابط'; }, 2000);
-      });
-
-      if (location.hash.startsWith('#cv=')) {
-        try {
-          var c = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(4)))));
-          if (c.n) document.getElementById('cvName').value = c.n;
-          if (c.r) document.getElementById('cvRole').value = c.r;
-          if (c.c) document.getElementById('cvCountry').value = c.c;
-          if (c.k) document.getElementById('cvContact').value = c.k;
-          if (c.s) document.getElementById('cvSkills').value = c.s;
-          if (c.b) document.getElementById('cvBio').value = c.b;
-          if (c.th) document.getElementById('cvTheme').value = c.th;
-          switchView('studio');
-          drawCV();
-        } catch (_) {}
-      }
-
-      /* المُحرّر الذكي */
-      var wrBtn = document.getElementById('wrBtn');
-      var wrOut = document.getElementById('wrOut');
-      var wrCopy = document.getElementById('wrCopyBtn');
-      wrBtn.addEventListener('click', async function () {
-        var txt = document.getElementById('wrInput').value.trim();
-        var task = document.getElementById('wrTask').value;
-        if (!txt) return;
-        wrBtn.disabled = true;
-        wrBtn.textContent = 'جاري التنفيذ...';
-        try {
-          var res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              system: 'نفّذ المهمة بدقة واحترافية واختصار مباشر بدون مقدمات.',
-              messages: [{ role: 'user', text: task + ':\n' + txt }]
-            })
-          });
-          var data = await res.json();
-          wrOut.style.display = 'block';
-          wrOut.textContent = res.ok ? data.text : (data.error || 'خطأ');
-          wrCopy.classList.remove('hidden');
-        } catch (_) {}
-        wrBtn.disabled = false;
-        wrBtn.textContent = 'تنفيذ';
-      });
-      wrCopy.addEventListener('click', function () {
-        navigator.clipboard.writeText(wrOut.textContent);
-        wrCopy.textContent = 'تم النسخ';
-        setTimeout(function () { wrCopy.textContent = 'نسخ النتيجة'; }, 1500);
-      });
-
-      /* مختبر المواقع */
-      var sbBtn = document.getElementById('sbBuildBtn');
-      sbBtn.addEventListener('click', async function () {
-        var idea = document.getElementById('sbPrompt').value.trim();
-        if (!idea) return;
-        sbBtn.disabled = true;
-        sbBtn.textContent = 'جاري البناء...';
-        try {
-          var res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              system: 'أنت مطور ويب. أعد فقط كود HTML كامل مع CSS و JavaScript مدمجين يعمل فوراً بدون شرح أو علامات markdown.',
-              messages: [{ role: 'user', text: idea }]
-            })
-          });
-          var data = await res.json();
-          if (res.ok && data.text) {
-            var clean = data.text.replace(new RegExp('\\x60\\x60\\x60html|\\x60\\x60\\x60', 'gi'), '').trim();
-            document.getElementById('sbFrame').srcdoc = clean;
-          }
-        } catch (_) {}
-        sbBtn.disabled = false;
-        sbBtn.textContent = 'بناء وتشغيل';
-      });
 
       renderHistory();
       renderMessages([]);
