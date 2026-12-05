@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>IYED AI</title>
+  <script src="https://js.puter.com/v2/"></script>
   <style>
     :root {
       --bg: #07080b;
@@ -518,11 +519,15 @@
           var data = await res.json();
           if (!res.ok) {
             chat.messages.push({ role: 'model', text: 'خطأ: ' + (data.error || 'حاول مجدداً') });
+          } else if (data.imagePrompt) {
+            renderMessages(chat.messages.concat([{ role: 'model', text: 'جاري رسم الصورة...' }]));
+            var imgEl = await puter.ai.txt2img(data.imagePrompt);
+            chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgEl.src });
           } else {
             chat.messages.push({ role: 'model', text: data.text || '', imageUrl: data.imageUrl || null });
           }
         } catch (e) {
-          chat.messages.push({ role: 'model', text: 'تعذر الاتصال، أعد المحاولة.' });
+          chat.messages.push({ role: 'model', text: 'تعذر إتمام الطلب، حاول مجدداً.' });
         } finally {
           sendBtn.disabled = false;
           saveChats();
