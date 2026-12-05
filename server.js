@@ -35,7 +35,7 @@ app.post('/api/chat', async (req, res) => {
   });
 
   let lastErr = 'تعذر الاتصال بالذكاء الاصطناعي.';
-  for (const model of ['gemini-3.8-flash', 'gemini-2.5-flash']) {
+  for (const model of ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen']) {
     try {
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
