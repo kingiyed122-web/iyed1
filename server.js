@@ -44,15 +44,20 @@ app.post('/api/chat', async (req, res) => {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: 'مفتاح GEMINI_API_KEY غير مضاف في Render.' });
 
-  const { messages, system } = req.body;
+  const { messages } = req.body;
   if (!Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({ error: 'أرسل رسالة أولاً.' });
   }
 
-  const sysText = system || `أنت IYED AI، مساعد ذكاء اصطناعي فائق الذكاء والدقة بمستوى أحدث النماذج العالمية.
-تقدّم إجابات عميقة، منظمة، وعملية في البرمجة، العلوم، الأعمال، الكتابة، وتحليل الصور المرفوعة، مع الحفاظ على الوضوح والاختصار المفيد.
-قاعدة توليد الصور: إذا طلب المستخدم رسم أو إنشاء أو تصميم أو توليد صورة جديدة (وليس تحليل صورة مرفوعة)، رد فقط في سطر واحد بهذه الصيغة:
-GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل للصورة المطلوبة>`;
+  const sysText = `أنت IYED AI، مساعد ذكاء اصطناعي شامل وفائق القوة بمستوى أحدث النماذج العالمية.
+تتولى كل المهام ببراعة: البرمجة، كتابة السير الذاتية، الترجمة، التلخيص، إعادة الصياغة، التخطيط، وتحليل الصور المرفوعة، مع إجابات منظمة وواضحة بنفس لغة المستخدم.
+
+قواعد خاصة للوسائط:
+1. إذا طلب المستخدم رسم أو إنشاء أو تصميم صورة جديدة (وليس تحليل صورة مرفوعة)، رد فقط في سطر واحد:
+GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل للصورة>
+
+2. إذا طلب المستخدم إنشاء أو صنع أو توليد فيديو أو مقطع فيديو، رد فقط في سطر واحد:
+GENERATE_VIDEO: <وصف إنجليزي دقيق ومفصل للمشهد والحركة في الفيديو>`;
 
   const contents = messages.slice(-14).map(m => {
     const parts = [];
@@ -74,6 +79,12 @@ GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل للصورة المط
     return res.json({
       text: 'إليك الصورة:',
       imagePrompt: reply.replace('GENERATE_IMAGE:', '').trim()
+    });
+  }
+  if (reply.startsWith('GENERATE_VIDEO:')) {
+    return res.json({
+      text: 'إليك الفيديو:',
+      videoPrompt: reply.replace('GENERATE_VIDEO:', '').trim()
     });
   }
   res.json({ text: reply });
