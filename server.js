@@ -45,38 +45,26 @@ async function generateImageHF(hfToken, engPrompt) {
     throw new Error('مفتاح HF_TOKEN غير مضاف في إعدادات Render.');
   }
 
+  const { InferenceClient } = await import('@huggingface/inference');
+  const client = new InferenceClient(hfToken);
+
   const models = [
     'black-forest-labs/FLUX.1-schnell',
-    'stabilityai/stable-diffusion-xl-base-1.0'
+    'black-forest-labs/FLUX.1-dev'
   ];
 
   let lastErr = 'تعذر توليد الصورة.';
   for (const model of models) {
     try {
-      const r = await fetch(
-        `https://router.huggingface.co/hf-inference/models/${model}`,
-        {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${hfToken}`,
-            'Content-Type': 'application/json',
-            'Accept': 'image/png'
-          },
-          body: JSON.stringify({ inputs: engPrompt }),
-          signal: AbortSignal.timeout(25000)
-        }
-      );
-
-      const contentType = r.headers.get('content-type') || '';
-      if (r.ok && contentType.startsWith('image/')) {
-        const buf = Buffer.from(await r.arrayBuffer());
-        return `data:${contentType};base64,${buf.toString('base64')}`;
-      }
-
-      const errData = await r.json().catch(() => ({}));
-      lastErr = errData.error || `خطأ (${r.status})`;
+      const blob = await client.textToImage({
+        model,
+        inputs: engPrompt
+      });
+      const buf = Buffer.from(await blob.arrayBuffer());
+      const mime = blob.type || 'image/png';
+      return `data:${mime};base64,${buf.toString('base64')}`;
     } catch (e) {
-      lastErr = e.message;
+      lastErr = e.message || lastErr;
     }
   }
   throw new Error(lastErr);
