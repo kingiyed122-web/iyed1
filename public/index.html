@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>IYED AI</title>
+  <title>NEXUS AI</title>
   <script src="https://js.puter.com/v2/"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg: #000000;
@@ -49,7 +50,7 @@
     .mode-trigger:hover { background: var(--panel); }
     .mode-menu {
       position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
-      width: 245px; background: var(--card);
+      width: 260px; background: var(--card);
       border: 1px solid var(--border); border-radius: 18px;
       padding: 8px; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
       display: none; flex-direction: column; gap: 4px; z-index: 50;
@@ -87,7 +88,7 @@
     .hist-del { color: #f87171; padding: 0 4px; }
     .main-view { flex: 1; overflow-y: auto; padding: 14px 14px; display: flex; flex-direction: column; gap: 16px; }
     .hidden { display: none !important; }
-    .welcome { margin: auto; max-width: 540px; width: 100%; text-align: center; }
+    .welcome { margin: auto; max-width: 560px; width: 100%; text-align: center; }
     .welcome h1 {
       font-size: 1.55rem; font-weight: 800; margin-bottom: 16px;
       background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
@@ -109,6 +110,10 @@
     .msg-row.user .bubble { background: var(--card); border-bottom-right-radius: 6px; }
     .msg-row.model .bubble { background: transparent; padding: 4px 2px; max-width: 100%; }
     .msg-media { max-width: 300px; width: 100%; border-radius: 16px; margin-top: 8px; display: block; border: 1px solid var(--border); }
+    .chart-wrap {
+      margin-top: 10px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; max-width: 460px;
+    }
     .msg-actions { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
     .act-icon {
       background: transparent; border: none; color: var(--muted);
@@ -188,7 +193,7 @@
     </div>
 
     <button class="mode-trigger" id="modeTrigger">
-      <span id="modeLabel">IYED AI</span>
+      <span id="modeLabel">NEXUS AI</span>
       <svg style="width:16px;height:16px;color:var(--muted)" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
     </button>
 
@@ -202,38 +207,31 @@
     </div>
 
     <div class="mode-menu" id="modeMenu">
-      <button class="mode-opt active" data-mode="daily" data-label="IYED AI" data-sys="">
+      <button class="mode-opt active" data-mode="daily" data-label="NEXUS AI" data-sys="">
         <div>
-          <span class="mode-opt-title">مساعدة يومية</span>
-          <span class="mode-opt-sub">سريع، واضح، وشامل</span>
+          <span class="mode-opt-title">الوضع الشامل</span>
+          <span class="mode-opt-sub">سريع، ذكي، ومباشر</span>
         </div>
         <span class="mode-check">✓</span>
       </button>
-      <button class="mode-opt" data-mode="deep" data-label="IYED أعمق" data-sys="أنت IYED AI في وضع التحليل العميق. فكّر خطوة بخطوة وقدم إجابات عميقة ومفصلة.">
+      <button class="mode-opt" data-mode="multi" data-label="NEXUS عقول" data-sys="أنت NEXUS AI في وضع العقول المتعددة. ناقش كل طلب من 3 زوايا واضحة: 1) رأي الخبير التقني، 2) رأي الناقد الصريح (المخاطر)، 3) الخطة النهائية الأفضل.">
+        <div>
+          <span class="mode-opt-title">العقول المتعددة</span>
+          <span class="mode-opt-sub">رأي الخبير + الناقد + الخطة</span>
+        </div>
+        <span class="mode-check"></span>
+      </button>
+      <button class="mode-opt" data-mode="deep" data-label="NEXUS أعمق" data-sys="أنت NEXUS AI في وضع التحليل العميق. فكّر خطوة بخطوة وقدم إجابات عميقة ومفصلة.">
         <div>
           <span class="mode-opt-title">تحليل أعمق</span>
           <span class="mode-opt-sub">تفكير منطقي وتحليل مفصل</span>
         </div>
         <span class="mode-check"></span>
       </button>
-      <button class="mode-opt" data-mode="code" data-label="IYED مبرمج" data-sys="أنت IYED AI في وضع البرمجة الاحترافية. اكتب أكواداً نظيفة وكاملة قابلة للتشغيل الفوري.">
+      <button class="mode-opt" data-mode="code" data-label="NEXUS مبرمج" data-sys="أنت NEXUS AI في وضع الهندسة البرمجية. اكتب أكواداً نظيفة، افحص الثغرات، وقدّم حلولاً قابلة للتشغيل.">
         <div>
           <span class="mode-opt-title">خبير برمجة</span>
-          <span class="mode-opt-sub">أكواد، مواقع، وحل أخطاء</span>
-        </div>
-        <span class="mode-check"></span>
-      </button>
-      <button class="mode-opt" data-mode="creative" data-label="IYED إبداع" data-sys="أنت IYED AI في وضع الإبداع. ابتكر أفكار محتوى، نصوصاً إعلانية، وسيناريوهات مميزة.">
-        <div>
-          <span class="mode-opt-title">إبداع ومحتوى</span>
-          <span class="mode-opt-sub">أفكار، نصوص، وتصاميم</span>
-        </div>
-        <span class="mode-check"></span>
-      </button>
-      <button class="mode-opt" data-mode="tutor" data-label="IYED معلم" data-sys="أنت IYED AI في وضع المعلم المبسّط. اشرح أي موضوع بأسلوب سهل جداً مع أمثلة.">
-        <div>
-          <span class="mode-opt-title">معلم مبسّط</span>
-          <span class="mode-opt-sub">شرح دراسي سهل وأمثلة</span>
+          <span class="mode-opt-sub">بناء، فحص ثغرات، وتشغيل</span>
         </div>
         <span class="mode-check"></span>
       </button>
@@ -253,11 +251,11 @@
 
   <div class="composer-wrap">
     <div class="quick-bar">
+      <button class="q-chip" data-prefix="حلل فكرة هذا المشروع من 3 زوايا (الخبير، الناقد، والخطة): ">تحليل مشروع</button>
+      <button class="q-chip" data-prefix="ارسم لي مخططاً بيانياً للبيانات التالية: ">مخطط بياني</button>
+      <button class="q-chip" data-prefix="افحص هذا الكود واكتشف الأخطاء والثغرات وحسّنه: ">فحص كود</button>
       <button class="q-chip" data-prefix="ابحث في الويب عن: ">بحث حي</button>
       <button class="q-chip" data-prefix="ارسم ">صورة</button>
-      <button class="q-chip" data-prefix="اصنع فيديو ">فيديو</button>
-      <button class="q-chip" data-prefix="لخّص هذا الرابط: ">تلخيص رابط</button>
-      <button class="q-chip" data-prefix="قارن لي في جدول بين ">مقارنة</button>
     </div>
     <div class="composer">
       <div class="preview-bar" id="previewBar">
@@ -265,9 +263,9 @@
         <span id="previewName">ملف مرفق</span>
         <button class="remove-img" id="removeImgBtn">حذف</button>
       </div>
-      <textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل IYED AI..."></textarea>
+      <textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل NEXUS AI..."></textarea>
       <div class="composer-bottom">
-        <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.js,.html,.css,.json,.md" hidden />
+        <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.csv,.js,.html,.css,.json,.md" hidden />
         <button class="icon-plain" id="imgBtn" title="إرفاق صورة أو ملف">
           <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
@@ -298,9 +296,9 @@
       fetch('/api/ping').catch(function () {});
 
       var chats = [];
-      try { chats = JSON.parse(localStorage.getItem('iyed_ai_v12') || '[]'); } catch (e) { chats = []; }
+      try { chats = JSON.parse(localStorage.getItem('nexus_ai_v1') || '[]'); } catch (e) { chats = []; }
       var favs = [];
-      try { favs = JSON.parse(localStorage.getItem('iyed_favs') || '[]'); } catch (e) { favs = []; }
+      try { favs = JSON.parse(localStorage.getItem('nexus_favs') || '[]'); } catch (e) { favs = []; }
 
       var currentChatId = null;
       var currentMode = 'daily';
@@ -455,13 +453,14 @@
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
         var fence = new RegExp('\\x60\\x60\\x60[\\s\\S]*?\\x60\\x60\\x60', 'g');
-        var utter = new SpeechSynthesisUtterance(text.replace(fence, ''));
+        var utter = new SpeechSynthesisUtterance(text.replace(fence, '').replace(/CHART_JSON:[\s\S]*/g, ''));
         utter.lang = 'ar-SA';
         window.speechSynthesis.speak(utter);
       }
 
       function formatText(text) {
-        var safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        var clean = text.replace(/CHART_JSON:\s*\{[\s\S]*\}/g, '').trim();
+        var safe = clean.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         var blockRe = new RegExp('\\x60\\x60\\x60(\\w*)\\n?([\\s\\S]*?)\\x60\\x60\\x60', 'g');
         return safe
           .replace(blockRe, function (_, lang, code) {
@@ -474,12 +473,48 @@
           .replace(/\n/g, '<br>');
       }
 
+      function extractChart(text) {
+        var m = text.match(/CHART_JSON:\s*(\{[\s\S]*\})/);
+        if (!m) return null;
+        try { return JSON.parse(m[1]); } catch (_) { return null; }
+      }
+
+      function renderChartBox(bubble, chartObj) {
+        if (!chartObj || typeof Chart === 'undefined') return;
+        var wrap = document.createElement('div');
+        wrap.className = 'chart-wrap';
+        var cv = document.createElement('canvas');
+        wrap.appendChild(cv);
+        bubble.appendChild(wrap);
+        new Chart(cv, {
+          type: chartObj.type || 'bar',
+          data: {
+            labels: chartObj.labels || [],
+            datasets: [{
+              label: chartObj.label || 'البيانات',
+              data: chartObj.data || [],
+              backgroundColor: ['#60a5fa', '#a78bfa', '#34d399', '#fbbf24', '#f472b6'],
+              borderColor: '#60a5fa',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: '#f3f4f6' } } },
+            scales: chartObj.type === 'pie' ? {} : {
+              x: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+              y: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+            }
+          }
+        });
+      }
+
       document.getElementById('closeModal').addEventListener('click', function () {
         document.getElementById('codeModal').classList.remove('open');
       });
 
       function saveChats() {
-        try { localStorage.setItem('iyed_ai_v12', JSON.stringify(chats.slice(0, 20))); } catch (e) {}
+        try { localStorage.setItem('nexus_ai_v1', JSON.stringify(chats.slice(0, 20))); } catch (e) {}
         renderHistory();
       }
 
@@ -514,7 +549,7 @@
           card.innerHTML = '<div style="font-size:0.78rem;line-height:1.45;">' + txt.slice(0, 140) + '</div><div style="display:flex;gap:8px;"><button class="code-btn cp">نسخ</button><button class="code-btn dl">حذف</button></div>';
           card.querySelector('.cp').addEventListener('click', function () { navigator.clipboard.writeText(txt); });
           card.querySelector('.dl').addEventListener('click', function () {
-            favs.splice(idx, 1); try { localStorage.setItem('iyed_favs', JSON.stringify(favs)); } catch (e) {} renderFavs();
+            favs.splice(idx, 1); try { localStorage.setItem('nexus_favs', JSON.stringify(favs)); } catch (e) {} renderFavs();
           });
           favList.appendChild(card);
         });
@@ -571,7 +606,8 @@
       }
 
       function typeEffect(el, fullText, doneCb) {
-        var words = fullText.split(' '), i = 0;
+        var clean = fullText.replace(/CHART_JSON:\s*\{[\s\S]*\}/g, '').trim();
+        var words = clean.split(' '), i = 0;
         var timer = setInterval(function () {
           i += 3;
           if (i >= words.length) {
@@ -601,7 +637,7 @@
             if (typeof JSZip === 'undefined') return;
             var zip = new JSZip(); zip.file('index.html', codeText);
             var blob = await zip.generateAsync({ type: 'blob' });
-            var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'iyed-project.zip'; a.click();
+            var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nexus-project.zip'; a.click();
           });
         });
       }
@@ -611,14 +647,14 @@
         if (!messages.length) {
           var w = document.createElement('div');
           w.className = 'welcome';
-          w.innerHTML = '<h1>كيف يمكنني مساعدتك اليوم؟</h1>';
+          w.innerHTML = '<h1>مرحباً بك في NEXUS AI</h1>';
           var grid = document.createElement('div');
           grid.className = 'sug-grid';
           [
-            'ابحث في الويب عن: أحدث أخبار الذكاء الاصطناعي',
-            'ارسم ولداً يأكل بيتزا ويلعب بالهاتف',
-            'اصنع فيديو لغروب الشمس فوق البحر',
-            'اكتب لي كود لعبة إكس أو بـ HTML'
+            'حلل لي فكرة متجر إلكتروني من 3 زوايا: الخبير، الناقد، والخطة',
+            'ارسم لي مخططاً بيانياً لتوزيع مصروف شهري: سكن 400، طعام 300، نقل 150، ادخار 250',
+            'اكتب لي كود لعبة أو موقع أنيق بـ HTML وافحصه',
+            'ابحث في الويب عن: أحدث تطورات الذكاء الاصطناعي اليوم'
           ].forEach(function (p) {
             var card = document.createElement('div');
             card.className = 'sug-card'; card.textContent = p;
@@ -633,12 +669,17 @@
           row.className = 'msg-row ' + (m.role === 'user' ? 'user' : 'model');
           var bubble = document.createElement('div');
           bubble.className = 'bubble';
+          var chartObj = m.role === 'model' ? extractChart(m.text || '') : null;
 
           if (animateLast && idx === messages.length - 1 && m.role === 'model' && !m.imageUrl && !m.videoUrl && (m.text || '').length > 20) {
-            typeEffect(bubble, m.text, function () { attachCodeHandlers(bubble); });
+            typeEffect(bubble, m.text, function () {
+              attachCodeHandlers(bubble);
+              if (chartObj) renderChartBox(bubble, chartObj);
+            });
           } else {
             bubble.innerHTML = formatText(m.text || '');
             attachCodeHandlers(bubble);
+            if (chartObj) renderChartBox(bubble, chartObj);
           }
 
           if (m.imageDataUrl || m.imageUrl) {
@@ -674,14 +715,14 @@
 
             var favB = document.createElement('button'); favB.className = 'act-icon'; favB.innerHTML = SVG_SAVE;
             favB.addEventListener('click', function () {
-              favs.unshift(m.text || ''); try { localStorage.setItem('iyed_favs', JSON.stringify(favs.slice(0, 30))); } catch (e) {}
+              favs.unshift(m.text || ''); try { localStorage.setItem('nexus_favs', JSON.stringify(favs.slice(0, 30))); } catch (e) {}
               favB.innerHTML = SVG_DONE;
             });
             actions.appendChild(favB);
 
             if (m.imageUrl || m.videoUrl) {
               var dl = document.createElement('a'); dl.className = 'act-icon';
-              dl.href = m.videoUrl || m.imageUrl; dl.download = m.videoUrl ? 'iyed-video.webm' : 'iyed-image.png';
+              dl.href = m.videoUrl || m.imageUrl; dl.download = m.videoUrl ? 'nexus-video.webm' : 'nexus-image.png';
               dl.target = '_blank'; dl.innerHTML = SVG_DL; actions.appendChild(dl);
             }
             row.appendChild(actions);
