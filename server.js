@@ -142,8 +142,13 @@ GENERATE_VIDEO: <وصف إنجليزي دقيق للمشهد والحركة في
   if (out.error) return res.status(500).json({ error: out.error });
 
   const reply = out.text.trim();
-  if (reply.startsWith('GENERATE_IMAGE:')) {
-    const engPrompt = reply.replace('GENERATE_IMAGE:', '').trim();
+  const isImgCmd = /^GENERATE(?:_IMAGE)?\b/i.test(reply) || /^(ارسم|انش[ئء] صور|صورة |اصنع صور)/i.test((lastUser.text || '').trim());
+  if (isImgCmd) {
+    let engPrompt = reply.replace(/^GENERATE(?:_IMAGE)?\s*[:\-]?\s*/i, '').trim();
+    if (engPrompt.length < 5) {
+      const tr = await callGemini(key, [{ role: 'user', parts: [{ text: `Describe this image request in detailed English (1 sentence): ${lastUser.text}` }] }], 'Return ONLY the English image description.', 'daily');
+      engPrompt = tr.text ? tr.text.trim() : lastUser.text;
+    }
     try {
       const cfUrl = await generateCloudflareImage(engPrompt);
       if (cfUrl) return res.json({ text: 'إليك الصورة:', imageUrl: cfUrl });
