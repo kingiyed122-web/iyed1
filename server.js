@@ -64,7 +64,7 @@ async function generateCloudflareImage(prompt) {
 }
 
 async function callGemini(key, contents, sysText, mode) {
-  const models = mode === 'deep'
+  const models = (mode === 'deep' || mode === 'multi')
     ? ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
     : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
 
@@ -122,13 +122,15 @@ app.post('/api/chat', async (req, res) => {
     }
   }
 
-  const baseRules = `\nقواعد الوسائط الدقيقة:
+  const baseRules = `\nقواعد الوسائط والرسوم البيانية:
 1. إذا طلب المستخدم رسم أو إنشاء صورة جديدة، رد فقط في سطر واحد:
 GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل جداً يذكر كل العناصر المطلوبة بوضوح>
 2. إذا طلب المستخدم إنشاء أو صنع فيديو، رد فقط في سطر واحد:
-GENERATE_VIDEO: <وصف إنجليزي دقيق للمشهد والحركة في الفيديو>`;
+GENERATE_VIDEO: <وصف إنجليزي دقيق للمشهد والحركة في الفيديو>
+3. إذا طلب المستخدم مخططاً بيانياً أو تحليل أرقام/ميزانية، اشرح باختصار ثم أضف في آخر سطر:
+CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","data":[10,20,30]}`;
 
-  const sysText = (system || 'أنت IYED AI، مساعد ذكاء اصطناعي شامل وسريع تساعد في البرمجة، الدراسة، الأعمال، الترجمة، تلخيص الروابط، وتحليل الصور والملفات بنفس لغة المستخدم.') + baseRules;
+  const sysText = (system || 'أنت NEXUS AI، نظام ذكاء اصطناعي متقدم وعملي تساعد في تحليل المشاريع، مراجعة الأكواد، البيانات، البحث الحي، وتحليل الصور والملفات بنفس لغة المستخدم.') + baseRules;
 
   const contents = messages.slice(-14).map((m, idx) => {
     const parts = [];
@@ -164,4 +166,4 @@ GENERATE_VIDEO: <وصف إنجليزي دقيق للمشهد والحركة في
 });
 
 app.get('*', (_, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
-app.listen(PORT, () => console.log(`IYED AI running on port ${PORT}`));
+app.listen(PORT, () => console.log(`NEXUS AI running on port ${PORT}`));
