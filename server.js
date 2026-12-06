@@ -47,8 +47,8 @@ async function generateCloudflareImage(prompt) {
         'Authorization': `Bearer ${tok}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ prompt }),
-      signal: AbortSignal.timeout(25000)
+      body: JSON.stringify({ prompt, steps: 4 }),
+      signal: AbortSignal.timeout(55000)
     }
   );
   const ct = r.headers.get('content-type') || '';
@@ -82,7 +82,7 @@ async function callGemini(key, contents, sysText, mode) {
               systemInstruction: { parts: [{ text: sysText }] },
               generationConfig: { temperature: mode === 'creative' ? 0.9 : 0.7 }
             }),
-            signal: AbortSignal.timeout(15000)
+            signal: AbortSignal.timeout(25000)
           }
         );
         const data = await response.json();
