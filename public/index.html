@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>IYED AI</title>
   <script src="https://js.puter.com/v2/"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
       --bg: #05060b;
@@ -39,7 +40,8 @@
       cursor: pointer; white-space: nowrap; transition: all 0.2s;
     }
     .sm-btn:hover { border-color: var(--cyan); }
-    .sm-btn.on { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 12px rgba(34, 211, 238, 0.3); }
+    .sm-btn.on { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 12px rgba(34, 211, 238, 0.35); }
+    .sm-btn.call-on { background: #ef4444; border-color: #ef4444; color: #fff; box-shadow: 0 0 14px #ef4444; }
     .top-group { display: flex; gap: 6px; align-items: center; }
     .mode-trigger {
       display: flex; align-items: center; gap: 6px;
@@ -70,6 +72,12 @@
     .mode-opt-title { font-size: 0.88rem; font-weight: 700; display: block; }
     .mode-opt-sub { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 2px; }
     .mode-check { color: var(--cyan); font-weight: 900; font-size: 0.95rem; }
+    .call-banner {
+      display: none; align-items: center; justify-content: space-between;
+      background: rgba(239, 68, 68, 0.12); border-bottom: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 8px 14px; font-size: 0.82rem; color: #fca5a5;
+    }
+    .call-banner.active { display: flex; }
     .drawer {
       position: fixed; top: 54px; right: 0; bottom: 0; width: 260px;
       background: rgba(10, 12, 20, 0.98); backdrop-filter: blur(18px);
@@ -214,6 +222,7 @@
     </button>
 
     <div class="top-group">
+      <button class="sm-btn" id="callBtn" title="مكالمة صوتية">📞</button>
       <button class="sm-btn" id="soundBtn" title="صوت تركيز">🎵</button>
     </div>
 
@@ -239,7 +248,7 @@
         </div>
         <span class="mode-check"></span>
       </button>
-      <button class="mode-opt" data-mode="creative" data-label="IYED إبداع" data-sys="أنت IYED AI في وضع الإبداع. ابتكر أفكار محتوى، نصوصاً إعلانية، وميمز وسيناريوهات مميزة.">
+      <button class="mode-opt" data-mode="creative" data-label="IYED إبداع" data-sys="أنت IYED AI في وضع الإبداع. ابتكر أفكار محتوى، نصوصاً إعلانية، وسيناريوهات مميزة.">
         <div>
           <span class="mode-opt-title">إبداع ومحتوى</span>
           <span class="mode-opt-sub">أفكار، نصوص، وتصاميم</span>
@@ -256,6 +265,11 @@
     </div>
   </header>
 
+  <div class="call-banner" id="callBanner">
+    <span id="callStatus">مكالمة صوتية نشطة — تحدث الآن...</span>
+    <button class="sm-btn call-on" id="endCallBtn">إنهاء</button>
+  </div>
+
   <aside class="drawer" id="drawer">
     <div class="drawer-tabs">
       <button class="d-tab active" id="dTabHist">السجل</button>
@@ -269,12 +283,12 @@
 
   <div class="composer-wrap">
     <div class="quick-bar">
+      <button class="q-chip" data-prefix="ابحث في الويب عن: ">بحث حي 🌐</button>
       <button class="q-chip" data-prefix="ارسم ">صورة</button>
       <button class="q-chip" data-prefix="اصنع فيديو ">فيديو</button>
+      <button class="q-chip" data-prefix="لخّص هذا الرابط: ">تلخيص رابط</button>
       <button class="q-chip" data-prefix="قارن لي في جدول بين ">مقارنة</button>
-      <button class="q-chip" data-prefix="لخّص لي ما يلي: ">تلخيص</button>
       <button class="q-chip" data-prefix="ترجم للعربية باحترافية: ">ترجمة</button>
-      <button class="q-chip" data-prefix="اكتب لي سيرة ذاتية احترافية عن ">سيرة ذاتية</button>
     </div>
     <div class="composer">
       <div class="preview-bar" id="previewBar">
@@ -286,7 +300,7 @@
         <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.js,.html,.css,.json,.md" hidden />
         <button class="icon-btn" id="imgBtn" title="صورة أو ملف">📎</button>
         <button class="icon-btn" id="micBtn" title="صوت">🎤</button>
-        <textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل، أرفق ملفاً، أو اطلب صورة أو فيديو..."></textarea>
+        <textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل، أرفق صورة/ملف، الصق رابطاً، أو اطلب صورة/فيديو..."></textarea>
         <button class="icon-btn send-btn" id="sendBtn">إرسال</button>
       </div>
     </div>
@@ -307,7 +321,7 @@
       fetch('/api/ping').catch(function () {});
 
       var chats = [];
-      try { chats = JSON.parse(localStorage.getItem('iyed_ai_v10') || '[]'); } catch (e) { chats = []; }
+      try { chats = JSON.parse(localStorage.getItem('iyed_ai_v11') || '[]'); } catch (e) { chats = []; }
       var favs = [];
       try { favs = JSON.parse(localStorage.getItem('iyed_favs') || '[]'); } catch (e) { favs = []; }
 
@@ -318,6 +332,7 @@
       var attachedText = '';
       var recognition = null;
       var isRecording = false;
+      var inLiveCall = false;
       var audioCtx = null;
       var noiseNode = null;
 
@@ -333,6 +348,9 @@
       var previewName = document.getElementById('previewName');
       var micBtn = document.getElementById('micBtn');
       var soundBtn = document.getElementById('soundBtn');
+      var callBtn = document.getElementById('callBtn');
+      var callBanner = document.getElementById('callBanner');
+      var callStatus = document.getElementById('callStatus');
       var modeTrigger = document.getElementById('modeTrigger');
       var modeMenu = document.getElementById('modeMenu');
       var modeLabel = document.getElementById('modeLabel');
@@ -402,6 +420,44 @@
           soundBtn.classList.add('on');
         } catch (e) {}
       });
+
+      function startCallListen() {
+        if (!inLiveCall) return;
+        var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) { stopCall(); return alert('المتصفح لا يدعم المكالمة الصوتية.'); }
+        callStatus.textContent = 'أستمع إليك الآن... تحدث';
+        recognition = new SpeechRec();
+        recognition.lang = 'ar-SA';
+        recognition.onresult = function (ev) {
+          var t = ev.results[0][0].transcript;
+          if (t && inLiveCall) {
+            callStatus.textContent = 'جاري الرد...';
+            msgInput.value = t;
+            sendMessage();
+          }
+        };
+        recognition.onerror = function () {
+          if (inLiveCall) setTimeout(startCallListen, 800);
+        };
+        recognition.start();
+      }
+
+      function stopCall() {
+        inLiveCall = false;
+        callBtn.classList.remove('call-on');
+        callBanner.classList.remove('active');
+        if (recognition) try { recognition.stop(); } catch (_) {}
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+
+      callBtn.addEventListener('click', function () {
+        if (inLiveCall) { stopCall(); return; }
+        inLiveCall = true;
+        callBtn.classList.add('call-on');
+        callBanner.classList.add('active');
+        startCallListen();
+      });
+      document.getElementById('endCallBtn').addEventListener('click', stopCall);
 
       document.querySelectorAll('.q-chip').forEach(function (q) {
         q.addEventListener('click', function () {
@@ -474,12 +530,13 @@
       });
       sendBtn.addEventListener('click', sendMessage);
 
-      function speakText(text) {
-        if (!('speechSynthesis' in window)) return;
+      function speakText(text, onDone) {
+        if (!('speechSynthesis' in window)) { if (onDone) onDone(); return; }
         window.speechSynthesis.cancel();
         var fence = new RegExp('\\x60\\x60\\x60[\\s\\S]*?\\x60\\x60\\x60', 'g');
         var utter = new SpeechSynthesisUtterance(text.replace(fence, ''));
         utter.lang = 'ar-SA';
+        if (onDone) utter.onend = onDone;
         window.speechSynthesis.speak(utter);
       }
 
@@ -490,7 +547,8 @@
           .replace(blockRe, function (_, lang, code) {
             var isWeb = /html|xml|svg/i.test(lang) || code.indexOf('<html') !== -1 || code.indexOf('<div') !== -1;
             var runBtn = isWeb ? '<button class="code-btn run" type="button">تشغيل</button>' : '';
-            return '<pre><div class="code-btns">' + runBtn + '<button class="code-btn copy" type="button">نسخ</button></div><code>' + code.trim() + '</code></pre>';
+            var zipBtn = isWeb ? '<button class="code-btn zip" type="button">ZIP</button>' : '';
+            return '<pre><div class="code-btns">' + runBtn + zipBtn + '<button class="code-btn copy" type="button">نسخ</button></div><code>' + code.trim() + '</code></pre>';
           })
           .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
           .replace(/\n/g, '<br>');
@@ -501,7 +559,7 @@
       });
 
       function saveChats() {
-        try { localStorage.setItem('iyed_ai_v10', JSON.stringify(chats.slice(0, 20))); } catch (e) {}
+        try { localStorage.setItem('iyed_ai_v11', JSON.stringify(chats.slice(0, 20))); } catch (e) {}
         renderHistory();
       }
 
@@ -548,9 +606,25 @@
         });
       }
 
+      async function generateSmartImage(prompt) {
+        try {
+          var el = await puter.ai.txt2img(prompt, { model: 'black-forest-labs/FLUX.1-dev' });
+          return el.src;
+        } catch (_) {
+          var el2 = await puter.ai.txt2img(prompt);
+          return el2.src;
+        }
+      }
+
       async function buildAnimatedVideo(prompt) {
-        var img1 = await puter.ai.txt2img(prompt + ', opening scene, cinematic wide shot');
-        var img2 = await puter.ai.txt2img(prompt + ', dramatic action scene, dynamic close up');
+        var url1 = await generateSmartImage(prompt + ', opening scene, cinematic wide shot');
+        var url2 = await generateSmartImage(prompt + ', dramatic action scene, dynamic close up');
+        var img1 = new Image(); img1.src = url1;
+        var img2 = new Image(); img2.src = url2;
+        await Promise.all([
+          new Promise(function (r) { img1.onload = r; img1.onerror = r; }),
+          new Promise(function (r) { img2.onload = r; img2.onerror = r; })
+        ]);
         var canvas = document.createElement('canvas');
         canvas.width = 512; canvas.height = 512;
         var ctx = canvas.getContext('2d');
@@ -613,6 +687,18 @@
             document.getElementById('modalFrame').srcdoc = codeText;
             document.getElementById('codeModal').classList.add('open');
           });
+          var zp = pre.querySelector('.zip');
+          if (zp) zp.addEventListener('click', async function () {
+            if (typeof JSZip === 'undefined') return;
+            var zip = new JSZip();
+            zip.file('index.html', codeText);
+            zip.file('README.txt', 'تم إنشاء هذا المشروع عبر IYED AI');
+            var blob = await zip.generateAsync({ type: 'blob' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'iyed-project.zip';
+            a.click();
+          });
         });
       }
 
@@ -625,10 +711,10 @@
           var grid = document.createElement('div');
           grid.className = 'sug-grid';
           [
-            'ارسم أسداً يرتدي بدلة فضاء',
+            'ابحث في الويب عن: أحدث أخبار الذكاء الاصطناعي',
+            'ارسم ولداً يأكل بيتزا ويلعب بالهاتف',
             'اصنع فيديو لغروب الشمس فوق البحر',
-            'اكتب لي كود لعبة سريعة بـ HTML',
-            'قارن لي في جدول بين بايثون وجافاسكريبت'
+            'اكتب لي كود لعبة إكس أو بـ HTML'
           ].forEach(function (p) {
             var card = document.createElement('div');
             card.className = 'sug-card';
@@ -738,6 +824,7 @@
         renderMessages(chat.messages.concat([{ role: 'model', text: 'جاري التفكير...' }]));
         sendBtn.disabled = true;
 
+        var finalReplyText = '';
         try {
           var res = await fetch('/api/chat', {
             method: 'POST',
@@ -752,24 +839,32 @@
           });
           var data = await res.json();
           if (!res.ok) {
-            chat.messages.push({ role: 'model', text: 'خطأ: ' + (data.error || 'حاول مجدداً') });
+            finalReplyText = 'خطأ: ' + (data.error || 'حاول مجدداً');
+            chat.messages.push({ role: 'model', text: finalReplyText });
           } else if (data.imagePrompt) {
             renderMessages(chat.messages.concat([{ role: 'model', text: 'جاري رسم الصورة...' }]));
-            var imgEl = await puter.ai.txt2img(data.imagePrompt);
-            chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgEl.src });
+            var imgUrl = await generateSmartImage(data.imagePrompt);
+            finalReplyText = 'إليك الصورة:';
+            chat.messages.push({ role: 'model', text: finalReplyText, imageUrl: imgUrl });
           } else if (data.videoPrompt) {
             renderMessages(chat.messages.concat([{ role: 'model', text: 'جاري صناعة مشاهد الفيديو...' }]));
             var vidUrl = await buildAnimatedVideo(data.videoPrompt);
-            chat.messages.push({ role: 'model', text: 'إليك الفيديو:', videoUrl: vidUrl });
+            finalReplyText = 'إليك الفيديو:';
+            chat.messages.push({ role: 'model', text: finalReplyText, videoUrl: vidUrl });
           } else {
-            chat.messages.push({ role: 'model', text: data.text || '' });
+            finalReplyText = data.text || '';
+            chat.messages.push({ role: 'model', text: finalReplyText });
           }
         } catch (e) {
-          chat.messages.push({ role: 'model', text: 'تعذر إتمام الطلب، حاول مجدداً.' });
+          finalReplyText = 'تعذر إتمام الطلب، حاول مجدداً.';
+          chat.messages.push({ role: 'model', text: finalReplyText });
         } finally {
           sendBtn.disabled = false;
           saveChats();
-          renderMessages(chat.messages, true);
+          renderMessages(chat.messages, !inLiveCall);
+          if (inLiveCall && finalReplyText) {
+            speakText(finalReplyText, startCallListen);
+          }
         }
       }
 
