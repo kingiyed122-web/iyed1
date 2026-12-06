@@ -8,8 +8,8 @@
   <style>
     :root {
       --bg: #05060b;
-      --panel: rgba(13, 16, 26, 0.88);
-      --card: rgba(20, 25, 40, 0.92);
+      --panel: rgba(14, 17, 27, 0.92);
+      --card: rgba(22, 27, 42, 0.94);
       --border: rgba(255, 255, 255, 0.09);
       --cyan: #22d3ee;
       --indigo: #818cf8;
@@ -28,79 +28,82 @@
       overflow: hidden;
     }
     .topbar {
-      height: 52px; padding: 0 12px; display: flex; align-items: center;
-      justify-content: space-between; gap: 6px;
+      height: 54px; padding: 0 12px; display: flex; align-items: center;
+      justify-content: space-between; position: relative;
       border-bottom: 1px solid var(--border);
-      background: rgba(5, 6, 11, 0.9); backdrop-filter: blur(14px); z-index: 20;
+      background: rgba(5, 6, 11, 0.9); backdrop-filter: blur(14px); z-index: 30;
     }
-    .brand { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-    .logo {
-      width: 26px; height: 26px; border-radius: 8px;
-      background: linear-gradient(135deg, var(--cyan), var(--indigo));
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; color: #05060b; font-size: 0.85rem;
-      box-shadow: 0 0 16px rgba(34, 211, 238, 0.45);
-    }
-    .brand-name { font-weight: 800; font-size: 0.9rem; letter-spacing: 0.4px; }
-    .switcher {
-      display: flex; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 10px; padding: 2px; gap: 2px;
-    }
-    .sw-btn {
-      background: transparent; border: none; color: var(--muted);
-      padding: 5px 10px; border-radius: 7px; font-size: 0.76rem;
-      font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.2s;
-    }
-    .sw-btn.active {
-      background: var(--card); color: var(--cyan);
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.2);
-    }
-    .top-btns { display: flex; gap: 5px; flex-shrink: 0; }
     .sm-btn {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 5px 9px; border-radius: 8px; font-size: 0.75rem; font-weight: 700;
+      padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 700;
       cursor: pointer; white-space: nowrap; transition: all 0.2s;
     }
     .sm-btn:hover { border-color: var(--cyan); }
     .sm-btn.on { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 12px rgba(34, 211, 238, 0.3); }
+    .top-group { display: flex; gap: 6px; align-items: center; }
+    .mode-trigger {
+      display: flex; align-items: center; gap: 6px;
+      background: transparent; border: 1px solid transparent;
+      color: var(--text); padding: 6px 12px; border-radius: 12px;
+      font-size: 0.95rem; font-weight: 800; cursor: pointer; transition: all 0.2s;
+    }
+    .mode-trigger:hover { background: var(--card); border-color: var(--border); }
+    .mode-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    .mode-menu {
+      position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
+      width: 255px; background: rgba(16, 20, 32, 0.98); backdrop-filter: blur(20px);
+      border: 1px solid rgba(34, 211, 238, 0.25); border-radius: 18px;
+      padding: 8px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75);
+      display: none; flex-direction: column; gap: 4px; z-index: 50;
+    }
+    .mode-menu.open { display: flex; }
+    .mode-opt {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 12px; border: none; background: transparent;
+      color: var(--text); text-align: right; cursor: pointer; width: 100%;
+    }
+    .mode-opt:hover, .mode-opt.active { background: rgba(34, 211, 238, 0.1); }
+    .mode-opt-title { font-size: 0.88rem; font-weight: 700; display: block; }
+    .mode-opt-sub { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 2px; }
+    .mode-check { color: var(--cyan); font-weight: 900; font-size: 0.95rem; }
     .drawer {
-      position: fixed; top: 52px; right: 0; bottom: 0; width: 250px;
-      background: rgba(10, 12, 20, 0.97); backdrop-filter: blur(16px);
+      position: fixed; top: 54px; right: 0; bottom: 0; width: 260px;
+      background: rgba(10, 12, 20, 0.98); backdrop-filter: blur(18px);
       border-left: 1px solid var(--border); padding: 12px;
       transform: translateX(100%); transition: transform 0.22s ease;
-      z-index: 40; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
+      z-index: 40; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
     }
     .drawer.open { transform: translateX(0); }
+    .drawer-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 4px; }
+    .d-tab {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .d-tab.active { border-color: var(--cyan); color: var(--cyan); }
     .hist-item {
       display: flex; align-items: center; justify-content: space-between;
       padding: 8px 10px; border-radius: 9px; background: var(--card);
       font-size: 0.8rem; cursor: pointer; border: 1px solid transparent;
     }
     .hist-item.active { border-color: var(--cyan); }
-    .hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
+    .hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 175px; }
     .hist-del { color: #fb7185; padding: 0 4px; }
-    .persona-bar {
-      display: flex; align-items: center; gap: 6px; padding: 8px 12px;
-      overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none;
-    }
-    .p-chip {
-      white-space: nowrap; padding: 4px 11px; border-radius: 999px;
-      background: var(--panel); border: 1px solid var(--border);
-      color: var(--muted); font-size: 0.76rem; font-weight: 600; cursor: pointer;
-    }
-    .p-chip.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34, 211, 238, 0.1); }
     .main-view { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; }
     .hidden { display: none !important; }
     .welcome { margin: auto; max-width: 560px; width: 100%; text-align: center; }
     .welcome-orb {
-      width: 50px; height: 50px; border-radius: 15px; margin: 0 auto 12px;
+      width: 52px; height: 52px; border-radius: 16px; margin: 0 auto 12px;
       background: linear-gradient(135deg, var(--cyan), var(--indigo));
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.35rem; font-weight: 900; color: #05060b;
+      font-size: 1.4rem; font-weight: 900; color: #05060b;
       box-shadow: 0 0 28px rgba(34, 211, 238, 0.45);
     }
     .welcome h1 {
-      font-size: 1.4rem; font-weight: 800; margin-bottom: 14px;
+      font-size: 1.42rem; font-weight: 800; margin-bottom: 14px;
       background: linear-gradient(90deg, #fff, var(--cyan), var(--indigo));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
@@ -181,39 +184,6 @@
       font-size: 0.82rem; border: none; box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
     }
     .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .sec-wrap { max-width: 640px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-    .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .sub-btn {
-      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
-      padding: 9px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
-    .sub-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34, 211, 238, 0.1); }
-    .box-card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 9px;
-    }
-    .s-input, .s-select {
-      width: 100%; background: var(--card); border: 1px solid var(--border);
-      color: var(--text); border-radius: 9px; padding: 8px 10px; font-size: 0.85rem; outline: none;
-    }
-    .s-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-glow {
-      background: linear-gradient(135deg, var(--cyan), var(--indigo));
-      color: #05060b; border: none; padding: 9px; border-radius: 9px;
-      font-weight: 800; font-size: 0.85rem; cursor: pointer; text-align: center; text-decoration: none;
-      box-shadow: 0 0 16px rgba(34, 211, 238, 0.28);
-    }
-    .btn-glow:disabled { opacity: 0.5; cursor: not-allowed; }
-    .canvas-view { width: 100%; max-width: 320px; margin: 0 auto; border-radius: 12px; border: 1px solid var(--border); display: block; }
-    .carousel-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-    .carousel-row canvas { width: 210px; height: 260px; border-radius: 10px; border: 1px solid var(--border); flex-shrink: 0; }
-    .ttt-grid { display: grid; grid-template-columns: repeat(3, 74px); gap: 6px; margin: 6px auto; }
-    .ttt-cell {
-      width: 74px; height: 74px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; font-size: 1.7rem; font-weight: 900; color: var(--cyan);
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .ttt-cell.o { color: var(--indigo); }
     .modal {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
@@ -232,109 +202,79 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <div class="logo">I</div>
-      <span class="brand-name">IYED AI</span>
-    </div>
-    <div class="switcher">
-      <button class="sw-btn active" id="navChatBtn">المساعد</button>
-      <button class="sw-btn" id="navDesignBtn">التصميم</button>
-      <button class="sw-btn" id="navFunBtn">الترفيه</button>
-    </div>
-    <div class="top-btns">
-      <button class="sm-btn" id="soundBtn" title="صوت تركيز">🎵</button>
+    <div class="top-group">
+      <button class="sm-btn" id="historyBtn">☰</button>
       <button class="sm-btn" id="newChatBtn">+</button>
-      <button class="sm-btn" id="historyBtn">السجل</button>
+    </div>
+
+    <button class="mode-trigger" id="modeTrigger">
+      <span class="mode-dot"></span>
+      <span id="modeLabel">IYED AI</span>
+      <span style="font-size:0.75rem;color:var(--muted);">▾</span>
+    </button>
+
+    <div class="top-group">
+      <button class="sm-btn" id="soundBtn" title="صوت تركيز">🎵</button>
+    </div>
+
+    <div class="mode-menu" id="modeMenu">
+      <button class="mode-opt active" data-mode="daily" data-label="IYED AI" data-sys="">
+        <div>
+          <span class="mode-opt-title">مساعدة يومية</span>
+          <span class="mode-opt-sub">سريع، واضح، وشامل لكل المهام</span>
+        </div>
+        <span class="mode-check">✓</span>
+      </button>
+      <button class="mode-opt" data-mode="deep" data-label="IYED أعمق" data-sys="أنت IYED AI في وضع التحليل العميق. فكّر خطوة بخطوة وقدم إجابات عميقة ومفصلة ومدعومة بالأمثلة.">
+        <div>
+          <span class="mode-opt-title">تحليل أعمق</span>
+          <span class="mode-opt-sub">تفكير منطقي وتحليل مفصل</span>
+        </div>
+        <span class="mode-check"></span>
+      </button>
+      <button class="mode-opt" data-mode="code" data-label="IYED مبرمج" data-sys="أنت IYED AI في وضع البرمجة الاحترافية. اكتب أكواداً نظيفة وكاملة قابلة للتشغيل الفوري.">
+        <div>
+          <span class="mode-opt-title">خبير برمجة</span>
+          <span class="mode-opt-sub">أكواد، مواقع، وحل أخطاء</span>
+        </div>
+        <span class="mode-check"></span>
+      </button>
+      <button class="mode-opt" data-mode="creative" data-label="IYED إبداع" data-sys="أنت IYED AI في وضع الإبداع. ابتكر أفكار محتوى، نصوصاً إعلانية، وميمز وسيناريوهات مميزة.">
+        <div>
+          <span class="mode-opt-title">إبداع ومحتوى</span>
+          <span class="mode-opt-sub">أفكار، نصوص، وتصاميم</span>
+        </div>
+        <span class="mode-check"></span>
+      </button>
+      <button class="mode-opt" data-mode="tutor" data-label="IYED معلم" data-sys="أنت IYED AI في وضع المعلم المبسّط. اشرح أي موضوع بأسلوب سهل جداً مع أمثلة واختبار سريع.">
+        <div>
+          <span class="mode-opt-title">معلم مبسّط</span>
+          <span class="mode-opt-sub">شرح دراسي سهل وأمثلة</span>
+        </div>
+        <span class="mode-check"></span>
+      </button>
     </div>
   </header>
 
   <aside class="drawer" id="drawer">
-    <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">المحادثات السابقة</div>
+    <div class="drawer-tabs">
+      <button class="d-tab active" id="dTabHist">السجل</button>
+      <button class="d-tab" id="dTabFav">المفضلة</button>
+    </div>
     <div id="historyList"></div>
+    <div id="favList" class="hidden" style="display:flex;flex-direction:column;gap:6px;"></div>
   </aside>
 
-  <div id="personaBar" class="persona-bar">
-    <button class="p-chip active" data-sys="">مساعد شامل</button>
-    <button class="p-chip" data-sys="أنت مبرمج خبير تكتب أكواداً نظيفة ومختصرة.">مبرمج خبير</button>
-    <button class="p-chip" data-sys="أنت معلم مبسّط تشرح أي موضوع بأسلوب سهل مع أمثلة.">معلم مبسّط</button>
-    <button class="p-chip" data-sys="أنت مستشار أعمال وتسويق تعطي خططاً عملية.">مستشار أعمال</button>
-    <button class="p-chip" data-sys="أنت مدقق لغوي تصحح الأخطاء وتحسّن الصياغة.">مدقق لغوي</button>
-  </div>
   <main class="main-view" id="chatView"></main>
 
-  <section class="main-view hidden" id="designView">
-    <div class="sec-wrap">
-      <div class="sub-tabs">
-        <button class="sub-btn active" data-dtab="meme">صانع الميمز والصور</button>
-        <button class="sub-btn" data-dtab="carousel">صانع الكاروسيل</button>
-      </div>
-
-      <div class="box-card" id="dtab-meme">
-        <input class="s-input" id="mPrompt" placeholder="فكرة الصورة بالذكاء الاصطناعي (أو ارفع صورة من الأسفل)" />
-        <div class="s-grid">
-          <input class="s-input" id="mTop" placeholder="نص أعلى الصورة" />
-          <input class="s-input" id="mBot" placeholder="نص أسفل الصورة" />
-        </div>
-        <div class="s-grid">
-          <select class="s-select" id="mFilter">
-            <option value="none">فلتر عادي</option>
-            <option value="grayscale(100%)">أبيض وأسود</option>
-            <option value="contrast(125%) saturate(140%)">ألوان قوية</option>
-          </select>
-          <input type="file" id="mFile" accept="image/*" class="s-input" style="padding:6px;" />
-        </div>
-        <div class="s-grid">
-          <button class="btn-glow" id="mGenBtn">توليد بالـ AI</button>
-          <button class="sm-btn" id="mApplyBtn" style="padding:9px;">تحديث النص</button>
-        </div>
-        <canvas id="mCanvas" class="canvas-view" width="512" height="512"></canvas>
-        <a id="mDlBtn" class="btn-glow" download="iyed-meme.png">تحميل التصميم</a>
-      </div>
-
-      <div class="box-card hidden" id="dtab-carousel">
-        <input class="s-input" id="cTopic" placeholder="اكتب موضوعاً لصناعة 4 شرائح إنستغرام/تيك توك..." />
-        <button class="btn-glow" id="cGenBtn">صناعة 4 شرائح</button>
-        <div id="cRow" class="carousel-row"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="main-view hidden" id="funView">
-    <div class="sec-wrap">
-      <div class="sub-tabs">
-        <button class="sub-btn active" data-ftab="games">ألعاب ذكية</button>
-        <button class="sub-btn" data-ftab="favs">المفضلة</button>
-      </div>
-
-      <div class="box-card" id="ftab-games">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:0.88rem;">تحدي X / O ضد IYED AI</strong>
-          <button class="sm-btn" id="tttReset">إعادة</button>
-        </div>
-        <div id="tttStatus" style="font-size:0.82rem;color:var(--cyan);text-align:center;">دورك (X)</div>
-        <div class="ttt-grid" id="tttGrid"></div>
-        <hr style="border:none;border-top:1px solid var(--border);margin:6px 0;" />
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:0.88rem;">سؤال ثقافي سريع</strong>
-          <button class="btn-glow" id="quizBtn" style="padding:6px 12px;font-size:0.76rem;">سؤال جديد</button>
-        </div>
-        <div id="quizBox" style="font-size:0.84rem;line-height:1.6;"></div>
-      </div>
-
-      <div class="box-card hidden" id="ftab-favs">
-        <div style="font-size:0.82rem;color:var(--muted);">الردود المحفوظة في المفضلة:</div>
-        <div id="favList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="composer-wrap" id="composerWrap">
+  <div class="composer-wrap">
     <div class="quick-bar">
       <button class="q-chip" data-prefix="ارسم ">صورة</button>
       <button class="q-chip" data-prefix="اصنع فيديو ">فيديو</button>
       <button class="q-chip" data-prefix="قارن لي في جدول بين ">مقارنة</button>
       <button class="q-chip" data-prefix="لخّص لي ما يلي: ">تلخيص</button>
       <button class="q-chip" data-prefix="ترجم للعربية باحترافية: ">ترجمة</button>
+      <button class="q-chip" data-prefix="اكتب لي سيرة ذاتية احترافية عن ">سيرة ذاتية</button>
     </div>
     <div class="composer">
       <div class="preview-bar" id="previewBar">
@@ -367,11 +307,12 @@
       fetch('/api/ping').catch(function () {});
 
       var chats = [];
-      try { chats = JSON.parse(localStorage.getItem('iyed_ai_v9') || '[]'); } catch (e) { chats = []; }
+      try { chats = JSON.parse(localStorage.getItem('iyed_ai_v10') || '[]'); } catch (e) { chats = []; }
       var favs = [];
       try { favs = JSON.parse(localStorage.getItem('iyed_favs') || '[]'); } catch (e) { favs = []; }
 
       var currentChatId = null;
+      var currentMode = 'daily';
       var currentSys = '';
       var attachedFile = null;
       var attachedText = '';
@@ -381,12 +322,9 @@
       var noiseNode = null;
 
       var chatView = document.getElementById('chatView');
-      var designView = document.getElementById('designView');
-      var funView = document.getElementById('funView');
-      var personaBar = document.getElementById('personaBar');
-      var composerWrap = document.getElementById('composerWrap');
       var drawer = document.getElementById('drawer');
       var historyList = document.getElementById('historyList');
+      var favList = document.getElementById('favList');
       var msgInput = document.getElementById('msgInput');
       var sendBtn = document.getElementById('sendBtn');
       var fileInput = document.getElementById('fileInput');
@@ -395,43 +333,62 @@
       var previewName = document.getElementById('previewName');
       var micBtn = document.getElementById('micBtn');
       var soundBtn = document.getElementById('soundBtn');
+      var modeTrigger = document.getElementById('modeTrigger');
+      var modeMenu = document.getElementById('modeMenu');
+      var modeLabel = document.getElementById('modeLabel');
 
-      function setMainTab(tab) {
-        chatView.classList.toggle('hidden', tab !== 'chat');
-        personaBar.classList.toggle('hidden', tab !== 'chat');
-        composerWrap.classList.toggle('hidden', tab !== 'chat');
-        designView.classList.toggle('hidden', tab !== 'design');
-        funView.classList.toggle('hidden', tab !== 'fun');
-        document.getElementById('navChatBtn').classList.toggle('active', tab === 'chat');
-        document.getElementById('navDesignBtn').classList.toggle('active', tab === 'design');
-        document.getElementById('navFunBtn').classList.toggle('active', tab === 'fun');
-        drawer.classList.remove('open');
-      }
+      modeTrigger.addEventListener('click', function (e) {
+        e.stopPropagation();
+        modeMenu.classList.toggle('open');
+      });
+      document.addEventListener('click', function () {
+        modeMenu.classList.remove('open');
+      });
+      document.querySelectorAll('.mode-opt').forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          document.querySelectorAll('.mode-opt').forEach(function (o) {
+            o.classList.remove('active');
+            o.querySelector('.mode-check').textContent = '';
+          });
+          opt.classList.add('active');
+          opt.querySelector('.mode-check').textContent = '✓';
+          currentMode = opt.getAttribute('data-mode');
+          currentSys = opt.getAttribute('data-sys');
+          modeLabel.textContent = opt.getAttribute('data-label');
+          modeMenu.classList.remove('open');
+        });
+      });
 
-      document.getElementById('navChatBtn').addEventListener('click', function () { setMainTab('chat'); });
-      document.getElementById('navDesignBtn').addEventListener('click', function () { setMainTab('design'); });
-      document.getElementById('navFunBtn').addEventListener('click', function () { setMainTab('fun'); renderFavs(); });
       document.getElementById('historyBtn').addEventListener('click', function () { drawer.classList.toggle('open'); });
       document.getElementById('newChatBtn').addEventListener('click', function () {
-        setMainTab('chat');
         currentChatId = null;
+        drawer.classList.remove('open');
         renderMessages([]);
         renderHistory();
+      });
+      document.getElementById('dTabHist').addEventListener('click', function () {
+        this.classList.add('active');
+        document.getElementById('dTabFav').classList.remove('active');
+        historyList.classList.remove('hidden');
+        favList.classList.add('hidden');
+      });
+      document.getElementById('dTabFav').addEventListener('click', function () {
+        this.classList.add('active');
+        document.getElementById('dTabHist').classList.remove('active');
+        favList.classList.remove('hidden');
+        historyList.classList.add('hidden');
+        renderFavs();
       });
 
       soundBtn.addEventListener('click', function () {
         if (noiseNode) {
-          noiseNode.stop();
-          noiseNode = null;
-          soundBtn.classList.remove('on');
-          return;
+          noiseNode.stop(); noiseNode = null; soundBtn.classList.remove('on'); return;
         }
         try {
           audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
           var bufSize = audioCtx.sampleRate * 2;
           var buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-          var data = buf.getChannelData(0);
-          var lastOut = 0;
+          var data = buf.getChannelData(0), lastOut = 0;
           for (var i = 0; i < bufSize; i++) {
             var white = Math.random() * 2 - 1;
             data[i] = (lastOut + 0.02 * white) / 1.02;
@@ -439,20 +396,11 @@
             data[i] *= 0.25;
           }
           noiseNode = audioCtx.createBufferSource();
-          noiseNode.buffer = buf;
-          noiseNode.loop = true;
+          noiseNode.buffer = buf; noiseNode.loop = true;
           noiseNode.connect(audioCtx.destination);
           noiseNode.start();
           soundBtn.classList.add('on');
         } catch (e) {}
-      });
-
-      document.querySelectorAll('.p-chip').forEach(function (chip) {
-        chip.addEventListener('click', function () {
-          document.querySelectorAll('.p-chip').forEach(function (c) { c.classList.remove('active'); });
-          chip.classList.add('active');
-          currentSys = chip.getAttribute('data-sys');
-        });
       });
 
       document.querySelectorAll('.q-chip').forEach(function (q) {
@@ -467,8 +415,7 @@
       document.getElementById('removeImgBtn').addEventListener('click', clearAttachment);
 
       fileInput.addEventListener('change', function (e) {
-        var file = e.target.files[0];
-        if (!file) return;
+        var file = e.target.files[0]; if (!file) return;
         var reader = new FileReader();
         if (file.type.startsWith('image/') || file.type === 'application/pdf') {
           reader.onload = function () {
@@ -499,9 +446,7 @@
       });
 
       function clearAttachment() {
-        attachedFile = null;
-        attachedText = '';
-        previewBar.style.display = 'none';
+        attachedFile = null; attachedText = ''; previewBar.style.display = 'none';
       }
 
       micBtn.addEventListener('click', function () {
@@ -556,7 +501,7 @@
       });
 
       function saveChats() {
-        try { localStorage.setItem('iyed_ai_v9', JSON.stringify(chats.slice(0, 20))); } catch (e) {}
+        try { localStorage.setItem('iyed_ai_v10', JSON.stringify(chats.slice(0, 20))); } catch (e) {}
         renderHistory();
       }
 
@@ -566,46 +511,40 @@
           var item = document.createElement('div');
           item.className = 'hist-item' + (chat.id === currentChatId ? ' active' : '');
           var t = document.createElement('span');
-          t.className = 'hist-text';
-          t.textContent = chat.title;
+          t.className = 'hist-text'; t.textContent = chat.title;
           t.addEventListener('click', function () {
             currentChatId = chat.id;
-            setMainTab('chat');
+            drawer.classList.remove('open');
             renderMessages(chat.messages);
             renderHistory();
           });
           var d = document.createElement('span');
-          d.className = 'hist-del';
-          d.textContent = '✕';
+          d.className = 'hist-del'; d.textContent = '✕';
           d.addEventListener('click', function (e) {
             e.stopPropagation();
             chats = chats.filter(function (c) { return c.id !== chat.id; });
             if (currentChatId === chat.id) { currentChatId = null; renderMessages([]); }
             saveChats();
           });
-          item.appendChild(t);
-          item.appendChild(d);
+          item.appendChild(t); item.appendChild(d);
           historyList.appendChild(item);
         });
       }
 
       function renderFavs() {
-        var list = document.getElementById('favList');
-        list.innerHTML = favs.length ? '' : '<div style="font-size:0.8rem;color:var(--muted);">لا توجد عناصر محفوظة بعد.</div>';
+        favList.innerHTML = favs.length ? '' : '<div style="font-size:0.78rem;color:var(--muted);">لا توجد ردود محفوظة.</div>';
         favs.forEach(function (txt, idx) {
           var card = document.createElement('div');
           card.className = 'hist-item';
-          card.style.flexDirection = 'column';
-          card.style.alignItems = 'stretch';
-          card.style.gap = '6px';
-          card.innerHTML = '<div style="font-size:0.8rem;line-height:1.5;">' + txt.slice(0, 180) + '</div><div style="display:flex;gap:6px;"><button class="mini-btn cp">نسخ</button><button class="mini-btn dl">حذف</button></div>';
+          card.style.flexDirection = 'column'; card.style.alignItems = 'stretch'; card.style.gap = '5px';
+          card.innerHTML = '<div style="font-size:0.78rem;line-height:1.45;">' + txt.slice(0, 140) + '</div><div style="display:flex;gap:5px;"><button class="mini-btn cp">نسخ</button><button class="mini-btn dl">حذف</button></div>';
           card.querySelector('.cp').addEventListener('click', function () { navigator.clipboard.writeText(txt); });
           card.querySelector('.dl').addEventListener('click', function () {
             favs.splice(idx, 1);
             try { localStorage.setItem('iyed_favs', JSON.stringify(favs)); } catch (e) {}
             renderFavs();
           });
-          list.appendChild(card);
+          favList.appendChild(card);
         });
       }
 
@@ -804,6 +743,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+              mode: currentMode,
               system: currentSys || undefined,
               messages: chat.messages.map(function (m) {
                 return { role: m.role, text: m.text, imageBase64: m.imageBase64, imageMime: m.imageMime };
@@ -832,152 +772,6 @@
           renderMessages(chat.messages, true);
         }
       }
-
-      document.querySelectorAll('[data-dtab]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var t = b.getAttribute('data-dtab');
-          document.querySelectorAll('[data-dtab]').forEach(function (x) { x.classList.remove('active'); });
-          b.classList.add('active');
-          document.getElementById('dtab-meme').classList.toggle('hidden', t !== 'meme');
-          document.getElementById('dtab-carousel').classList.toggle('hidden', t !== 'carousel');
-        });
-      });
-
-      document.querySelectorAll('[data-ftab]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var t = b.getAttribute('data-ftab');
-          document.querySelectorAll('[data-ftab]').forEach(function (x) { x.classList.remove('active'); });
-          b.classList.add('active');
-          document.getElementById('ftab-games').classList.toggle('hidden', t !== 'games');
-          document.getElementById('ftab-favs').classList.toggle('hidden', t !== 'favs');
-          if (t === 'favs') renderFavs();
-        });
-      });
-
-      var memeImg = null;
-      function drawMeme() {
-        var canvas = document.getElementById('mCanvas');
-        var ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#0d101a'; ctx.fillRect(0, 0, 512, 512);
-        ctx.filter = document.getElementById('mFilter').value;
-        if (memeImg) ctx.drawImage(memeImg, 0, 0, 512, 512);
-        ctx.filter = 'none';
-
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 34px system-ui, sans-serif';
-        ctx.lineWidth = 6; ctx.strokeStyle = '#000'; ctx.fillStyle = '#fff';
-        var top = document.getElementById('mTop').value;
-        var bot = document.getElementById('mBot').value;
-        if (top) { ctx.strokeText(top, 256, 54); ctx.fillText(top, 256, 54); }
-        if (bot) { ctx.strokeText(bot, 256, 480); ctx.fillText(bot, 256, 480); }
-        document.getElementById('mDlBtn').href = canvas.toDataURL('image/png');
-      }
-
-      document.getElementById('mFile').addEventListener('change', function (e) {
-        var f = e.target.files[0]; if (!f) return;
-        var r = new FileReader();
-        r.onload = function () {
-          var im = new Image();
-          im.onload = function () { memeImg = im; drawMeme(); };
-          im.src = r.result;
-        };
-        r.readAsDataURL(f);
-      });
-      document.getElementById('mApplyBtn').addEventListener('click', drawMeme);
-      document.getElementById('mGenBtn').addEventListener('click', async function () {
-        var p = document.getElementById('mPrompt').value.trim(); if (!p) return;
-        var btn = document.getElementById('mGenBtn'); btn.disabled = true; btn.textContent = 'جاري الرسم...';
-        try {
-          memeImg = await puter.ai.txt2img(p);
-          drawMeme();
-        } catch (_) {}
-        btn.disabled = false; btn.textContent = 'توليد بالـ AI';
-      });
-      drawMeme();
-
-      document.getElementById('cGenBtn').addEventListener('click', async function () {
-        var topic = document.getElementById('cTopic').value.trim(); if (!topic) return;
-        var btn = document.getElementById('cGenBtn'); btn.disabled = true; btn.textContent = 'جاري الإنشاء...';
-        try {
-          var res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              system: 'أعد فقط 4 جمل عربية قصيرة جداً مفصولة بـ ||| حول الموضوع (بدون ترقيم).',
-              messages: [{ role: 'user', text: topic }]
-            })
-          });
-          var data = await res.json();
-          var slides = (data.text || '').split('|||').slice(0, 4);
-          var row = document.getElementById('cRow'); row.innerHTML = '';
-          slides.forEach(function (txt, idx) {
-            var cv = document.createElement('canvas'); cv.width = 420; cv.height = 520;
-            var cx = cv.getContext('2d');
-            cx.fillStyle = '#090d16'; cx.fillRect(0, 0, 420, 520);
-            cx.strokeStyle = '#22d3ee'; cx.lineWidth = 4; cx.strokeRect(16, 16, 388, 488);
-            cx.fillStyle = '#22d3ee'; cx.font = 'bold 26px system-ui'; cx.textAlign = 'center';
-            cx.fillText('0' + (idx + 1), 210, 70);
-            cx.fillStyle = '#fff'; cx.font = 'bold 24px system-ui';
-            var words = txt.trim().split(' '), line = '', y = 180;
-            words.forEach(function (w) {
-              if (cx.measureText(line + w).width > 330) { cx.fillText(line, 210, y); line = w + ' '; y += 38; }
-              else line += w + ' ';
-            });
-            cx.fillText(line, 210, y);
-            row.appendChild(cv);
-          });
-        } catch (_) {}
-        btn.disabled = false; btn.textContent = 'صناعة 4 شرائح';
-      });
-
-      var board = Array(9).fill(''), gameOver = false;
-      function renderTTT() {
-        var g = document.getElementById('tttGrid'); g.innerHTML = '';
-        board.forEach(function (v, i) {
-          var c = document.createElement('button');
-          c.className = 'ttt-cell' + (v === 'O' ? ' o' : '');
-          c.textContent = v;
-          c.addEventListener('click', function () { playTTT(i); });
-          g.appendChild(c);
-        });
-      }
-      function checkWin(p) {
-        return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(function (l) {
-          return board[l[0]] === p && board[l[1]] === p && board[l[2]] === p;
-        });
-      }
-      function playTTT(i) {
-        if (board[i] || gameOver) return;
-        board[i] = 'X';
-        if (checkWin('X')) { gameOver = true; document.getElementById('tttStatus').textContent = 'فزت!'; renderTTT(); return; }
-        var empty = board.map(function (v, idx) { return v ? -1 : idx; }).filter(function (x) { return x !== -1; });
-        if (!empty.length) { gameOver = true; document.getElementById('tttStatus').textContent = 'تعادل!'; renderTTT(); return; }
-        var pick = empty[Math.floor(Math.random() * empty.length)];
-        board[pick] = 'O';
-        if (checkWin('O')) { gameOver = true; document.getElementById('tttStatus').textContent = 'فاز IYED AI!'; }
-        else document.getElementById('tttStatus').textContent = 'دورك (X)';
-        renderTTT();
-      }
-      document.getElementById('tttReset').addEventListener('click', function () {
-        board = Array(9).fill(''); gameOver = false; document.getElementById('tttStatus').textContent = 'دورك (X)'; renderTTT();
-      });
-      renderTTT();
-
-      document.getElementById('quizBtn').addEventListener('click', async function () {
-        var box = document.getElementById('quizBox'); box.textContent = 'جاري تجهيز سؤال...';
-        try {
-          var res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              system: 'أعطِ سؤالاً ثقافياً ممتعاً واحداً مع 3 خيارات وإجابة مخفية في سطر أخير.',
-              messages: [{ role: 'user', text: 'سؤال ثقافي جديد' }]
-            })
-          });
-          var data = await res.json();
-          box.innerHTML = formatText(data.text || '');
-        } catch (_) { box.textContent = 'تعذر جلب السؤال.'; }
-      });
 
       renderHistory();
       renderMessages([]);
