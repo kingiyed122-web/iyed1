@@ -11,33 +11,20 @@ app.get('/api/ping', (_, res) => res.json({ ok: true }));
 
 async function fetchUrlText(url) {
   try {
-    const r = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0' },
-      signal: AbortSignal.timeout(8000)
-    });
+    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
     const html = await r.text();
-    return html
-      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 6000);
-  } catch (e) {
-    return '';
-  }
+    return html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 6000);
+  } catch (e) { return ''; }
 }
 
 async function fetchWebSearch(query) {
   try {
-    const q = encodeURIComponent(query);
-    const r = await fetch(`https://html.duckduckgo.com/html/?q=${q}`, {
-      headers: { 'User-Agent': 'Mozilla/5.0' },
-      signal: AbortSignal.timeout(8000)
+    const r = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000)
     });
     const html = await r.text();
-    const snippets = [];
-    const re = /class="result__snippet"[^>]*>([\s\S]*?)<\/a>/gi;
+    const snippets = [], re = /class="result__snippet"[^>]*>([\s\S]*?)<\/a>/gi;
     let m;
     while ((m = re.exec(html)) !== null && snippets.length < 5) {
       snippets.push(m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
@@ -45,6 +32,35 @@ async function fetchWebSearch(query) {
     if (snippets.length) return snippets.join('\n- ');
   } catch (_) {}
   return '';
+}
+
+async function generateCloudflareImage(prompt) {
+  const acc = process.env.CF_ACCOUNT_ID;
+  const tok = process.env.CF_API_TOKEN;
+  if (!acc || !tok) return null;
+
+  const r = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${acc}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+    {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${tok}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ prompt }),
+      signal: AbortSignal.timeout(25000)
+    }
+  );
+  const ct = r.headers.get('content-type') || '';
+  if (r.ok && ct.startsWith('image/')) {
+    const buf = Buffer.from(await r.arrayBuffer());
+    return `data:${ct};base64,${buf.toString('base64')}`;
+  }
+  const data = await r.json();
+  if (r.ok && data?.result?.image) {
+    return `data:image/jpeg;base64,${data.result.image}`;
+  }
+  throw new Error(data?.errors?.[0]?.message || 'تعذر توليد الصورة عبر Cloudflare.');
 }
 
 async function callGemini(key, contents, sysText, mode) {
@@ -60,10 +76,7 @@ async function callGemini(key, contents, sysText, mode) {
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
           {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': key
-            },
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
             body: JSON.stringify({
               contents,
               systemInstruction: { parts: [{ text: sysText }] },
@@ -81,9 +94,7 @@ async function callGemini(key, contents, sysText, mode) {
           continue;
         }
         break;
-      } catch (e) {
-        lastErr = e.message;
-      }
+      } catch (e) { lastErr = e.message; }
     }
   }
   return { error: lastErr };
@@ -100,42 +111,31 @@ app.post('/api/chat', async (req, res) => {
 
   const lastUser = messages[messages.length - 1];
   let extraContext = '';
-
   if (lastUser && lastUser.text) {
     const urlMatch = lastUser.text.match(/https?:\/\/[^\s]+/i);
     if (urlMatch) {
       const pageText = await fetchUrlText(urlMatch[0]);
-      if (pageText) {
-        extraContext += `\n\n[محتوى الصفحة من الرابط ${urlMatch[0]}]:\n${pageText}`;
-      }
+      if (pageText) extraContext += `\n\n[محتوى الصفحة]:\n${pageText}`;
     } else if (/^(ابحث في الويب عن:|بحث حي:)/i.test(lastUser.text.trim()) || /(أخبار اليوم|سعر |نتيجة مباراة|الطقس اليوم)/i.test(lastUser.text)) {
-      const cleanQ = lastUser.text.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim();
-      const searchRes = await fetchWebSearch(cleanQ);
-      if (searchRes) {
-        extraContext += `\n\n[نتائج البحث الحي من الإنترنت]:\n- ${searchRes}`;
-      }
+      const searchRes = await fetchWebSearch(lastUser.text.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim());
+      if (searchRes) extraContext += `\n\n[نتائج البحث الحي]:\n- ${searchRes}`;
     }
   }
 
   const baseRules = `\nقواعد الوسائط الدقيقة:
-1. إذا طلب المستخدم رسم أو إنشاء صورة جديدة (أو تعديل صورة مرفوعة بوصف جديد)، رد فقط في سطر واحد بهذه الصيغة:
-GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل جداً يذكر كل العناصر المطلوبة بوضوح مثل: الأشياء في اليد، الأشخاص، المكان، الإضاءة>
+1. إذا طلب المستخدم رسم أو إنشاء صورة جديدة، رد فقط في سطر واحد:
+GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل جداً يذكر كل العناصر المطلوبة بوضوح>
 2. إذا طلب المستخدم إنشاء أو صنع فيديو، رد فقط في سطر واحد:
 GENERATE_VIDEO: <وصف إنجليزي دقيق للمشهد والحركة في الفيديو>`;
 
-  const sysText = (system || 'أنت IYED AI، مساعد ذكاء اصطناعي شامل وسريع تساعد في البرمجة، الدراسة، الأعمال، الترجمة، تلخيص الروابط، وتحليل الصور والملفات المرفوعة بنفس لغة المستخدم.') + baseRules;
+  const sysText = (system || 'أنت IYED AI، مساعد ذكاء اصطناعي شامل وسريع تساعد في البرمجة، الدراسة، الأعمال، الترجمة، تلخيص الروابط، وتحليل الصور والملفات بنفس لغة المستخدم.') + baseRules;
 
   const contents = messages.slice(-14).map((m, idx) => {
     const parts = [];
     const txt = (m.text || '') + (idx === messages.length - 1 ? extraContext : '');
     if (txt.trim()) parts.push({ text: txt });
-    if (m.imageBase64 && m.imageMime) {
-      parts.push({ inlineData: { mimeType: m.imageMime, data: m.imageBase64 } });
-    }
-    return {
-      role: m.role === 'model' ? 'model' : 'user',
-      parts: parts.length ? parts : [{ text: '...' }]
-    };
+    if (m.imageBase64 && m.imageMime) parts.push({ inlineData: { mimeType: m.imageMime, data: m.imageBase64 } });
+    return { role: m.role === 'model' ? 'model' : 'user', parts: parts.length ? parts : [{ text: '...' }] };
   });
 
   const out = await callGemini(key, contents, sysText, mode);
@@ -143,7 +143,14 @@ GENERATE_VIDEO: <وصف إنجليزي دقيق للمشهد والحركة في
 
   const reply = out.text.trim();
   if (reply.startsWith('GENERATE_IMAGE:')) {
-    return res.json({ text: 'إليك الصورة:', imagePrompt: reply.replace('GENERATE_IMAGE:', '').trim() });
+    const engPrompt = reply.replace('GENERATE_IMAGE:', '').trim();
+    try {
+      const cfUrl = await generateCloudflareImage(engPrompt);
+      if (cfUrl) return res.json({ text: 'إليك الصورة:', imageUrl: cfUrl });
+    } catch (e) {
+      return res.status(500).json({ error: e.message });
+    }
+    return res.json({ text: 'إليك الصورة:', imagePrompt: engPrompt });
   }
   if (reply.startsWith('GENERATE_VIDEO:')) {
     return res.json({ text: 'إليك الفيديو:', videoPrompt: reply.replace('GENERATE_VIDEO:', '').trim() });
