@@ -44,20 +44,18 @@ app.post('/api/chat', async (req, res) => {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: 'مفتاح GEMINI_API_KEY غير مضاف في Render.' });
 
-  const { messages } = req.body;
+  const { messages, system } = req.body;
   if (!Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({ error: 'أرسل رسالة أولاً.' });
   }
 
-  const sysText = `أنت IYED AI، مساعد ذكاء اصطناعي شامل وفائق القوة بمستوى أحدث النماذج العالمية.
-تتولى كل المهام ببراعة: البرمجة، كتابة السير الذاتية، الترجمة، التلخيص، إعادة الصياغة، التخطيط، وتحليل الصور المرفوعة، مع إجابات منظمة وواضحة بنفس لغة المستخدم.
-
-قواعد خاصة للوسائط:
-1. إذا طلب المستخدم رسم أو إنشاء أو تصميم صورة جديدة (وليس تحليل صورة مرفوعة)، رد فقط في سطر واحد:
-GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل للصورة>
-
-2. إذا طلب المستخدم إنشاء أو صنع أو توليد فيديو أو مقطع فيديو، رد فقط في سطر واحد:
-GENERATE_VIDEO: <وصف إنجليزي دقيق ومفصل للمشهد والحركة في الفيديو>`;
+  const sysText = system || `أنت IYED AI، مساعد ذكاء اصطناعي شامل وفائق القوة.
+تساعد في البرمجة، الدراسة، الأعمال، الترجمة، وتحليل الصور والملفات المرفوعة، بإجابات منظمة وواضحة بنفس لغة المستخدم.
+قواعد الوسائط:
+1. إذا طلب المستخدم رسم أو إنشاء صورة جديدة، رد فقط في سطر واحد:
+GENERATE_IMAGE: <وصف إنجليزي دقيق للصورة>
+2. إذا طلب المستخدم إنشاء أو صنع فيديو، رد فقط في سطر واحد:
+GENERATE_VIDEO: <وصف إنجليزي دقيق للمشهد والحركة في الفيديو>`;
 
   const contents = messages.slice(-14).map(m => {
     const parts = [];
@@ -76,16 +74,10 @@ GENERATE_VIDEO: <وصف إنجليزي دقيق ومفصل للمشهد والح
 
   const reply = out.text.trim();
   if (reply.startsWith('GENERATE_IMAGE:')) {
-    return res.json({
-      text: 'إليك الصورة:',
-      imagePrompt: reply.replace('GENERATE_IMAGE:', '').trim()
-    });
+    return res.json({ text: 'إليك الصورة:', imagePrompt: reply.replace('GENERATE_IMAGE:', '').trim() });
   }
   if (reply.startsWith('GENERATE_VIDEO:')) {
-    return res.json({
-      text: 'إليك الفيديو:',
-      videoPrompt: reply.replace('GENERATE_VIDEO:', '').trim()
-    });
+    return res.json({ text: 'إليك الفيديو:', videoPrompt: reply.replace('GENERATE_VIDEO:', '').trim() });
   }
   res.json({ text: reply });
 });
