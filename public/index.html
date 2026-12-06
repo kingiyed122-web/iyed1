@@ -522,10 +522,10 @@
 
       async function generateSmartImage(prompt) {
         try {
-          var el = await puter.ai.txt2img(prompt, { model: 'black-forest-labs/FLUX.1-dev' });
+          var el = await puter.ai.txt2img(prompt, { model: 'black-forest-labs/FLUX.1-schnell' });
           return el.src;
         } catch (_) {
-          var el2 = await puter.ai.txt2img(prompt);
+          var el2 = await puter.ai.txt2img(prompt, { quality: 'low' });
           return el2.src;
         }
       }
@@ -732,7 +732,7 @@
             var vidUrl = await buildAnimatedVideo(data.videoPrompt);
             chat.messages.push({ role: 'model', text: 'إليك الفيديو:', videoUrl: vidUrl });
           } else {
-            chat.messages.push({ role: 'model', text: data.text || '' });
+            chat.messages.push({ role: 'model', text: data.text || '', imageUrl: data.imageUrl || null });
           }
         } catch (e) {
           chat.messages.push({ role: 'model', text: 'تعذر إتمام الطلب، حاول مجدداً.' });
