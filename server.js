@@ -85,7 +85,7 @@ app.get('/manifest.json', (_, res) => {
 
 app.get('/sw.js', (_, res) => {
   res.type('application/javascript').send(`
-const CACHE_NAME = 'nexus-ai-v4';
+const CACHE_NAME = 'nexus-ai-v5';
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', (e) => {
@@ -206,10 +206,40 @@ async function generateCloudflareImage(prompt) {
   throw new Error(data?.errors?.[0]?.message || 'تعذر توليد الصورة عبر Cloudflare.');
 }
 
-async function callGemini(key, contents, sysText, mode) {
+async function callCloudflareText(messages, sysText) {
+  const acc = process.env.CF_ACCOUNT_ID;
+  const tok = process.env.CF_API_TOKEN;
+  if (!acc || !tok) return null;
+  try {
+    const cfMsgs = [{ role: 'system', content: sysText }].concat(
+      messages.slice(-10).map(m => ({
+        role: m.role === 'model' ? 'assistant' : 'user',
+        content: m.text || '...'
+      }))
+    );
+    const r = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${acc}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast`,
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${tok}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ messages: cfMsgs, max_tokens: 1800 }),
+        signal: AbortSignal.timeout(25000)
+      }
+    );
+    const data = await r.json();
+    const reply = data?.result?.response;
+    if (r.ok && reply) return { text: reply };
+  } catch (_) {}
+  return null;
+}
+
+async function callGemini(key, contents, sysText, mode, rawMessages) {
   const models = (mode === 'deep' || mode === 'multi')
-    ? ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
-    : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
+    ? ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']
+    : ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
 
   const safetySettings = [
     { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
@@ -218,7 +248,7 @@ async function callGemini(key, contents, sysText, mode) {
     { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' }
   ];
 
-  let lastErr = 'تعذر الاتصال بالذكاء الاصطناعي.';
+  let lastErr = 'الخادم مزدحم مؤقتاً، حاول مجدداً.';
   for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -233,7 +263,7 @@ async function callGemini(key, contents, sysText, mode) {
               safetySettings,
               generationConfig: { temperature: mode === 'creative' ? 0.9 : 0.7 }
             }),
-            signal: AbortSignal.timeout(25000)
+            signal: AbortSignal.timeout(20000)
           }
         );
         const data = await response.json();
@@ -244,13 +274,19 @@ async function callGemini(key, contents, sysText, mode) {
         if (response.ok && text) return { text };
         lastErr = data?.error?.message || lastErr;
         if (response.status === 503 || response.status === 429) {
-          await new Promise(r => setTimeout(r, 700));
+          await new Promise(r => setTimeout(r, 500));
           continue;
         }
         break;
       } catch (e) { lastErr = e.message; }
     }
   }
+
+  if (rawMessages) {
+    const cfFallback = await callCloudflareText(rawMessages, sysText);
+    if (cfFallback && cfFallback.text) return cfFallback;
+  }
+
   return { error: lastErr };
 }
 
@@ -274,18 +310,19 @@ app.post('/api/chat', async (req, res) => {
 
   let extraContext = '';
   if (lastUser && lastUser.text) {
-    const urlMatch = lastUser.text.match(/https?:\/\/[^\s]+/i);
+    const q = lastUser.text.trim();
+    const urlMatch = q.match(/https?:\/\/[^\s]+/i);
     if (urlMatch) {
       const pageText = await fetchUrlText(urlMatch[0]);
       if (pageText) extraContext += `\n\n[محتوى الصفحة]:\n${pageText}`;
-    } else if (/^(ابحث في الويب عن:|بحث حي:)/i.test(lastUser.text.trim()) || /(أخبار اليوم|سعر |نتيجة مباراة|الطقس اليوم)/i.test(lastUser.text)) {
-      const searchRes = await fetchWebSearch(lastUser.text.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim());
-      if (searchRes) extraContext += `\n\n[نتائج البحث الحي]:\n- ${searchRes}`;
+    } else if (/^(ابحث في الويب عن:|بحث حي:|من هو |من هي |ما هو |ما هي |معلومات عن |كود )/i.test(q) || /(أخبار اليوم|سعر |نتيجة مباراة|الطقس اليوم|نادي |لاعب |orange|maxbox)/i.test(q)) {
+      const searchRes = await fetchWebSearch(q.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim());
+      if (searchRes) extraContext += `\n\n[معلومات محدثة من الويب]:\n- ${searchRes}`;
     }
   }
 
   const baseRules = `\nأسلوب الرد:
-- كن ذكياً، مباشراً، وواضحاً جداً بنفس لغة المستخدم.
+- لديك معرفة واسعة وشاملة بجميع الشخصيات العالمية، اللاعبين، الأندية، الدول، التاريخ، التكنولوجيا، والبرمجة. أجب دائماً بمعلومات دقيقة وواضحة.
 - نظّم الإجابات الطويلة بعناوين قصيرة ونقاط مرتبة (استخدم **العنوان** والنقاط - ) مع أمثلة عملية.
 - التزم دائماً بسياسات الأمان: ارفض أي محتوى عنيف أو جنسي أو ضار أو غير قانوني.
 - إذا طلب المستخدم رسم أو إنشاء أو تصميم صورة جديدة بأي لغة (مثل العربية)، ترجم الفكرة فوراً إلى وصف إنجليزي بصري دقيق (بدون أي حروف عربية إطلاقاً) ورد فقط في سطر واحد:
@@ -293,7 +330,7 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
 - إذا طلب المستخدم مخططاً بيانياً أو تحليل أرقام/ميزانية، اشرح باختصار ثم أضف في آخر سطر:
 CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","data":[10,20,30]}`;
 
-  const defaultSys = 'أنت NEXUS AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في تحليل المشاريع، مراجعة الأكواد، البيانات، البحث الحي، وتحليل الصور والملفات بدقة واحترافية.';
+  const defaultSys = 'أنت NEXUS AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في الإجابة عن جميع الأسئلة العامة، الشخصيات والأندية، تحليل المشاريع، مراجعة الأكواد، البيانات، البحث الحي، وتحليل الصور والملفات بدقة واحترافية.';
   const sysText = (system ? (defaultSys + '\n' + system) : defaultSys) + baseRules;
 
   const contents = messages.slice(-14).map((m, idx) => {
@@ -304,7 +341,8 @@ CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","d
     return { role: m.role === 'model' ? 'model' : 'user', parts: parts.length ? parts : [{ text: '...' }] };
   });
 
-  const out = await callGemini(key, contents, sysText, mode);
+  const enrichedMsgs = messages.map((m, i) => i === messages.length - 1 ? { ...m, text: (m.text || '') + extraContext } : m);
+  const out = await callGemini(key, contents, sysText, mode, enrichedMsgs);
   if (out.error) return res.status(500).json({ error: out.error });
 
   const reply = out.text.trim();
