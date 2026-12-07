@@ -7,6 +7,7 @@
   <title>NEXUS AI</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://js.puter.com/v2/"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -35,57 +36,71 @@
     /* Auth / Login Screen */
     .auth-screen {
       position: fixed; inset: 0; z-index: 100;
-      background: radial-gradient(circle at 50% 18%, rgba(76, 63, 196, 0.22), #000 62%);
-      display: flex; align-items: center; justify-content: center;
-      padding: calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
-      transition: opacity 0.28s ease;
+      background: radial-gradient(circle at 50% 16%, rgba(76, 63, 196, 0.24), #000 62%);
+      display: flex; align-items: center; justify-content: center; overflow-y: auto;
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
     }
     .auth-screen.hidden { display: none !important; }
     .auth-card {
       width: 100%; max-width: 400px;
-      background: rgba(19, 20, 24, 0.94);
+      background: rgba(19, 20, 24, 0.96);
       border: 1px solid var(--border);
-      border-radius: 24px; padding: 26px 22px;
+      border-radius: 24px; padding: 24px 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
-      display: flex; flex-direction: column; gap: 14px;
+      display: flex; flex-direction: column; gap: 11px;
       animation: msgFadeIn 0.35s ease;
     }
     .auth-logo {
-      width: 56px; height: 56px; border-radius: 16px; margin: 0 auto;
+      width: 52px; height: 52px; border-radius: 15px; margin: 0 auto;
       background: linear-gradient(135deg, rgba(96,165,250,0.16), rgba(167,139,250,0.22));
       border: 1px solid rgba(255,255,255,0.12);
       display: flex; align-items: center; justify-content: center;
     }
     .auth-title {
-      text-align: center; font-size: 1.4rem; font-weight: 800;
+      text-align: center; font-size: 1.38rem; font-weight: 800;
       background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .auth-sub { text-align: center; font-size: 0.82rem; color: var(--muted); margin-top: -6px; }
+    .auth-sub { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: -4px; }
+    .sso-btn {
+      width: 100%; padding: 11px 14px; border-radius: 14px; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .sso-btn:active { transform: scale(0.98); }
+    .sso-google { background: #ffffff; color: #111827; border: none; }
+    .sso-cloud { background: var(--card); color: #fff; border: 1px solid rgba(255,255,255,0.14); }
+    .sso-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .auth-divider {
+      display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.74rem; margin: 2px 0;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; }
     .auth-tab {
-      background: transparent; border: none; color: var(--muted); padding: 8px;
-      border-radius: 9px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+      background: transparent; border: none; color: var(--muted); padding: 7px;
+      border-radius: 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: 0.2s;
     }
     .auth-tab.active { background: var(--card); color: #fff; }
     .auth-input {
       width: 100%; background: var(--bg); border: 1px solid var(--border);
-      color: var(--text); padding: 12px 14px; border-radius: 14px;
-      font-size: 0.9rem; outline: none; transition: border-color 0.2s;
+      color: var(--text); padding: 11px 13px; border-radius: 12px;
+      font-size: 0.88rem; outline: none; transition: border-color 0.2s;
     }
     .auth-input:focus { border-color: var(--cyan); }
     .auth-btn {
       width: 100%; background: linear-gradient(90deg, #4c3fc4, #6366f1);
-      color: #fff; border: none; padding: 12px; border-radius: 14px;
-      font-size: 0.94rem; font-weight: 700; cursor: pointer;
+      color: #fff; border: none; padding: 11px; border-radius: 12px;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer;
     }
     .auth-guest {
       width: 100%; background: transparent; border: 1px solid var(--border);
-      color: var(--text); padding: 11px; border-radius: 14px;
-      font-size: 0.86rem; font-weight: 600; cursor: pointer;
+      color: var(--muted); padding: 10px; border-radius: 12px;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer;
     }
-    .auth-guest:hover { background: var(--card); }
-    .auth-foot { text-align: center; font-size: 0.74rem; color: var(--muted); }
+    .auth-guest:hover { background: var(--card); color: #fff; }
+    .auth-foot { text-align: center; font-size: 0.72rem; color: var(--muted); }
     .auth-foot a { color: var(--cyan); text-decoration: none; }
 
     /* Topbar */
@@ -153,10 +168,11 @@
       flex-shrink: 0;
     }
     .user-avatar {
-      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
       background: linear-gradient(135deg, #60a5fa, #a78bfa);
       color: #000; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
     }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .user-meta { overflow: hidden; }
     .user-name { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .user-email { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -234,9 +250,7 @@
     }
 
     /* Gemini-style 3-dot thinking indicator */
-    .thinking-wrap {
-      display: flex; align-items: center; gap: 10px; padding: 6px 2px;
-    }
+    .thinking-wrap { display: flex; align-items: center; gap: 10px; padding: 6px 2px; }
     .nexus-spark {
       width: 24px; height: 24px; border-radius: 50%;
       background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
@@ -392,6 +406,18 @@
       </div>
       <div class="auth-title">NEXUS AI</div>
       <p class="auth-sub">سجّل دخولك لحفظ محادثاتك والوصول إليها في أي وقت</p>
+
+      <button class="sso-btn sso-google" id="googleSignInBtn" type="button">
+        <svg viewBox="0 0 48 48" style="stroke:none;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <span>المتابعة باستخدام Google</span>
+      </button>
+
+      <button class="sso-btn sso-cloud" id="cloudSignInBtn" type="button">
+        <svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+        <span>حساب سحابي (GitHub / Apple / Puter)</span>
+      </button>
+
+      <div class="auth-divider">أو عبر البريد الإلكتروني</div>
 
       <div class="auth-tabs">
         <button class="auth-tab active" id="authTabLogin" type="button">تسجيل الدخول</button>
@@ -570,11 +596,15 @@
         clearTimeout(pingTimer); updateOnlineState();
       }).catch(function () { clearTimeout(pingTimer); });
 
+      var googleClientId = '';
+      fetch('/api/auth-config').then(function (r) { return r.json(); }).then(function (cfg) {
+        googleClientId = (cfg && cfg.googleClientId) || '';
+      }).catch(function () {});
+
       var currentUser = null;
       try { currentUser = JSON.parse(localStorage.getItem('nexus_user_v1') || 'null'); } catch (e) { currentUser = null; }
       var chats = [];
       var favs = [];
-      var isRegisterMode = false;
 
       var authScreen = document.getElementById('authScreen');
       var authTabLogin = document.getElementById('authTabLogin');
@@ -584,6 +614,8 @@
       var authPass = document.getElementById('authPass');
       var authSubmitBtn = document.getElementById('authSubmitBtn');
       var authGuestBtn = document.getElementById('authGuestBtn');
+      var googleSignInBtn = document.getElementById('googleSignInBtn');
+      var cloudSignInBtn = document.getElementById('cloudSignInBtn');
 
       function userKey(prefix) {
         var id = (currentUser && currentUser.email) ? currentUser.email.toLowerCase() : 'guest';
@@ -596,7 +628,12 @@
         var email = (currentUser && currentUser.email) ? currentUser.email : 'محفوظ محلياً';
         document.getElementById('userName').textContent = name;
         document.getElementById('userEmail').textContent = email;
-        document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+        var av = document.getElementById('userAvatar');
+        if (currentUser && currentUser.picture) {
+          av.innerHTML = '<img src="' + currentUser.picture + '" alt="avatar" />';
+        } else {
+          av.textContent = name.charAt(0).toUpperCase();
+        }
         currentChatId = null;
         renderHistory();
         renderMessages([]);
@@ -608,13 +645,55 @@
         loadUserData();
       }
 
+      async function signInWithCloud() {
+        try {
+          if (typeof puter === 'undefined' || !puter.auth) {
+            return alert('خدمة الحساب السحابي غير متوفرة حالياً، جرب الدخول السريع.');
+          }
+          await puter.auth.signIn();
+          var u = await puter.auth.getUser();
+          enterApp({
+            name: (u && (u.username || u.email)) || 'مستخدم سحابي',
+            email: (u && u.email) || ((u && u.username ? u.username : 'cloud') + '@puter.app'),
+            provider: 'cloud'
+          });
+        } catch (e) {
+          alert('تم إلغاء تسجيل الدخول السحابي.');
+        }
+      }
+
+      googleSignInBtn.addEventListener('click', function () {
+        if (googleClientId && window.google && google.accounts && google.accounts.id) {
+          google.accounts.id.initialize({
+            client_id: googleClientId,
+            callback: async function (resp) {
+              try {
+                var r = await fetch('/api/auth/google', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ credential: resp.credential })
+                });
+                var data = await r.json();
+                if (!r.ok) return alert(data.error || 'فشل تسجيل الدخول عبر Google.');
+                enterApp({ name: data.name, email: data.email, picture: data.picture, provider: 'google' });
+              } catch (err) {
+                alert('تعذر التحقق من حساب Google.');
+              }
+            }
+          });
+          google.accounts.id.prompt();
+        } else {
+          signInWithCloud();
+        }
+      });
+
+      cloudSignInBtn.addEventListener('click', signInWithCloud);
+
       authTabLogin.addEventListener('click', function () {
-        isRegisterMode = false;
         authTabLogin.classList.add('active'); authTabReg.classList.remove('active');
         authName.classList.add('hidden'); authSubmitBtn.textContent = 'دخول';
       });
       authTabReg.addEventListener('click', function () {
-        isRegisterMode = true;
         authTabReg.classList.add('active'); authTabLogin.classList.remove('active');
         authName.classList.remove('hidden'); authSubmitBtn.textContent = 'إنشاء حساب';
       });
@@ -624,12 +703,18 @@
         var name = authName.value.trim() || (email.split('@')[0] || 'مستخدم');
         if (!email || email.indexOf('@') === -1) return alert('أدخل بريداً إلكترونياً صحيحاً.');
         if (pass.length < 4) return alert('أدخل كلمة مرور من 4 أحرف على الأقل.');
-        enterApp({ name: name, email: email });
+        enterApp({ name: name, email: email, provider: 'email' });
       });
       authGuestBtn.addEventListener('click', function () {
-        enterApp({ name: 'مستخدم NEXUS', email: 'guest' });
+        enterApp({ name: 'مستخدم NEXUS', email: 'guest', provider: 'guest' });
       });
       document.getElementById('logoutBtn').addEventListener('click', function () {
+        if (currentUser && currentUser.provider === 'cloud' && typeof puter !== 'undefined' && puter.auth) {
+          try { puter.auth.signOut(); } catch (_) {}
+        }
+        if (window.google && google.accounts && google.accounts.id) {
+          try { google.accounts.id.disableAutoSelect(); } catch (_) {}
+        }
         localStorage.removeItem('nexus_user_v1');
         currentUser = null; drawer.classList.remove('open');
         authScreen.classList.remove('hidden');
