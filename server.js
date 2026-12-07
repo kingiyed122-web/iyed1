@@ -85,7 +85,7 @@ app.get('/manifest.json', (_, res) => {
 
 app.get('/sw.js', (_, res) => {
   res.type('application/javascript').send(`
-const CACHE_NAME = 'nexus-ai-v5';
+const CACHE_NAME = 'nexus-ai-v6';
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', (e) => {
@@ -152,27 +152,51 @@ function isUnsafePrompt(text) {
 
 async function fetchUrlText(url) {
   try {
-    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
+    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(5000) });
     const html = await r.text();
     return html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 6000);
   } catch (e) { return ''; }
 }
 
-async function fetchWebSearch(query) {
+async function fetchNewsRss(query) {
   try {
-    const r = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
-      headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000)
+    const r = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=ar&gl=EG&ceid=EG:ar`, {
+      headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(4500)
     });
-    const html = await r.text();
-    const snippets = [], re = /class="result__snippet"[^>]*>([\s\S]*?)<\/a>/gi;
+    const xml = await r.text();
+    const items = [], re = /<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?(?:<pubDate>([\s\S]*?)<\/pubDate>)?[\s\S]*?<\/item>/gi;
     let m;
-    while ((m = re.exec(html)) !== null && snippets.length < 5) {
-      snippets.push(m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+    while ((m = re.exec(xml)) !== null && items.length < 5) {
+      const t = m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+      const d = (m[2] || '').trim();
+      if (t) items.push(d ? `${t} (${d})` : t);
     }
-    if (snippets.length) return snippets.join('\n- ');
+    return items.join('\n- ');
   } catch (_) {}
   return '';
+}
+
+async function fetchWebSearch(query) {
+  const results = [];
+  try {
+    const [ddgRes, newsRes] = await Promise.all([
+      fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(4500)
+      }).then(r => r.text()).catch(() => ''),
+      fetchNewsRss(query)
+    ]);
+    if (ddgRes) {
+      const re = /class="result__snippet"[^>]*>([\s\S]*?)<\/a>/gi;
+      let m, count = 0;
+      while ((m = re.exec(ddgRes)) !== null && count < 4) {
+        results.push(m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+        count++;
+      }
+    }
+    if (newsRes) results.push(newsRes);
+  } catch (_) {}
+  return results.join('\n- ');
 }
 
 async function generateCloudflareImage(prompt) {
@@ -212,7 +236,7 @@ async function callCloudflareText(messages, sysText) {
   if (!acc || !tok) return null;
   try {
     const cfMsgs = [{ role: 'system', content: sysText }].concat(
-      messages.slice(-10).map(m => ({
+      messages.slice(-16).map(m => ({
         role: m.role === 'model' ? 'assistant' : 'user',
         content: m.text || '...'
       }))
@@ -315,14 +339,24 @@ app.post('/api/chat', async (req, res) => {
     if (urlMatch) {
       const pageText = await fetchUrlText(urlMatch[0]);
       if (pageText) extraContext += `\n\n[محتوى الصفحة]:\n${pageText}`;
-    } else if (/^(ابحث في الويب عن:|بحث حي:|من هو |من هي |ما هو |ما هي |معلومات عن |كود |كم |متى |أين |اين )/i.test(q) || /(أخبار اليوم|سعر |نتيجة مباراة|الطقس اليوم|نادي |لاعب |orange|maxbox)/i.test(q)) {
-      const searchRes = await fetchWebSearch(q.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim());
-      if (searchRes) extraContext += `\n\n[معلومات محدثة من الويب]:\n- ${searchRes}`;
+    } else {
+      const prevUser = messages.slice(0, -1).reverse().find(m => m.role === 'user' && m.text);
+      const searchQ = (q.length < 40 && prevUser) ? `${prevUser.text} ${q}` : q;
+      const needsLive = /^(ابحث في الويب عن:|بحث حي:|من هو |من هي |ما هو |ما هي |معلومات عن |كود |كم |متى |أين |اين |اخر |آخر )/i.test(q)
+        || /(أخبار|اخبار|سعر|نتيجة|مبارا|ماتش|تشكيل|برشلون|ريال|ميسي|رونالدو|الطقس|اليوم|الآن|2025|2026|orange|maxbox)/i.test(searchQ);
+      if (needsLive) {
+        const searchRes = await fetchWebSearch(searchQ.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim());
+        if (searchRes) extraContext += `\n\n[معلومات محدثة من الويب والأخبار بتاريخ اليوم]:\n- ${searchRes}`;
+      }
     }
   }
 
-  const baseRules = `\nأسلوب الرد:
-- لديك معرفة واسعة وشاملة بجميع الشخصيات العالمية، اللاعبين، الأندية، الدول، التاريخ، التكنولوجيا، والبرمجة. أجب دائماً بمعلومات دقيقة وواضحة.
+  const today = new Date().toISOString().slice(0, 10);
+  const baseRules = `\nالتاريخ الحالي لليوم هو: ${today}.
+أسلوب الرد:
+- تذكّر سياق المحادثة السابقة بالكامل واربط كل رسالة جديدة بما قبلها من أسئلة وإجابات دون أن تنسى الموضوع.
+- اعتمد دائماً على التاريخ الحالي (${today}) وعلى [معلومات محدثة من الويب والأخبار] عند توفرها، ولا تذكر مباريات أو أخباراً قديمة من 2024 على أنها حديثة.
+- لديك معرفة واسعة بجميع الشخصيات العالمية، اللاعبين، الأندية، الدول، التاريخ، التكنولوجيا، والبرمجة.
 - نظّم الإجابات الطويلة بعناوين قصيرة ونقاط مرتبة (استخدم **العنوان** والنقاط - ) مع أمثلة عملية.
 - التزم دائماً بسياسات الأمان: ارفض أي محتوى عنيف أو جنسي أو ضار أو غير قانوني.
 - إذا طلب المستخدم رسم أو إنشاء أو تصميم صورة جديدة بأي لغة (مثل العربية)، ترجم الفكرة فوراً إلى وصف إنجليزي بصري دقيق (بدون أي حروف عربية إطلاقاً) ورد فقط في سطر واحد:
@@ -330,18 +364,26 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
 - إذا طلب المستخدم مخططاً بيانياً أو تحليل أرقام/ميزانية، اشرح باختصار ثم أضف في آخر سطر:
 CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","data":[10,20,30]}`;
 
-  const defaultSys = 'أنت NEXUS AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في الإجابة عن جميع الأسئلة العامة، الشخصيات والأندية، تحليل المشاريع، مراجعة الأكواد، البيانات، البحث الحي، وتحليل الصور والملفات بدقة واحترافية.';
+  const defaultSys = 'أنت NEXUS AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في الإجابة عن جميع الأسئلة العامة، الشخصيات والأندية، الأخبار الحديثة، تحليل المشاريع، مراجعة الأكواد، البيانات، وتحليل الصور والملفات بدقة واحترافية.';
   const sysText = (system ? (defaultSys + '\n' + system) : defaultSys) + baseRules;
 
-  const contents = messages.slice(-14).map((m, idx) => {
+  const recent = messages.slice(-20);
+  const contents = [];
+  recent.forEach((m, idx) => {
     const parts = [];
-    const txt = (m.text || '') + (idx === messages.length - 1 ? extraContext : '');
+    const txt = (m.text || '') + (idx === recent.length - 1 ? extraContext : '');
     if (txt.trim()) parts.push({ text: txt });
     if (m.imageBase64 && m.imageMime) parts.push({ inlineData: { mimeType: m.imageMime, data: m.imageBase64 } });
-    return { role: m.role === 'model' ? 'model' : 'user', parts: parts.length ? parts : [{ text: '...' }] };
+    const role = m.role === 'model' ? 'model' : 'user';
+    const last = contents[contents.length - 1];
+    if (last && last.role === role) {
+      last.parts = last.parts.concat(parts);
+    } else {
+      contents.push({ role, parts: parts.length ? parts : [{ text: '...' }] });
+    }
   });
 
-  const enrichedMsgs = messages.map((m, i) => i === messages.length - 1 ? { ...m, text: (m.text || '') + extraContext } : m);
+  const enrichedMsgs = recent.map((m, i) => i === recent.length - 1 ? { ...m, text: (m.text || '') + extraContext } : m);
   const out = await callGemini(key, contents, sysText, mode, enrichedMsgs);
   if (out.error) return res.status(500).json({ error: out.error });
 
