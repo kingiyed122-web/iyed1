@@ -567,7 +567,7 @@
         <div class="user-avatar" id="userAvatar">N</div>
         <div class="user-name" id="userName">زائر</div>
       </div>
-      <button class="icon-plain" id="settingsBtn" title="إعدادات الحساب">
+      <button class="icon-plain" id="settingsBtn" title="الإعدادات والذاكرة">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
@@ -711,13 +711,22 @@
     </div>
   </div>
 
-  <!-- Account / Settings Modal -->
+  <!-- Account / Settings & Custom Memory Modal -->
   <div class="modal" id="settingsModal">
     <div class="modal-box small">
-      <div class="modal-head"><span>الحساب والإعدادات</span><button class="icon-plain" id="closeSettings">✕</button></div>
+      <div class="modal-head"><span>الحساب والذاكرة المخصّصة</span><button class="icon-plain" id="closeSettings">✕</button></div>
       <div class="modal-body">
-        <div style="font-size:0.86rem;color:var(--muted);" id="settingsAccountInfo"></div>
-        <a href="/privacy" target="_blank" style="color:var(--cyan);font-size:0.86rem;text-decoration:none;">عرض سياسة الخصوصية</a>
+        <div style="font-size:0.84rem;color:var(--muted);" id="settingsAccountInfo"></div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <strong style="font-size:0.88rem;color:#fff;">الذاكرة المخصّصة (مثل ChatGPT)</strong>
+          <textarea class="field-box" id="memAboutInput" rows="3" placeholder="معلومات عنك (اسمك، بلدك، اهتماماتك، فريقك المفضل...)"></textarea>
+          <textarea class="field-box" id="memStyleInput" rows="2" placeholder="كيف تفضل أسلوب الرد؟ (مثال: مختصر ومباشر، بالعربية...)"></textarea>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-primary" id="saveMemoryBtn" type="button" style="flex:1;">حفظ الذاكرة</button>
+            <button class="code-btn" id="clearMemoryBtn" type="button" style="padding:0 12px;">مسح</button>
+          </div>
+        </div>
+        <a href="/privacy" target="_blank" style="color:var(--cyan);font-size:0.84rem;text-decoration:none;margin-top:4px;">عرض سياسة الخصوصية</a>
         <button class="btn-danger" id="logoutBtn">تسجيل الخروج</button>
       </div>
     </div>
@@ -764,6 +773,8 @@
       var notebooks = [];
       var activeNotebook = null;
       var customInstruction = '';
+      var memAbout = '';
+      var memStyle = '';
 
       var authScreen = document.getElementById('authScreen');
       var googleSignInBtn = document.getElementById('googleSignInBtn');
@@ -778,6 +789,7 @@
         try { favs = JSON.parse(localStorage.getItem(userKey('nexus_favs')) || '[]'); } catch (e) { favs = []; }
         try { notebooks = JSON.parse(localStorage.getItem(userKey('nexus_notebooks')) || '[]'); } catch (e) { notebooks = []; }
         try { customInstruction = localStorage.getItem(userKey('nexus_custom')) || ''; } catch (e) { customInstruction = ''; }
+        try { var memObj = JSON.parse(localStorage.getItem(userKey('nexus_memory')) || '{}'); memAbout = memObj.about || ''; memStyle = memObj.style || ''; } catch (e) { memAbout = ''; memStyle = ''; }
 
         var name = (currentUser && currentUser.name) ? currentUser.name : 'زائر';
         var email = (currentUser && currentUser.email && currentUser.email !== 'guest') ? currentUser.email : 'حساب زائر (محلي)';
@@ -802,25 +814,26 @@
       }
 
       googleSignInBtn.addEventListener('click', async function () {
-        if (googleClientId && window.google && google.accounts && google.accounts.id) {
-          google.accounts.id.initialize({
+        if (googleClientId && window.google && google.accounts && google.accounts.oauth2) {
+          var tokenClient = google.accounts.oauth2.initTokenClient({
             client_id: googleClientId,
-            callback: async function (resp) {
+            scope: 'openid email profile',
+            prompt: 'select_account',
+            callback: async function (tokenResp) {
+              if (!tokenResp || !tokenResp.access_token) return;
               try {
-                var r = await fetch('/api/auth/google', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ credential: resp.credential })
+                var r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                  headers: { 'Authorization': 'Bearer ' + tokenResp.access_token }
                 });
-                var data = await r.json();
-                if (!r.ok) return alert(data.error || 'فشل تسجيل الدخول عبر Google.');
-                enterApp({ name: data.name, email: data.email, picture: data.picture, provider: 'google' });
+                var info = await r.json();
+                if (!r.ok || !info.email) return alert('تعذر جلب بيانات حساب Google.');
+                enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google' });
               } catch (err) {
-                alert('تعذر التحقق من حساب Google.');
+                alert('تعذر الاتصال بحساب Google.');
               }
             }
           });
-          google.accounts.id.prompt();
+          tokenClient.requestAccessToken();
         } else if (typeof puter !== 'undefined' && puter.auth) {
           try {
             await puter.auth.signIn();
@@ -943,7 +956,6 @@
         document.getElementById('customModal').classList.remove('open');
       });
 
-      // Notebooks (Gemini Notebook Style)
       document.getElementById('notesBtn').addEventListener('click', function () {
         closeDrawer();
         nbIntroView.classList.remove('hidden');
@@ -1021,7 +1033,21 @@
       }
 
       document.getElementById('settingsBtn').addEventListener('click', function () {
+        document.getElementById('memAboutInput').value = memAbout;
+        document.getElementById('memStyleInput').value = memStyle;
         document.getElementById('settingsModal').classList.add('open');
+      });
+      document.getElementById('saveMemoryBtn').addEventListener('click', function () {
+        memAbout = document.getElementById('memAboutInput').value.trim();
+        memStyle = document.getElementById('memStyleInput').value.trim();
+        try { localStorage.setItem(userKey('nexus_memory'), JSON.stringify({ about: memAbout, style: memStyle })); } catch (_) {}
+        document.getElementById('settingsModal').classList.remove('open');
+      });
+      document.getElementById('clearMemoryBtn').addEventListener('click', function () {
+        memAbout = ''; memStyle = '';
+        document.getElementById('memAboutInput').value = '';
+        document.getElementById('memStyleInput').value = '';
+        try { localStorage.removeItem(userKey('nexus_memory')); } catch (_) {}
       });
       document.getElementById('closeSettings').addEventListener('click', function () {
         document.getElementById('settingsModal').classList.remove('open');
@@ -1522,7 +1548,10 @@
         var nbSys = activeNotebook
           ? ('أنت تعمل داخل دفتر الملاحظات "' + activeNotebook.title + '".\n' + (activeNotebook.sources ? 'المصادر:\n' + activeNotebook.sources + '\n' : '') + (activeNotebook.instr || ''))
           : '';
-        var combinedSys = [currentSys, customInstruction, nbSys].filter(Boolean).join('\n');
+        var memSys = (memAbout || memStyle)
+          ? ('ذاكرة المستخدم الدائمة:\n' + (memAbout ? ('معلومات عن المستخدم: ' + memAbout + '\n') : '') + (memStyle ? ('أسلوب الرد المفضل: ' + memStyle) : ''))
+          : '';
+        var combinedSys = [currentSys, customInstruction, memSys, nbSys].filter(Boolean).join('\n');
 
         try {
           var res = await fetch('/api/chat', {
