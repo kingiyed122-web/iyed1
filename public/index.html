@@ -21,7 +21,7 @@
       --text: #f3f4f6;
       --muted: #9ca3af;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
       height: 100dvh;
       background: var(--bg);
@@ -31,6 +31,64 @@
       overflow: hidden;
     }
     svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+
+    /* Auth / Login Screen */
+    .auth-screen {
+      position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(circle at 50% 18%, rgba(76, 63, 196, 0.22), #000 62%);
+      display: flex; align-items: center; justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+      transition: opacity 0.28s ease;
+    }
+    .auth-screen.hidden { display: none !important; }
+    .auth-card {
+      width: 100%; max-width: 400px;
+      background: rgba(19, 20, 24, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 24px; padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      display: flex; flex-direction: column; gap: 14px;
+      animation: msgFadeIn 0.35s ease;
+    }
+    .auth-logo {
+      width: 56px; height: 56px; border-radius: 16px; margin: 0 auto;
+      background: linear-gradient(135deg, rgba(96,165,250,0.16), rgba(167,139,250,0.22));
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .auth-title {
+      text-align: center; font-size: 1.4rem; font-weight: 800;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .auth-sub { text-align: center; font-size: 0.82rem; color: var(--muted); margin-top: -6px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; }
+    .auth-tab {
+      background: transparent; border: none; color: var(--muted); padding: 8px;
+      border-radius: 9px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .auth-tab.active { background: var(--card); color: #fff; }
+    .auth-input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 12px 14px; border-radius: 14px;
+      font-size: 0.9rem; outline: none; transition: border-color 0.2s;
+    }
+    .auth-input:focus { border-color: var(--cyan); }
+    .auth-btn {
+      width: 100%; background: linear-gradient(90deg, #4c3fc4, #6366f1);
+      color: #fff; border: none; padding: 12px; border-radius: 14px;
+      font-size: 0.94rem; font-weight: 700; cursor: pointer;
+    }
+    .auth-guest {
+      width: 100%; background: transparent; border: 1px solid var(--border);
+      color: var(--text); padding: 11px; border-radius: 14px;
+      font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    }
+    .auth-guest:hover { background: var(--card); }
+    .auth-foot { text-align: center; font-size: 0.74rem; color: var(--muted); }
+    .auth-foot a { color: var(--cyan); text-decoration: none; }
+
+    /* Topbar */
     .topbar {
       flex-shrink: 0;
       min-height: calc(54px + env(safe-area-inset-top));
@@ -46,23 +104,22 @@
       display: flex; align-items: center; justify-content: center; transition: background 0.2s;
     }
     .icon-plain:hover { background: var(--card); }
-    .icon-plain.on { color: var(--cyan); }
-    .top-group { display: flex; gap: 4px; align-items: center; }
+    .top-spacer { width: 38px; height: 38px; }
     .mode-trigger {
       display: flex; align-items: center; gap: 6px;
       background: transparent; border: none; color: var(--text);
-      padding: 6px 10px; border-radius: 12px; font-size: 0.96rem;
-      font-weight: 700; cursor: pointer;
+      padding: 6px 12px; border-radius: 12px; font-size: 0.98rem;
+      font-weight: 700; cursor: pointer; transition: background 0.2s;
     }
     .mode-trigger:hover { background: var(--panel); }
     .mode-menu {
       position: absolute; top: calc(54px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-      width: 260px; background: var(--card);
+      width: 264px; background: var(--card);
       border: 1px solid var(--border); border-radius: 18px;
       padding: 8px; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
       display: none; flex-direction: column; gap: 4px; z-index: 50;
     }
-    .mode-menu.open { display: flex; }
+    .mode-menu.open { display: flex; animation: msgFadeIn 0.16s ease; }
     .mode-opt {
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 12px; border-radius: 12px; border: none; background: transparent;
@@ -71,7 +128,8 @@
     .mode-opt:hover, .mode-opt.active { background: rgba(255, 255, 255, 0.06); }
     .mode-opt-title { font-size: 0.88rem; font-weight: 700; display: block; }
     .mode-opt-sub { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 2px; }
-    .mode-check { color: var(--text); font-weight: 900; font-size: 0.9rem; }
+    .mode-check { color: var(--cyan); font-weight: 900; font-size: 0.9rem; }
+
     .net-banner {
       display: none; text-align: center; font-size: 0.78rem; padding: 6px 12px;
       background: rgba(239, 68, 68, 0.16); color: #fca5a5;
@@ -79,21 +137,44 @@
     }
     .net-banner.show { display: block; }
     .net-banner.warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.25); }
+
+    /* Drawer */
     .drawer {
-      position: fixed; top: calc(54px + env(safe-area-inset-top)); right: 0; bottom: 0; width: 260px;
+      position: fixed; top: calc(54px + env(safe-area-inset-top)); right: 0; bottom: 0; width: 270px;
       background: #0d0e12; border-left: 1px solid var(--border); padding: 12px;
       padding-bottom: calc(12px + env(safe-area-inset-bottom));
-      transform: translateX(100%); transition: transform 0.22s ease;
-      z-index: 40; display: flex; flex-direction: column; gap: 8px;
+      transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 40; display: flex; flex-direction: column; gap: 10px;
     }
     .drawer.open { transform: translateX(0); }
-    .drawer-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 4px; flex-shrink: 0; }
+    .user-box {
+      display: flex; align-items: center; gap: 10px; padding: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      flex-shrink: 0;
+    }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      color: #000; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
+    }
+    .user-meta { overflow: hidden; }
+    .user-name { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-email { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .new-chat-drawer {
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 9px 12px; border-radius: 12px;
+      font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
+    }
+    .new-chat-drawer:hover { border-color: var(--cyan); }
+    .drawer-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0; }
     .drawer-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
     .drawer-foot {
       flex-shrink: 0; padding-top: 8px; border-top: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem;
     }
     .drawer-foot a { color: var(--cyan); text-decoration: none; }
+    .logout-btn { background: transparent; border: none; color: #f87171; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
     .d-tab {
       background: var(--card); border: 1px solid var(--border); color: var(--muted);
       padding: 7px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
@@ -105,15 +186,17 @@
       font-size: 0.82rem; cursor: pointer; border: 1px solid transparent;
     }
     .hist-item.active { border-color: var(--cyan); }
-    .hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 175px; }
+    .hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
     .hist-del { color: #f87171; padding: 0 4px; }
+
+    /* Main Chat Area */
     .main-view {
       flex: 1; overflow-y: auto; padding: 20px 14px 16px;
-      scroll-padding-top: 20px;
-      display: flex; flex-direction: column; gap: 16px;
+      scroll-padding-top: 20px; scroll-behavior: smooth;
+      display: flex; flex-direction: column; gap: 18px;
     }
     .hidden { display: none !important; }
-    .welcome { margin: auto; max-width: 560px; width: 100%; text-align: center; }
+    .welcome { margin: auto; max-width: 560px; width: 100%; text-align: center; animation: msgFadeIn 0.35s ease; }
     .welcome h1 {
       font-size: 1.55rem; font-weight: 800; margin-bottom: 16px;
       background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
@@ -123,13 +206,23 @@
     .sug-card {
       background: var(--panel); border: 1px solid var(--border);
       padding: 12px; border-radius: 14px; font-size: 0.82rem; color: #d1d5db; cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s;
     }
-    .sug-card:hover { background: var(--card); border-color: rgba(255,255,255,0.18); }
-    .msg-row { max-width: 680px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    .sug-card:hover { background: var(--card); border-color: rgba(255,255,255,0.18); transform: translateY(-1px); }
+
+    @keyframes msgFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-row {
+      max-width: 680px; width: 100%; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 6px;
+      animation: msgFadeIn 0.24s ease;
+    }
     .msg-row.user { align-items: flex-start; }
     .msg-row.model { align-items: stretch; }
     .bubble {
-      padding: 12px 16px; border-radius: 20px; line-height: 1.72;
+      padding: 12px 16px; border-radius: 20px; line-height: 1.74;
       font-size: 0.94rem; max-width: 90%; word-wrap: break-word;
     }
     .msg-row.user .bubble { background: var(--card); border-bottom-right-radius: 6px; }
@@ -139,15 +232,48 @@
       margin-top: 10px; background: var(--panel); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px; max-width: 460px;
     }
+
+    /* Gemini-style 3-dot thinking indicator */
+    .thinking-wrap {
+      display: flex; align-items: center; gap: 10px; padding: 6px 2px;
+    }
+    .nexus-spark {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+      display: flex; align-items: center; justify-content: center;
+      color: #000; font-weight: 900; font-size: 0.72rem;
+      animation: sparkPulse 1.5s infinite ease-in-out;
+    }
+    @keyframes sparkPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+    .typing-dots { display: inline-flex; align-items: center; gap: 5px; height: 20px; }
+    .typing-dots span {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #9ca3af;
+      animation: nexusBounce 1.2s infinite ease-in-out both;
+    }
+    .typing-dots span:nth-child(1) { animation-delay: -0.28s; background: #60a5fa; }
+    .typing-dots span:nth-child(2) { animation-delay: -0.14s; background: #a78bfa; }
+    .typing-dots span:nth-child(3) { animation-delay: 0s; background: #f472b6; }
+    @keyframes nexusBounce {
+      0%, 80%, 100% { transform: scale(0.55); opacity: 0.45; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+    .thinking-label { font-size: 0.82rem; color: var(--muted); }
+
     .msg-actions { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
     .act-icon {
       background: transparent; border: none; color: var(--muted);
       width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
       display: flex; align-items: center; justify-content: center; text-decoration: none;
+      transition: background 0.15s, color 0.15s;
     }
     .act-icon:hover { background: var(--card); color: #fff; }
     .act-icon.report:hover { color: #f87171; }
     .act-icon svg { width: 18px; height: 18px; }
+
     .code-block {
       background: #0d0f14; border: 1px solid var(--border); border-radius: 12px;
       margin: 10px 0; overflow: hidden; direction: ltr; text-align: left;
@@ -168,6 +294,8 @@
       margin: 0; padding: 12px; overflow-x: auto; direction: ltr; text-align: left;
       font-size: 0.82rem; line-height: 1.55; background: transparent; border: none;
     }
+
+    /* Composer */
     .composer-wrap {
       flex-shrink: 0;
       padding: 6px 12px calc(10px + env(safe-area-inset-bottom));
@@ -205,14 +333,17 @@
     .send-circle {
       width: 40px; height: 40px; border-radius: 50%; border: none;
       background: var(--accent); color: #fff; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center; transition: transform 0.15s;
     }
+    .send-circle:active { transform: scale(0.94); }
     .send-circle:disabled { opacity: 0.45; cursor: not-allowed; }
     .ai-disclaimer {
       max-width: 680px; margin: 7px auto 0; text-align: center;
       font-size: 0.71rem; color: var(--muted); line-height: 1.4;
     }
     .ai-disclaimer a { color: var(--cyan); text-decoration: none; }
+
+    /* Modals */
     .modal {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
@@ -245,26 +376,48 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="top-group">
-      <button class="icon-plain" id="historyBtn" title="القائمة">
-        <svg viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg>
-      </button>
+  <div class="auth-screen hidden" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg style="width:28px;height:28px;stroke:none;fill:url(#nGrad)" viewBox="0 0 24 24">
+          <defs>
+            <linearGradient id="nGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="50%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#f472b6"/>
+            </linearGradient>
+          </defs>
+          <path d="M5 19V5h3.2l7.6 9.8V5H19v14h-3.2L8.2 9.2V19z"/>
+        </svg>
+      </div>
+      <div class="auth-title">NEXUS AI</div>
+      <p class="auth-sub">سجّل دخولك لحفظ محادثاتك والوصول إليها في أي وقت</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="authTabLogin" type="button">تسجيل الدخول</button>
+        <button class="auth-tab" id="authTabReg" type="button">حساب جديد</button>
+      </div>
+
+      <input class="auth-input hidden" id="authName" type="text" placeholder="الاسم الكامل" />
+      <input class="auth-input" id="authEmail" type="email" placeholder="البريد الإلكتروني" />
+      <input class="auth-input" id="authPass" type="password" placeholder="كلمة المرور" />
+      <button class="auth-btn" id="authSubmitBtn" type="button">دخول</button>
+      <button class="auth-guest" id="authGuestBtn" type="button">الدخول السريع (حفظ على الجهاز)</button>
+      <div class="auth-foot">بالمتابعة أنت توافق على <a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
     </div>
+  </div>
+
+  <header class="topbar">
+    <button class="icon-plain" id="historyBtn" title="القائمة">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg>
+    </button>
 
     <button class="mode-trigger" id="modeTrigger">
       <span id="modeLabel">NEXUS AI</span>
       <svg style="width:16px;height:16px;color:var(--muted)" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
     </button>
 
-    <div class="top-group">
-      <button class="icon-plain" id="soundBtn" title="صوت تركيز">
-        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-      </button>
-      <button class="icon-plain" id="newChatBtn" title="محادثة جديدة">
-        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      </button>
-    </div>
+    <div class="top-spacer"></div>
 
     <div class="mode-menu" id="modeMenu">
       <button class="mode-opt active" data-mode="daily" data-label="NEXUS AI" data-sys="">
@@ -301,6 +454,17 @@
   <div class="net-banner" id="netBanner"></div>
 
   <aside class="drawer" id="drawer">
+    <div class="user-box">
+      <div class="user-avatar" id="userAvatar">N</div>
+      <div class="user-meta">
+        <div class="user-name" id="userName">مستخدم NEXUS</div>
+        <div class="user-email" id="userEmail">محفوظ محلياً</div>
+      </div>
+    </div>
+    <button class="new-chat-drawer" id="newChatBtn" type="button">
+      <svg style="width:16px;height:16px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>محادثة جديدة</span>
+    </button>
     <div class="drawer-tabs">
       <button class="d-tab active" id="dTabHist">السجل</button>
       <button class="d-tab" id="dTabFav">المفضلة</button>
@@ -310,7 +474,7 @@
       <div id="favList" class="hidden" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
     <div class="drawer-foot">
-      <span style="color:var(--muted);">NEXUS AI v1.0</span>
+      <button class="logout-btn" id="logoutBtn" type="button">تسجيل الخروج</button>
       <a href="/privacy" target="_blank">سياسة الخصوصية</a>
     </div>
   </aside>
@@ -403,16 +567,73 @@
         }
       }, 2500);
       fetch('/api/ping').then(function () {
-        clearTimeout(pingTimer);
-        updateOnlineState();
-      }).catch(function () {
-        clearTimeout(pingTimer);
-      });
+        clearTimeout(pingTimer); updateOnlineState();
+      }).catch(function () { clearTimeout(pingTimer); });
 
+      var currentUser = null;
+      try { currentUser = JSON.parse(localStorage.getItem('nexus_user_v1') || 'null'); } catch (e) { currentUser = null; }
       var chats = [];
-      try { chats = JSON.parse(localStorage.getItem('nexus_ai_v1') || '[]'); } catch (e) { chats = []; }
       var favs = [];
-      try { favs = JSON.parse(localStorage.getItem('nexus_favs') || '[]'); } catch (e) { favs = []; }
+      var isRegisterMode = false;
+
+      var authScreen = document.getElementById('authScreen');
+      var authTabLogin = document.getElementById('authTabLogin');
+      var authTabReg = document.getElementById('authTabReg');
+      var authName = document.getElementById('authName');
+      var authEmail = document.getElementById('authEmail');
+      var authPass = document.getElementById('authPass');
+      var authSubmitBtn = document.getElementById('authSubmitBtn');
+      var authGuestBtn = document.getElementById('authGuestBtn');
+
+      function userKey(prefix) {
+        var id = (currentUser && currentUser.email) ? currentUser.email.toLowerCase() : 'guest';
+        return prefix + '_' + id;
+      }
+      function loadUserData() {
+        try { chats = JSON.parse(localStorage.getItem(userKey('nexus_chats')) || '[]'); } catch (e) { chats = []; }
+        try { favs = JSON.parse(localStorage.getItem(userKey('nexus_favs')) || '[]'); } catch (e) { favs = []; }
+        var name = (currentUser && currentUser.name) ? currentUser.name : 'مستخدم NEXUS';
+        var email = (currentUser && currentUser.email) ? currentUser.email : 'محفوظ محلياً';
+        document.getElementById('userName').textContent = name;
+        document.getElementById('userEmail').textContent = email;
+        document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+        currentChatId = null;
+        renderHistory();
+        renderMessages([]);
+      }
+      function enterApp(userObj) {
+        currentUser = userObj;
+        try { localStorage.setItem('nexus_user_v1', JSON.stringify(userObj)); } catch (e) {}
+        authScreen.classList.add('hidden');
+        loadUserData();
+      }
+
+      authTabLogin.addEventListener('click', function () {
+        isRegisterMode = false;
+        authTabLogin.classList.add('active'); authTabReg.classList.remove('active');
+        authName.classList.add('hidden'); authSubmitBtn.textContent = 'دخول';
+      });
+      authTabReg.addEventListener('click', function () {
+        isRegisterMode = true;
+        authTabReg.classList.add('active'); authTabLogin.classList.remove('active');
+        authName.classList.remove('hidden'); authSubmitBtn.textContent = 'إنشاء حساب';
+      });
+      authSubmitBtn.addEventListener('click', function () {
+        var email = authEmail.value.trim();
+        var pass = authPass.value.trim();
+        var name = authName.value.trim() || (email.split('@')[0] || 'مستخدم');
+        if (!email || email.indexOf('@') === -1) return alert('أدخل بريداً إلكترونياً صحيحاً.');
+        if (pass.length < 4) return alert('أدخل كلمة مرور من 4 أحرف على الأقل.');
+        enterApp({ name: name, email: email });
+      });
+      authGuestBtn.addEventListener('click', function () {
+        enterApp({ name: 'مستخدم NEXUS', email: 'guest' });
+      });
+      document.getElementById('logoutBtn').addEventListener('click', function () {
+        localStorage.removeItem('nexus_user_v1');
+        currentUser = null; drawer.classList.remove('open');
+        authScreen.classList.remove('hidden');
+      });
 
       var currentChatId = null;
       var currentMode = 'daily';
@@ -421,8 +642,6 @@
       var attachedText = '';
       var recognition = null;
       var isRecording = false;
-      var audioCtx = null;
-      var noiseNode = null;
       var pendingReportSnippet = '';
       var selectedReportReason = 'محتوى مسيء أو عنيف';
 
@@ -437,7 +656,6 @@
       var previewImg = document.getElementById('previewImg');
       var previewName = document.getElementById('previewName');
       var micBtn = document.getElementById('micBtn');
-      var soundBtn = document.getElementById('soundBtn');
       var modeTrigger = document.getElementById('modeTrigger');
       var modeMenu = document.getElementById('modeMenu');
       var modeLabel = document.getElementById('modeLabel');
@@ -493,25 +711,6 @@
       document.getElementById('dTabFav').addEventListener('click', function () {
         this.classList.add('active'); document.getElementById('dTabHist').classList.remove('active');
         favList.classList.remove('hidden'); historyList.classList.add('hidden'); renderFavs();
-      });
-
-      soundBtn.addEventListener('click', function () {
-        if (noiseNode) { noiseNode.stop(); noiseNode = null; soundBtn.classList.remove('on'); return; }
-        try {
-          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-          var bufSize = audioCtx.sampleRate * 2;
-          var buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-          var data = buf.getChannelData(0), lastOut = 0;
-          for (var i = 0; i < bufSize; i++) {
-            var white = Math.random() * 2 - 1;
-            data[i] = (lastOut + 0.02 * white) / 1.02;
-            lastOut = data[i]; data[i] *= 0.25;
-          }
-          noiseNode = audioCtx.createBufferSource();
-          noiseNode.buffer = buf; noiseNode.loop = true;
-          noiseNode.connect(audioCtx.destination); noiseNode.start();
-          soundBtn.classList.add('on');
-        } catch (e) {}
       });
 
       document.querySelectorAll('.q-chip').forEach(function (q) {
@@ -670,12 +869,24 @@
       });
 
       function saveChats() {
-        try { localStorage.setItem('nexus_ai_v1', JSON.stringify(chats.slice(0, 20))); } catch (e) {}
+        try {
+          localStorage.setItem(userKey('nexus_chats'), JSON.stringify(chats.slice(0, 25)));
+        } catch (e) {
+          var slim = chats.slice(0, 15).map(function (c) {
+            return {
+              id: c.id, title: c.title,
+              messages: c.messages.map(function (m) {
+                return { role: m.role, text: m.text };
+              })
+            };
+          });
+          try { localStorage.setItem(userKey('nexus_chats'), JSON.stringify(slim)); } catch (_) {}
+        }
         renderHistory();
       }
 
       function renderHistory() {
-        historyList.innerHTML = '';
+        historyList.innerHTML = chats.length ? '' : '<div style="font-size:0.78rem;color:var(--muted);padding:6px;">لا توجد محادثات محفوظة بعد.</div>';
         chats.forEach(function (chat) {
           var item = document.createElement('div');
           item.className = 'hist-item' + (chat.id === currentChatId ? ' active' : '');
@@ -697,7 +908,7 @@
       }
 
       function renderFavs() {
-        favList.innerHTML = favs.length ? '' : '<div style="font-size:0.78rem;color:var(--muted);">لا توجد ردود محفوظة.</div>';
+        favList.innerHTML = favs.length ? '' : '<div style="font-size:0.78rem;color:var(--muted);padding:6px;">لا توجد ردود محفوظة.</div>';
         favs.forEach(function (txt, idx) {
           var card = document.createElement('div');
           card.className = 'hist-item';
@@ -705,7 +916,7 @@
           card.innerHTML = '<div style="font-size:0.78rem;line-height:1.45;">' + txt.slice(0, 140) + '</div><div style="display:flex;gap:8px;"><button class="code-btn cp">نسخ</button><button class="code-btn dl">حذف</button></div>';
           card.querySelector('.cp').addEventListener('click', function () { copyToClipboard(txt); });
           card.querySelector('.dl').addEventListener('click', function () {
-            favs.splice(idx, 1); try { localStorage.setItem('nexus_favs', JSON.stringify(favs)); } catch (e) {} renderFavs();
+            favs.splice(idx, 1); try { localStorage.setItem(userKey('nexus_favs'), JSON.stringify(favs)); } catch (e) {} renderFavs();
           });
           favList.appendChild(card);
         });
@@ -729,10 +940,10 @@
           if (i >= words.length) {
             clearInterval(timer); el.innerHTML = formatText(fullText); doneCb();
           } else {
-            el.textContent = words.slice(0, i).join(' ') + '...';
+            el.textContent = words.slice(0, i).join(' ');
             chatView.scrollTop = chatView.scrollHeight;
           }
-        }, 35);
+        }, 26);
       }
 
       function attachCodeHandlers(bubble) {
@@ -758,9 +969,9 @@
         });
       }
 
-      function renderMessages(messages, animateLast) {
+      function renderMessages(messages, animateLast, thinkingLabel) {
         chatView.innerHTML = '';
-        if (!messages.length) {
+        if (!messages.length && !thinkingLabel) {
           var w = document.createElement('div');
           w.className = 'welcome';
           w.innerHTML = '<h1>مرحباً بك في NEXUS AI</h1>';
@@ -803,7 +1014,7 @@
           }
           row.appendChild(bubble);
 
-          if (m.role === 'model' && m.text.indexOf('جاري ') !== 0) {
+          if (m.role === 'model') {
             var actions = document.createElement('div'); actions.className = 'msg-actions';
 
             var speakB = document.createElement('button'); speakB.className = 'act-icon'; speakB.title = 'استماع'; speakB.innerHTML = SVG_SPEAK;
@@ -826,7 +1037,7 @@
 
             var favB = document.createElement('button'); favB.className = 'act-icon'; favB.title = 'حفظ'; favB.innerHTML = SVG_SAVE;
             favB.addEventListener('click', function () {
-              favs.unshift(m.text || ''); try { localStorage.setItem('nexus_favs', JSON.stringify(favs.slice(0, 30))); } catch (e) {}
+              favs.unshift(m.text || ''); try { localStorage.setItem(userKey('nexus_favs'), JSON.stringify(favs.slice(0, 30))); } catch (e) {}
               favB.innerHTML = SVG_DONE;
             });
             actions.appendChild(favB);
@@ -848,6 +1059,13 @@
           }
           chatView.appendChild(row);
         });
+
+        if (thinkingLabel) {
+          var tRow = document.createElement('div');
+          tRow.className = 'msg-row model';
+          tRow.innerHTML = '<div class="thinking-wrap"><div class="nexus-spark">N</div><div class="typing-dots"><span></span><span></span><span></span></div><span class="thinking-label">' + thinkingLabel + '</span></div>';
+          chatView.appendChild(tRow);
+        }
         chatView.scrollTop = chatView.scrollHeight;
       }
 
@@ -870,7 +1088,8 @@
           imageDataUrl: attachedFile ? attachedFile.dataUrl : null
         });
         msgInput.value = ''; msgInput.style.height = 'auto'; clearAttachment();
-        renderMessages(chat.messages.concat([{ role: 'model', text: 'جاري التفكير...' }]));
+        saveChats();
+        renderMessages(chat.messages, false, 'يفكر...');
         sendBtn.disabled = true;
 
         try {
@@ -888,7 +1107,7 @@
           if (!res.ok) {
             chat.messages.push({ role: 'model', text: 'خطأ: ' + (data.error || 'حاول مجدداً') });
           } else if (data.imagePrompt) {
-            renderMessages(chat.messages.concat([{ role: 'model', text: 'جاري رسم الصورة...' }]));
+            renderMessages(chat.messages, false, 'يرسم الصورة...');
             var imgUrl = await generateSmartImage(data.imagePrompt);
             chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl });
           } else {
@@ -901,8 +1120,11 @@
         }
       }
 
-      renderHistory();
-      renderMessages([]);
+      if (currentUser) {
+        loadUserData();
+      } else {
+        authScreen.classList.remove('hidden');
+      }
     });
   </script>
 </body>
