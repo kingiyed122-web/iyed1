@@ -18,7 +18,7 @@ app.post('/api/auth/google', async (req, res) => {
   if (!credential) return res.status(400).json({ error: 'رمز التحقق مفقود.' });
   try {
     const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, {
-      signal: AbortSignal.timeout(8000)
+      signal: AbortSignal.timeout(4500)
     });
     const info = await r.json();
     if (!r.ok || !info.email) {
@@ -315,7 +315,7 @@ app.post('/api/chat', async (req, res) => {
     if (urlMatch) {
       const pageText = await fetchUrlText(urlMatch[0]);
       if (pageText) extraContext += `\n\n[محتوى الصفحة]:\n${pageText}`;
-    } else if (/^(ابحث في الويب عن:|بحث حي:|من هو |من هي |ما هو |ما هي |معلومات عن |كود )/i.test(q) || /(أخبار اليوم|سعر |نتيجة مباراة|الطقس اليوم|نادي |لاعب |orange|maxbox)/i.test(q)) {
+    } else if (/^(ابحث في الويب عن:|بحث حي:|من هو |من هي |ما هو |ما هي |معلومات عن |كود |كم |متى |أين |اين )/i.test(q) || /(أخبار اليوم|سعر |نتيجة مباراة|الطقس اليوم|نادي |لاعب |orange|maxbox)/i.test(q)) {
       const searchRes = await fetchWebSearch(q.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim());
       if (searchRes) extraContext += `\n\n[معلومات محدثة من الويب]:\n- ${searchRes}`;
     }
