@@ -9,6 +9,34 @@ app.use(express.json({ limit: '15mb' }));
 
 app.get('/api/ping', (_, res) => res.json({ ok: true }));
 
+app.get('/api/auth-config', (_, res) => {
+  res.json({ googleClientId: process.env.GOOGLE_CLIENT_ID || '' });
+});
+
+app.post('/api/auth/google', async (req, res) => {
+  const { credential } = req.body || {};
+  if (!credential) return res.status(400).json({ error: 'رمز التحقق مفقود.' });
+  try {
+    const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, {
+      signal: AbortSignal.timeout(8000)
+    });
+    const info = await r.json();
+    if (!r.ok || !info.email) {
+      return res.status(401).json({ error: 'تعذر التحقق من حساب Google.' });
+    }
+    if (process.env.GOOGLE_CLIENT_ID && info.aud !== process.env.GOOGLE_CLIENT_ID) {
+      return res.status(401).json({ error: 'معرف العميل غير مطابق.' });
+    }
+    res.json({
+      name: info.name || info.email.split('@')[0],
+      email: info.email,
+      picture: info.picture || ''
+    });
+  } catch (e) {
+    res.status(500).json({ error: 'خطأ في الاتصال بخادم Google.' });
+  }
+});
+
 app.get('/.well-known/assetlinks.json', (_, res) => {
   const pkg = process.env.TWA_PACKAGE_NAME || 'com.nexusai.app';
   const sha = process.env.TWA_SHA256 || 'REPLACE_WITH_YOUR_APP_SHA256_FINGERPRINT';
@@ -57,7 +85,7 @@ app.get('/manifest.json', (_, res) => {
 
 app.get('/sw.js', (_, res) => {
   res.type('application/javascript').send(`
-const CACHE_NAME = 'nexus-ai-v2';
+const CACHE_NAME = 'nexus-ai-v4';
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', (e) => {
@@ -93,7 +121,7 @@ app.get('/privacy', (_, res) => {
     <h2>1. البيانات التي يتم معالجتها</h2>
     <ul>
       <li><strong>النصوص والملفات المرسلة:</strong> عند إرسال رسالة أو صورة أو ملف للتحليل، يتم إرسال المحتوى مؤقتاً إلى خوادم المعالجة بالذكاء الاصطناعي (Google Gemini API وCloudflare Workers AI) لتوليد الرد فقط.</li>
-      <li><strong>بيانات الحساب والتخزين المحلي:</strong> يتم حفظ بيانات الدخول وسجل المحادثات والمفضلة محلياً على جهازك فقط (LocalStorage) لتمكينك من الرجوع إليها لاحقاً، ولا نقوم ببيع بياناتك لأي طرف ثالث.</li>
+      <li><strong>بيانات تسجيل الدخول:</strong> عند تسجيل الدخول عبر Google أو الدخول كزائر، نستخدم الاسم والبريد الإلكتروني والصورة الرمزية فقط لعرض حسابك وحفظ محادثاتك محلياً على جهازك، ولا نبيع بياناتك لأي طرف ثالث.</li>
     </ul>
     <h2>2. أمان المحتوى والإبلاغ</h2>
     <p>يطبّق NEXUS AI فلاتر أمان لمنع توليد أي محتوى عنيف أو مسيء أو غير مناسب. كما يتوفر زر «إبلاغ» بجانب كل رد أو صورة للإبلاغ الفوري عن أي محتوى غير لائق.</p>
@@ -256,14 +284,17 @@ app.post('/api/chat', async (req, res) => {
     }
   }
 
-  const baseRules = `\nقواعد الأمان والوسائط:
-1. التزم دائماً بسياسات الأمان: ارفض أي محتوى عنيف أو جنسي أو ضار أو غير قانوني.
-2. إذا طلب المستخدم رسم أو إنشاء أو تصميم صورة جديدة بأي لغة (مثل العربية)، ترجم الفكرة فوراً إلى وصف إنجليزي بصري دقيق (بدون أي حروف عربية إطلاقاً) ورد فقط في سطر واحد:
+  const baseRules = `\nأسلوب الرد:
+- كن ذكياً، مباشراً، وواضحاً جداً بنفس لغة المستخدم.
+- نظّم الإجابات الطويلة بعناوين قصيرة ونقاط مرتبة (استخدم **العنوان** والنقاط - ) مع أمثلة عملية.
+- التزم دائماً بسياسات الأمان: ارفض أي محتوى عنيف أو جنسي أو ضار أو غير قانوني.
+- إذا طلب المستخدم رسم أو إنشاء أو تصميم صورة جديدة بأي لغة (مثل العربية)، ترجم الفكرة فوراً إلى وصف إنجليزي بصري دقيق (بدون أي حروف عربية إطلاقاً) ورد فقط في سطر واحد:
 GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
-3. إذا طلب المستخدم مخططاً بيانياً أو تحليل أرقام/ميزانية، اشرح باختصار ثم أضف في آخر سطر:
+- إذا طلب المستخدم مخططاً بيانياً أو تحليل أرقام/ميزانية، اشرح باختصار ثم أضف في آخر سطر:
 CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","data":[10,20,30]}`;
 
-  const sysText = (system || 'أنت NEXUS AI، نظام ذكاء اصطناعي متقدم وعملي تساعد في تحليل المشاريع، مراجعة الأكواد، البيانات، البحث الحي، وتحليل الصور والملفات بنفس لغة المستخدم.') + baseRules;
+  const defaultSys = 'أنت NEXUS AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في تحليل المشاريع، مراجعة الأكواد، البيانات، البحث الحي، وتحليل الصور والملفات بدقة واحترافية.';
+  const sysText = (system ? (defaultSys + '\n' + system) : defaultSys) + baseRules;
 
   const contents = messages.slice(-14).map((m, idx) => {
     const parts = [];
