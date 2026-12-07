@@ -718,7 +718,7 @@
       <div class="modal-body">
         <div style="font-size:0.84rem;color:var(--muted);" id="settingsAccountInfo"></div>
         <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:0.88rem;color:#fff;">الذاكرة المخصّصة (مثل ChatGPT)</strong>
+          <strong style="font-size:0.88rem;color:#fff;">الذاكرة المخصّصة</strong>
           <textarea class="field-box" id="memAboutInput" rows="3" placeholder="معلومات عنك (اسمك، بلدك، اهتماماتك، فريقك المفضل...)"></textarea>
           <textarea class="field-box" id="memStyleInput" rows="2" placeholder="كيف تفضل أسلوب الرد؟ (مثال: مختصر ومباشر، بالعربية...)"></textarea>
           <div style="display:flex;gap:8px;">
@@ -834,18 +834,8 @@
             }
           });
           tokenClient.requestAccessToken();
-        } else if (typeof puter !== 'undefined' && puter.auth) {
-          try {
-            await puter.auth.signIn();
-            var u = await puter.auth.getUser();
-            enterApp({
-              name: (u && (u.username || u.email)) || 'مستخدم Google',
-              email: (u && u.email) || ((u && u.username ? u.username : 'user') + '@puter.app'),
-              provider: 'cloud'
-            });
-          } catch (_) {}
         } else {
-          alert('يرجى إضافة GOOGLE_CLIENT_ID في Render أو استخدام الدخول كزائر.');
+          alert('لتفعيل نافذة اختيار حسابات Google مثل الصورة، أضف متغير GOOGLE_CLIENT_ID في Render (من Google Cloud Console). يمكنك الدخول كزائر الآن للتجربة.');
         }
       });
 
