@@ -32,7 +32,7 @@ app.get('/icon.svg', (_, res) => {
       <stop offset="100%" stop-color="#f472b6"/>
     </linearGradient>
   </defs>
-  <path d="M256 96 L296 216 L416 256 L296 296 L256 416 L216 296 L96 256 L216 216 Z" fill="url(#g)"/>
+  <path d="M136 376V136h56l128 164V136h56v240h-56L192 212v164z" fill="url(#g)"/>
 </svg>`);
 });
 
@@ -57,8 +57,8 @@ app.get('/manifest.json', (_, res) => {
 
 app.get('/sw.js', (_, res) => {
   res.type('application/javascript').send(`
-const CACHE_NAME = 'nexus-ai-v1';
-self.addEventListener('install', (e) => { self.skipWaiting(); });
+const CACHE_NAME = 'nexus-ai-v2';
+self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || e.request.url.includes('/api/')) return;
@@ -93,7 +93,7 @@ app.get('/privacy', (_, res) => {
     <h2>1. البيانات التي يتم معالجتها</h2>
     <ul>
       <li><strong>النصوص والملفات المرسلة:</strong> عند إرسال رسالة أو صورة أو ملف للتحليل، يتم إرسال المحتوى مؤقتاً إلى خوادم المعالجة بالذكاء الاصطناعي (Google Gemini API وCloudflare Workers AI) لتوليد الرد فقط.</li>
-      <li><strong>التخزين المحلي:</strong> يتم حفظ سجل المحادثات والمفضلة محلياً على جهازك فقط (LocalStorage)، ولا نقوم بإنشاء حسابات أو بيع بياناتك لأي طرف ثالث.</li>
+      <li><strong>بيانات الحساب والتخزين المحلي:</strong> يتم حفظ بيانات الدخول وسجل المحادثات والمفضلة محلياً على جهازك فقط (LocalStorage) لتمكينك من الرجوع إليها لاحقاً، ولا نقوم ببيع بياناتك لأي طرف ثالث.</li>
     </ul>
     <h2>2. أمان المحتوى والإبلاغ</h2>
     <p>يطبّق NEXUS AI فلاتر أمان لمنع توليد أي محتوى عنيف أو مسيء أو غير مناسب. كما يتوفر زر «إبلاغ» بجانب كل رد أو صورة للإبلاغ الفوري عن أي محتوى غير لائق.</p>
@@ -152,7 +152,8 @@ async function generateCloudflareImage(prompt) {
   const tok = process.env.CF_API_TOKEN;
   if (!acc || !tok) return null;
 
-  const safePrompt = `${prompt}, safe for work, clean, high quality`;
+  const cleanEng = prompt.replace(/[\u0600-\u06FF]/g, '').trim() || 'modern futuristic digital art';
+  const safePrompt = `${cleanEng}, safe for work, clean, high quality, detailed`;
   const r = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${acc}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
     {
@@ -257,8 +258,8 @@ app.post('/api/chat', async (req, res) => {
 
   const baseRules = `\nقواعد الأمان والوسائط:
 1. التزم دائماً بسياسات الأمان: ارفض أي محتوى عنيف أو جنسي أو ضار أو غير قانوني.
-2. إذا طلب المستخدم رسم أو إنشاء صورة جديدة، رد فقط في سطر واحد:
-GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل وآمن يذكر كل العناصر المطلوبة بوضوح>
+2. إذا طلب المستخدم رسم أو إنشاء أو تصميم صورة جديدة بأي لغة (مثل العربية)، ترجم الفكرة فوراً إلى وصف إنجليزي بصري دقيق (بدون أي حروف عربية إطلاقاً) ورد فقط في سطر واحد:
+GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
 3. إذا طلب المستخدم مخططاً بيانياً أو تحليل أرقام/ميزانية، اشرح باختصار ثم أضف في آخر سطر:
 CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","data":[10,20,30]}`;
 
@@ -276,12 +277,23 @@ CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","d
   if (out.error) return res.status(500).json({ error: out.error });
 
   const reply = out.text.trim();
-  const isImgCmd = /^GENERATE(?:_IMAGE)?\b/i.test(reply) || /^(ارسم|انش[ئء] صور|صورة |اصنع صور)/i.test((lastUser.text || '').trim());
+  const userText = (lastUser.text || '').trim();
+  const isImgCmd = /^GENERATE(?:_IMAGE)?\b/i.test(reply) || /^(ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(userText);
   if (isImgCmd) {
     let engPrompt = reply.replace(/^GENERATE(?:_IMAGE)?\s*[:\-]?\s*/i, '').trim();
-    if (engPrompt.length < 5) {
-      const tr = await callGemini(key, [{ role: 'user', parts: [{ text: `Describe this image request in detailed safe English (1 sentence): ${lastUser.text}` }] }], 'Return ONLY the English image description.', 'daily');
-      engPrompt = tr.text ? tr.text.trim() : lastUser.text;
+    const hasArabic = /[\u0600-\u06FF]/.test(engPrompt);
+    if (engPrompt.length < 8 || hasArabic) {
+      const tr = await callGemini(
+        key,
+        [{ role: 'user', parts: [{ text: `Translate and expand this image request into a vivid, safe, pure English image generation prompt (1-2 sentences, NO Arabic text, describe visual details clearly): ${userText}` }] }],
+        'Output ONLY the pure English image prompt. Never include Arabic characters.',
+        'daily'
+      );
+      if (tr.text && !/[\u0600-\u06FF]/.test(tr.text)) {
+        engPrompt = tr.text.trim();
+      } else {
+        engPrompt = engPrompt.replace(/[\u0600-\u06FF]+/g, '').trim() || 'cinematic detailed digital illustration, high quality';
+      }
     }
     if (isUnsafePrompt(engPrompt)) {
       return res.json({ text: 'عذراً، لا يمكن توليد هذه الصورة التزاماً بسياسات الأمان.' });
