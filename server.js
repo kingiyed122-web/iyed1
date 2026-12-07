@@ -9,6 +9,119 @@ app.use(express.json({ limit: '15mb' }));
 
 app.get('/api/ping', (_, res) => res.json({ ok: true }));
 
+app.get('/.well-known/assetlinks.json', (_, res) => {
+  const pkg = process.env.TWA_PACKAGE_NAME || 'com.nexusai.app';
+  const sha = process.env.TWA_SHA256 || 'REPLACE_WITH_YOUR_APP_SHA256_FINGERPRINT';
+  res.json([{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: {
+      namespace: 'android_app',
+      package_name: pkg,
+      sha256_cert_fingerprints: [sha]
+    }
+  }]);
+});
+
+app.get('/icon.svg', (_, res) => {
+  res.type('image/svg+xml').send(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#000000"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="50%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+  </defs>
+  <path d="M256 96 L296 216 L416 256 L296 296 L256 416 L216 296 L96 256 L216 216 Z" fill="url(#g)"/>
+</svg>`);
+});
+
+app.get('/manifest.json', (_, res) => {
+  res.json({
+    name: 'NEXUS AI',
+    short_name: 'NEXUS AI',
+    description: 'مساعد ذكاء اصطناعي متقدم للتحليل، البرمجة، المخططات البيانية، وتوليد الصور.',
+    start_url: '/',
+    scope: '/',
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#000000',
+    theme_color: '#000000',
+    lang: 'ar',
+    dir: 'rtl',
+    icons: [
+      { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }
+    ]
+  });
+});
+
+app.get('/sw.js', (_, res) => {
+  res.type('application/javascript').send(`
+const CACHE_NAME = 'nexus-ai-v1';
+self.addEventListener('install', (e) => { self.skipWaiting(); });
+self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || e.request.url.includes('/api/')) return;
+  e.respondWith(
+    fetch(e.request).catch(() => caches.match(e.request))
+  );
+});
+`);
+});
+
+app.get('/privacy', (_, res) => {
+  res.type('text/html; charset=utf-8').send(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سياسة الخصوصية - NEXUS AI</title>
+  <style>
+    body { margin: 0; background: #000; color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; line-height: 1.8; padding: 24px 16px; }
+    .box { max-width: 720px; margin: 0 auto; background: #131418; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 24px; }
+    h1 { font-size: 1.45rem; margin-top: 0; color: #60a5fa; }
+    h2 { font-size: 1.08rem; margin-top: 20px; color: #e5e7eb; }
+    p, li { font-size: 0.94rem; color: #d1d5db; }
+    a { color: #60a5fa; text-decoration: none; }
+    .back { display: inline-block; margin-top: 18px; padding: 8px 16px; background: #1e1f26; border-radius: 10px; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>سياسة الخصوصية لتطبيق NEXUS AI</h1>
+    <p>نحن نحترم خصوصيتك ونلتزم بحماية بياناتك عند استخدام تطبيق وموقع <strong>NEXUS AI</strong>.</p>
+    <h2>1. البيانات التي يتم معالجتها</h2>
+    <ul>
+      <li><strong>النصوص والملفات المرسلة:</strong> عند إرسال رسالة أو صورة أو ملف للتحليل، يتم إرسال المحتوى مؤقتاً إلى خوادم المعالجة بالذكاء الاصطناعي (Google Gemini API وCloudflare Workers AI) لتوليد الرد فقط.</li>
+      <li><strong>التخزين المحلي:</strong> يتم حفظ سجل المحادثات والمفضلة محلياً على جهازك فقط (LocalStorage)، ولا نقوم بإنشاء حسابات أو بيع بياناتك لأي طرف ثالث.</li>
+    </ul>
+    <h2>2. أمان المحتوى والإبلاغ</h2>
+    <p>يطبّق NEXUS AI فلاتر أمان لمنع توليد أي محتوى عنيف أو مسيء أو غير مناسب. كما يتوفر زر «إبلاغ» بجانب كل رد أو صورة للإبلاغ الفوري عن أي محتوى غير لائق.</p>
+    <h2>3. التعديلات والتواصل</h2>
+    <p>للاستفسارات المتعلقة بالخصوصية أو البلاغات، يمكنكم التواصل عبر صفحة المشروع على GitHub: <strong>kingiyed122-web/iyed1</strong>.</p>
+    <a class="back" href="/">العودة إلى NEXUS AI</a>
+  </div>
+</body>
+</html>`);
+});
+
+app.post('/api/report', (req, res) => {
+  const { reason, details, snippet } = req.body || {};
+  console.log('[CONTENT REPORT]', {
+    time: new Date().toISOString(),
+    reason: String(reason || 'unspecified').slice(0, 100),
+    details: String(details || '').slice(0, 300),
+    snippet: String(snippet || '').slice(0, 200)
+  });
+  res.json({ ok: true, message: 'تم استلام البلاغ بنجاح.' });
+});
+
+function isUnsafePrompt(text) {
+  if (!text) return false;
+  const blocked = /(porn|nude|nsfw|sexually explicit|gore|beheading|suicide|self-harm|make a bomb|how to kill|اباحية|إباحي|عري|انتحار|إيذاء النفس|صنع قنبلة|قتل شخص)/i;
+  return blocked.test(text);
+}
+
 async function fetchUrlText(url) {
   try {
     const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
@@ -39,6 +152,7 @@ async function generateCloudflareImage(prompt) {
   const tok = process.env.CF_API_TOKEN;
   if (!acc || !tok) return null;
 
+  const safePrompt = `${prompt}, safe for work, clean, high quality`;
   const r = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${acc}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
     {
@@ -47,7 +161,7 @@ async function generateCloudflareImage(prompt) {
         'Authorization': `Bearer ${tok}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ prompt, steps: 4 }),
+      body: JSON.stringify({ prompt: safePrompt, steps: 4 }),
       signal: AbortSignal.timeout(55000)
     }
   );
@@ -68,6 +182,13 @@ async function callGemini(key, contents, sysText, mode) {
     ? ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
     : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
 
+  const safetySettings = [
+    { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+    { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+    { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_LOW_AND_ABOVE' },
+    { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' }
+  ];
+
   let lastErr = 'تعذر الاتصال بالذكاء الاصطناعي.';
   for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -80,12 +201,16 @@ async function callGemini(key, contents, sysText, mode) {
             body: JSON.stringify({
               contents,
               systemInstruction: { parts: [{ text: sysText }] },
+              safetySettings,
               generationConfig: { temperature: mode === 'creative' ? 0.9 : 0.7 }
             }),
             signal: AbortSignal.timeout(25000)
           }
         );
         const data = await response.json();
+        if (data?.candidates?.[0]?.finishReason === 'SAFETY') {
+          return { text: 'عذراً، لا يمكنني تلبية هذا الطلب التزاماً بسياسات الأمان.' };
+        }
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (response.ok && text) return { text };
         lastErr = data?.error?.message || lastErr;
@@ -110,6 +235,14 @@ app.post('/api/chat', async (req, res) => {
   }
 
   const lastUser = messages[messages.length - 1];
+  if (lastUser && isUnsafePrompt(lastUser.text)) {
+    return res.json({ text: 'عذراً، هذا الطلب يخالف سياسات الأمان ولا يمكن تنفيذه.' });
+  }
+
+  if (lastUser && /^(اصنع|انش[ئء]|توليد|اعمل)\s*فيديو/i.test((lastUser.text || '').trim())) {
+    return res.json({ text: 'ميزة توليد الفيديو معطلة مؤقتاً في الإصدار الأول (v1.0) لضمان أعلى استقرار وسرعة. يمكنك استخدام توليد الصور، المخططات البيانية، أو فحص الأكواد.' });
+  }
+
   let extraContext = '';
   if (lastUser && lastUser.text) {
     const urlMatch = lastUser.text.match(/https?:\/\/[^\s]+/i);
@@ -122,11 +255,10 @@ app.post('/api/chat', async (req, res) => {
     }
   }
 
-  const baseRules = `\nقواعد الوسائط والرسوم البيانية:
-1. إذا طلب المستخدم رسم أو إنشاء صورة جديدة، رد فقط في سطر واحد:
-GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل جداً يذكر كل العناصر المطلوبة بوضوح>
-2. إذا طلب المستخدم إنشاء أو صنع فيديو، رد فقط في سطر واحد:
-GENERATE_VIDEO: <وصف إنجليزي دقيق للمشهد والحركة في الفيديو>
+  const baseRules = `\nقواعد الأمان والوسائط:
+1. التزم دائماً بسياسات الأمان: ارفض أي محتوى عنيف أو جنسي أو ضار أو غير قانوني.
+2. إذا طلب المستخدم رسم أو إنشاء صورة جديدة، رد فقط في سطر واحد:
+GENERATE_IMAGE: <وصف إنجليزي دقيق ومفصل وآمن يذكر كل العناصر المطلوبة بوضوح>
 3. إذا طلب المستخدم مخططاً بيانياً أو تحليل أرقام/ميزانية، اشرح باختصار ثم أضف في آخر سطر:
 CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","data":[10,20,30]}`;
 
@@ -148,8 +280,11 @@ CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","d
   if (isImgCmd) {
     let engPrompt = reply.replace(/^GENERATE(?:_IMAGE)?\s*[:\-]?\s*/i, '').trim();
     if (engPrompt.length < 5) {
-      const tr = await callGemini(key, [{ role: 'user', parts: [{ text: `Describe this image request in detailed English (1 sentence): ${lastUser.text}` }] }], 'Return ONLY the English image description.', 'daily');
+      const tr = await callGemini(key, [{ role: 'user', parts: [{ text: `Describe this image request in detailed safe English (1 sentence): ${lastUser.text}` }] }], 'Return ONLY the English image description.', 'daily');
       engPrompt = tr.text ? tr.text.trim() : lastUser.text;
+    }
+    if (isUnsafePrompt(engPrompt)) {
+      return res.json({ text: 'عذراً، لا يمكن توليد هذه الصورة التزاماً بسياسات الأمان.' });
     }
     try {
       const cfUrl = await generateCloudflareImage(engPrompt);
@@ -158,9 +293,6 @@ CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","d
       return res.status(500).json({ error: e.message });
     }
     return res.json({ text: 'إليك الصورة:', imagePrompt: engPrompt });
-  }
-  if (reply.startsWith('GENERATE_VIDEO:')) {
-    return res.json({ text: 'إليك الفيديو:', videoPrompt: reply.replace('GENERATE_VIDEO:', '').trim() });
   }
   res.json({ text: reply });
 });
