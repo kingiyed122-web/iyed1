@@ -18,6 +18,7 @@
       --card: #1e1f26;
       --border: rgba(255, 255, 255, 0.08);
       --accent: #4c3fc4;
+      --blue: #2563eb;
       --cyan: #60a5fa;
       --text: #f3f4f6;
       --muted: #9ca3af;
@@ -48,7 +49,7 @@
       border-radius: 28px; padding: 32px 24px;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
       display: flex; flex-direction: column; gap: 14px; text-align: center;
-      animation: msgFadeIn 0.35s ease;
+      animation: msgFadeIn 0.3s ease;
     }
     .auth-logo {
       width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 4px;
@@ -67,15 +68,14 @@
       background: #ffffff; color: #111827; border: none;
       font-size: 0.92rem; font-weight: 700; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 10px;
-      transition: transform 0.15s, opacity 0.15s;
+      transition: transform 0.15s;
     }
     .sso-google:active { transform: scale(0.98); }
     .sso-google svg { width: 20px; height: 20px; }
     .auth-guest {
       width: 100%; padding: 12px 16px; border-radius: 999px;
       background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,0.16);
-      font-size: 0.9rem; font-weight: 600; cursor: pointer;
-      transition: background 0.18s;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.18s;
     }
     .auth-guest:hover { background: var(--card); }
     .auth-foot { font-size: 0.74rem; color: var(--muted); margin-top: 6px; }
@@ -131,6 +131,16 @@
     .net-banner.show { display: block; }
     .net-banner.warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.25); }
 
+    /* Active Notebook Context Bar */
+    .nb-active-bar {
+      display: none; align-items: center; justify-content: space-between;
+      padding: 6px 14px; background: rgba(37, 99, 235, 0.14);
+      border-bottom: 1px solid rgba(96, 165, 250, 0.22);
+      font-size: 0.78rem; color: #93c5fd; flex-shrink: 0;
+    }
+    .nb-active-bar.show { display: flex; }
+    .nb-exit { background: transparent; border: none; color: #fca5a5; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+
     /* Gemini-Style Full-Height Black Drawer */
     .drawer-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
@@ -141,7 +151,7 @@
       position: fixed; top: 0; right: 0; bottom: 0; width: 295px; max-width: 84vw;
       background: #000000; border-left: 1px solid var(--border);
       padding: calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
-      transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateX(100%); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 45; display: flex; flex-direction: column; gap: 6px;
     }
     .drawer.open { transform: translateX(0); }
@@ -151,9 +161,7 @@
     }
     .drawer-brand { font-size: 1.2rem; font-weight: 800; color: var(--text); letter-spacing: 0.3px; }
     .drawer-top-btns { display: flex; align-items: center; gap: 2px; }
-    .drawer-search-box {
-      display: none; margin-bottom: 6px; flex-shrink: 0;
-    }
+    .drawer-search-box { display: none; margin-bottom: 6px; flex-shrink: 0; }
     .drawer-search-box.open { display: block; }
     .drawer-search-input {
       width: 100%; background: var(--panel); border: 1px solid var(--border);
@@ -198,12 +206,12 @@
 
     /* Main Chat Area */
     .main-view {
-      flex: 1; overflow-y: auto; padding: 20px 14px 18px;
+      flex: 1; overflow-y: auto; padding: 20px 14px 20px;
       scroll-padding-top: 20px;
       display: flex; flex-direction: column; gap: 18px;
     }
     .hidden { display: none !important; }
-    .welcome { margin: auto; max-width: 560px; width: 100%; text-align: center; animation: msgFadeIn 0.35s ease; }
+    .welcome { margin: auto; max-width: 560px; width: 100%; text-align: center; animation: msgFadeIn 0.3s ease; }
     .welcome h1 {
       font-size: 1.55rem; font-weight: 800; margin-bottom: 16px;
       background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
@@ -218,44 +226,49 @@
     .sug-card:hover { background: var(--card); border-color: rgba(255,255,255,0.18); transform: translateY(-1px); }
 
     @keyframes msgFadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .msg-row {
       max-width: 680px; width: 100%; margin: 0 auto;
       display: flex; flex-direction: column; gap: 6px;
-      animation: msgFadeIn 0.24s ease;
+      animation: msgFadeIn 0.2s ease;
     }
     .msg-row.user { align-items: flex-start; }
     .msg-row.model { align-items: stretch; }
     .bubble {
-      padding: 12px 16px; border-radius: 20px; line-height: 1.78;
+      padding: 12px 16px; border-radius: 20px; line-height: 1.8;
       font-size: 0.95rem; max-width: 90%; word-wrap: break-word;
     }
-    .bubble h3 { font-size: 1.02rem; margin: 10px 0 4px; color: #fff; font-weight: 700; }
+    .bubble h3 { font-size: 1.04rem; margin: 12px 0 5px; color: #ffffff; font-weight: 700; }
+    .bubble strong { color: #ffffff; font-weight: 700; }
+    .bubble .bullet-line { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
+    .bubble .bullet-dot { color: var(--cyan); font-weight: 900; flex-shrink: 0; }
     .bubble code.inline-code {
-      background: var(--card); padding: 2px 6px; border-radius: 6px;
+      background: #1a1d26; padding: 2px 7px; border-radius: 6px;
       font-size: 0.84rem; direction: ltr; unicode-bidi: embed; color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .msg-row.user .bubble { background: var(--card); border-bottom-right-radius: 6px; }
     .msg-row.model .bubble { background: transparent; padding: 4px 2px; max-width: 100%; }
-    .msg-media { max-width: 300px; width: 100%; border-radius: 16px; margin-top: 8px; display: block; border: 1px solid var(--border); }
+
+    /* Sleek Image & Code Styling */
+    .msg-media {
+      max-width: 340px; width: 100%; border-radius: 18px; margin-top: 10px;
+      display: block; border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65); cursor: zoom-in;
+    }
     .chart-wrap {
       margin-top: 10px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; max-width: 460px;
+      border-radius: 16px; padding: 12px; max-width: 460px;
     }
 
     /* Exact Gemini-style Checklist + 3 Dots Thinking Indicator */
-    .thinking-wrap {
-      display: flex; align-items: center; gap: 14px; padding: 8px 4px;
-    }
-    .thinking-checklist {
-      width: 22px; height: 22px; color: #e5e7eb; flex-shrink: 0;
-    }
+    .thinking-wrap { display: flex; align-items: center; gap: 14px; padding: 8px 4px; }
+    .thinking-checklist { width: 22px; height: 22px; color: #e5e7eb; flex-shrink: 0; }
     .typing-dots { display: inline-flex; align-items: center; gap: 6px; height: 20px; }
     .typing-dots span {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: #d1d5db;
+      width: 6px; height: 6px; border-radius: 50%; background: #d1d5db;
       animation: nexusBounce 1.25s infinite ease-in-out both;
     }
     .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
@@ -279,24 +292,29 @@
     .act-icon svg { width: 18px; height: 18px; }
 
     .code-block {
-      background: #0d0f14; border: 1px solid var(--border); border-radius: 12px;
-      margin: 10px 0; overflow: hidden; direction: ltr; text-align: left;
+      background: #0b0d12; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
+      margin: 12px 0; overflow: hidden; direction: ltr; text-align: left;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
     .code-head {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 6px 12px; background: rgba(255, 255, 255, 0.04);
-      border-bottom: 1px solid var(--border);
+      padding: 8px 12px; background: #151821;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
     }
-    .code-lang { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .code-lang { font-size: 0.74rem; color: #93c5fd; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
     .code-btns { display: flex; gap: 6px; }
     .code-btn {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 6px; font-size: 0.74rem; cursor: pointer;
+      background: #232735; color: #f3f4f6; border: 1px solid rgba(255,255,255,0.1);
+      padding: 4px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
     }
-    .code-btn:hover { border-color: rgba(255,255,255,0.25); }
+    .code-btn:hover { background: #2e3446; }
     .code-block pre {
-      margin: 0; padding: 12px; overflow-x: auto; direction: ltr; text-align: left;
-      font-size: 0.82rem; line-height: 1.55; background: transparent; border: none;
+      margin: 0; padding: 14px; overflow-x: auto; direction: ltr; text-align: left;
+      font-size: 0.83rem; line-height: 1.6; background: transparent; border: none;
+    }
+    .code-block code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #e2e8f0;
     }
 
     /* Composer */
@@ -347,10 +365,42 @@
     }
     .ai-disclaimer a { color: var(--cyan); text-decoration: none; }
 
+    /* Notebooks Full-Screen Overlay (Gemini Notebook Style) */
+    .nb-screen {
+      position: fixed; inset: 0; z-index: 70; background: #000000;
+      display: none; flex-direction: column;
+      padding: calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+    .nb-screen.open { display: flex; animation: msgFadeIn 0.2s ease; }
+    .nb-topbar { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .nb-intro {
+      margin: auto; max-width: 420px; width: 100%; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 0;
+    }
+    .nb-intro-icon { width: 48px; height: 48px; color: #e5e7eb; }
+    .nb-intro h2 { font-size: 1.75rem; font-weight: 800; line-height: 1.35; color: #fff; }
+    .nb-intro-sub { font-size: 0.94rem; color: var(--muted); font-weight: 600; }
+    .nb-features { width: 100%; display: flex; flex-direction: column; gap: 16px; margin: 10px 0; text-align: right; }
+    .nb-feat-row { display: flex; align-items: center; gap: 14px; }
+    .nb-feat-circle {
+      width: 42px; height: 42px; border-radius: 50%; background: #1a1b20;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #e5e7eb;
+    }
+    .nb-feat-text { font-size: 0.94rem; color: #e5e7eb; font-weight: 600; }
+    .nb-start-btn {
+      background: var(--blue); color: #fff; border: none; border-radius: 999px;
+      padding: 12px 28px; font-size: 0.96rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .nb-editor {
+      max-width: 560px; width: 100%; margin: 16px auto; display: flex; flex-direction: column; gap: 12px;
+    }
+
     /* Modals */
     .modal {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
     }
     .modal.open { display: flex; }
     .modal-box {
@@ -372,19 +422,19 @@
     .report-opt.active { border-color: #f87171; background: rgba(248, 113, 113, 0.12); }
     .field-box {
       width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      border-radius: 10px; padding: 10px; font-size: 0.86rem; resize: none; outline: none;
+      border-radius: 12px; padding: 11px 12px; font-size: 0.88rem; resize: none; outline: none;
     }
     .btn-primary {
-      background: var(--accent); color: #fff; border: none; border-radius: 10px;
-      padding: 10px 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+      background: var(--blue); color: #fff; border: none; border-radius: 12px;
+      padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
     }
     .btn-danger {
-      background: #dc2626; color: #fff; border: none; border-radius: 10px;
-      padding: 10px 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+      background: #dc2626; color: #fff; border: none; border-radius: 12px;
+      padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
     }
     .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .gallery-card { background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
-    .gallery-card img { width: 100%; height: 140px; object-fit: cover; display: block; }
+    .gallery-card img { width: 100%; height: 140px; object-fit: cover; display: block; cursor: zoom-in; }
   </style>
 </head>
 <body>
@@ -460,6 +510,10 @@
   </header>
 
   <div class="net-banner" id="netBanner"></div>
+  <div class="nb-active-bar" id="nbActiveBar">
+    <span id="nbActiveLabel">دفتر: ...</span>
+    <button class="nb-exit" id="nbExitBtn" type="button">إغلاق الدفتر</button>
+  </div>
 
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="drawer">
@@ -502,6 +556,7 @@
         <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         <span>دفتر ملاحظات جديد</span>
       </button>
+      <div id="notebooksDrawerList"></div>
 
       <div class="d-sec-title"><span>المحادثات</span></div>
       <div id="historyList"></div>
@@ -553,11 +608,63 @@
     <div class="ai-disclaimer">قد يعرض NEXUS AI معلومات غير دقيقة، بما في ذلك حول الأشخاص، لذلك يُرجى التحقق من صحة ردوده • <a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
   </div>
 
+  <!-- Gemini-Style Notebooks Screen -->
+  <div class="nb-screen" id="nbScreen">
+    <div class="nb-topbar">
+      <button class="icon-plain" id="nbCloseBtn" title="إغلاق">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <span style="font-weight:700;font-size:0.95rem;">دفاتر الملاحظات</span>
+      <div style="width:38px;"></div>
+    </div>
+
+    <div class="nb-intro" id="nbIntroView">
+      <svg class="nb-intro-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <h2>نقدّم لك "دفاتر الملاحظات"</h2>
+      <div class="nb-intro-sub">آفاق جديدة لمشاريعك | بمساعدة NEXUS Notebook</div>
+
+      <div class="nb-features">
+        <div class="nb-feat-row">
+          <div class="nb-feat-circle"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <span class="nb-feat-text">تجميع المحادثات حسب الموضوع</span>
+        </div>
+        <div class="nb-feat-row">
+          <div class="nb-feat-circle"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="13" height="15" rx="2"/><path d="M5 7H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1"/></svg></div>
+          <span class="nb-feat-text">إضافة وحفظ مصادر وملاحظات متعددة</span>
+        </div>
+        <div class="nb-feat-row">
+          <div class="nb-feat-circle"><svg viewBox="0 0 24 24"><polyline points="3 7 5 9 9 5"/><line x1="12" y1="7" x2="21" y2="7"/><polyline points="3 16 5 18 9 14"/><line x1="12" y1="16" x2="21" y2="16"/></svg></div>
+          <span class="nb-feat-text">ضبط تعليمات مخصّصة لكل مشروع</span>
+        </div>
+      </div>
+
+      <button class="nb-start-btn" id="nbStartBtn" type="button">
+        <span>+ البدء</span>
+      </button>
+    </div>
+
+    <div class="nb-editor hidden" id="nbEditorView">
+      <input class="field-box" id="nbTitleInput" type="text" placeholder="اسم الدفتر (مثال: مشروع التخرج / تعلم البرمجة)..." />
+      <textarea class="field-box" id="nbSourcesInput" rows="5" placeholder="ألصق هنا المصادر أو النصوص أو الملاحظات التي تريد أن يعتمد عليها الذكاء الاصطناعي..."></textarea>
+      <textarea class="field-box" id="nbInstrInput" rows="2" placeholder="تعليمات مخصّصة لهذا الدفتر (اختياري)..."></textarea>
+      <button class="btn-primary" id="nbSaveAndUseBtn" type="button">حفظ وبدء المحادثة داخل الدفتر</button>
+      <div id="nbSavedCards" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+    </div>
+  </div>
+
   <!-- Live Code Preview Modal -->
   <div class="modal" id="codeModal">
     <div class="modal-box">
       <div class="modal-head"><span>معاينة الكود المباشرة</span><button class="icon-plain" id="closeModal">✕</button></div>
       <iframe id="modalFrame" class="modal-frame" sandbox="allow-scripts"></iframe>
+    </div>
+  </div>
+
+  <!-- Image Zoom Modal -->
+  <div class="modal" id="imgZoomModal">
+    <div class="modal-box" style="background:transparent;border:none;max-width:94vw;">
+      <div style="text-align:left;margin-bottom:8px;"><button class="icon-plain" id="closeZoom" style="background:rgba(0,0,0,0.7);color:#fff;">✕</button></div>
+      <img id="zoomImg" src="" alt="zoom" style="width:100%;max-height:80dvh;object-fit:contain;border-radius:16px;" />
     </div>
   </div>
 
@@ -600,19 +707,6 @@
         <p style="font-size:0.82rem;color:var(--muted);">اكتب تعليمات ثابتة يتذكرها NEXUS AI في كل محادثة (مثل: أجب باختصار، أو اشرح لي بلغة بسيطة).</p>
         <textarea class="field-box" id="customPromptInput" rows="4" placeholder="مثال: خاطبني دائماً بأسلوب تقني مختصر..."></textarea>
         <button class="btn-primary" id="saveCustomBtn">حفظ التخصيص</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Notebooks Modal -->
-  <div class="modal" id="notesModal">
-    <div class="modal-box">
-      <div class="modal-head"><span>دفاتر الملاحظات</span><button class="icon-plain" id="closeNotes">✕</button></div>
-      <div class="modal-body">
-        <input class="field-box" id="noteTitleInput" type="text" placeholder="عنوان الملاحظة..." />
-        <textarea class="field-box" id="noteBodyInput" rows="3" placeholder="اكتب ملاحظتك هنا..."></textarea>
-        <button class="btn-primary" id="saveNoteBtn">حفظ الملاحظة</button>
-        <div id="notesList" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;"></div>
       </div>
     </div>
   </div>
@@ -667,7 +761,8 @@
       try { currentUser = JSON.parse(localStorage.getItem('nexus_user_v1') || 'null'); } catch (e) { currentUser = null; }
       var chats = [];
       var favs = [];
-      var notes = [];
+      var notebooks = [];
+      var activeNotebook = null;
       var customInstruction = '';
 
       var authScreen = document.getElementById('authScreen');
@@ -681,7 +776,7 @@
       function loadUserData() {
         try { chats = JSON.parse(localStorage.getItem(userKey('nexus_chats')) || '[]'); } catch (e) { chats = []; }
         try { favs = JSON.parse(localStorage.getItem(userKey('nexus_favs')) || '[]'); } catch (e) { favs = []; }
-        try { notes = JSON.parse(localStorage.getItem(userKey('nexus_notes')) || '[]'); } catch (e) { notes = []; }
+        try { notebooks = JSON.parse(localStorage.getItem(userKey('nexus_notebooks')) || '[]'); } catch (e) { notebooks = []; }
         try { customInstruction = localStorage.getItem(userKey('nexus_custom')) || ''; } catch (e) { customInstruction = ''; }
 
         var name = (currentUser && currentUser.name) ? currentUser.name : 'زائر';
@@ -695,6 +790,7 @@
           av.textContent = name.charAt(0).toUpperCase();
         }
         currentChatId = null;
+        renderNotebooksDrawer();
         renderHistory();
         renderMessages([]);
       }
@@ -767,7 +863,6 @@
       var isRecording = false;
       var pendingReportSnippet = '';
       var selectedReportReason = 'محتوى مسيء أو عنيف';
-      var userScrolledUp = false;
       var activeSpeakBtn = null;
 
       var chatView = document.getElementById('chatView');
@@ -786,9 +881,10 @@
       var modeMenu = document.getElementById('modeMenu');
       var modeLabel = document.getElementById('modeLabel');
 
-      chatView.addEventListener('scroll', function () {
-        userScrolledUp = (chatView.scrollHeight - chatView.scrollTop - chatView.clientHeight) > 70;
-      });
+      var nbScreen = document.getElementById('nbScreen');
+      var nbIntroView = document.getElementById('nbIntroView');
+      var nbEditorView = document.getElementById('nbEditorView');
+      var nbActiveBar = document.getElementById('nbActiveBar');
 
       var SVG_SPEAK = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
       var SVG_STOP = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
@@ -847,28 +943,92 @@
         document.getElementById('customModal').classList.remove('open');
       });
 
+      // Notebooks (Gemini Notebook Style)
       document.getElementById('notesBtn').addEventListener('click', function () {
-        closeDrawer(); renderNotes(); document.getElementById('notesModal').classList.add('open');
+        closeDrawer();
+        nbIntroView.classList.remove('hidden');
+        nbEditorView.classList.add('hidden');
+        nbScreen.classList.add('open');
       });
-      document.getElementById('closeNotes').addEventListener('click', function () {
-        document.getElementById('notesModal').classList.remove('open');
+      document.getElementById('nbCloseBtn').addEventListener('click', function () {
+        nbScreen.classList.remove('open');
       });
-      document.getElementById('saveNoteBtn').addEventListener('click', function () {
-        var t = document.getElementById('noteTitleInput').value.trim() || 'ملاحظة بدون عنوان';
-        var b = document.getElementById('noteBodyInput').value.trim();
-        if (!b) return;
-        notes.unshift({ id: Date.now(), title: t, body: b });
-        try { localStorage.setItem(userKey('nexus_notes'), JSON.stringify(notes.slice(0, 30))); } catch (_) {}
-        document.getElementById('noteTitleInput').value = '';
-        document.getElementById('noteBodyInput').value = '';
-        renderNotes();
+      document.getElementById('nbStartBtn').addEventListener('click', function () {
+        nbIntroView.classList.add('hidden');
+        nbEditorView.classList.remove('hidden');
+        renderNotebooksEditor();
       });
+      document.getElementById('nbSaveAndUseBtn').addEventListener('click', function () {
+        var title = document.getElementById('nbTitleInput').value.trim() || 'دفتر مشروع جديد';
+        var sources = document.getElementById('nbSourcesInput').value.trim();
+        var instr = document.getElementById('nbInstrInput').value.trim();
+        var nb = { id: Date.now(), title: title, sources: sources, instr: instr };
+        notebooks.unshift(nb);
+        try { localStorage.setItem(userKey('nexus_notebooks'), JSON.stringify(notebooks.slice(0, 20))); } catch (_) {}
+        document.getElementById('nbTitleInput').value = '';
+        document.getElementById('nbSourcesInput').value = '';
+        document.getElementById('nbInstrInput').value = '';
+        activateNotebook(nb);
+        nbScreen.classList.remove('open');
+        renderNotebooksDrawer();
+      });
+      document.getElementById('nbExitBtn').addEventListener('click', function () {
+        activeNotebook = null;
+        nbActiveBar.classList.remove('show');
+      });
+
+      function activateNotebook(nb) {
+        activeNotebook = nb;
+        document.getElementById('nbActiveLabel').textContent = 'دفتر نشط: ' + nb.title;
+        nbActiveBar.classList.add('show');
+        currentChatId = null;
+        renderMessages([]);
+      }
+
+      function renderNotebooksDrawer() {
+        var el = document.getElementById('notebooksDrawerList');
+        el.innerHTML = '';
+        notebooks.slice(0, 5).forEach(function (nb) {
+          var row = document.createElement('div');
+          row.className = 'hist-item' + (activeNotebook && activeNotebook.id === nb.id ? ' active' : '');
+          var t = document.createElement('span'); t.className = 'hist-text'; t.textContent = nb.title;
+          t.addEventListener('click', function () { closeDrawer(); activateNotebook(nb); });
+          var d = document.createElement('span'); d.className = 'hist-del'; d.textContent = '✕';
+          d.addEventListener('click', function (e) {
+            e.stopPropagation();
+            notebooks = notebooks.filter(function (x) { return x.id !== nb.id; });
+            if (activeNotebook && activeNotebook.id === nb.id) { activeNotebook = null; nbActiveBar.classList.remove('show'); }
+            try { localStorage.setItem(userKey('nexus_notebooks'), JSON.stringify(notebooks)); } catch (_) {}
+            renderNotebooksDrawer();
+          });
+          row.appendChild(t); row.appendChild(d); el.appendChild(row);
+        });
+      }
+
+      function renderNotebooksEditor() {
+        var box = document.getElementById('nbSavedCards');
+        box.innerHTML = '';
+        notebooks.forEach(function (nb) {
+          var card = document.createElement('div');
+          card.style.cssText = 'background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;';
+          card.innerHTML = '<span style="font-size:0.86rem;font-weight:700;">' + nb.title + '</span><button class="code-btn" type="button">فتح</button>';
+          card.querySelector('button').addEventListener('click', function () {
+            activateNotebook(nb);
+            nbScreen.classList.remove('open');
+          });
+          box.appendChild(card);
+        });
+      }
 
       document.getElementById('settingsBtn').addEventListener('click', function () {
         document.getElementById('settingsModal').classList.add('open');
       });
       document.getElementById('closeSettings').addEventListener('click', function () {
         document.getElementById('settingsModal').classList.remove('open');
+      });
+
+      document.getElementById('closeZoom').addEventListener('click', function () {
+        document.getElementById('imgZoomModal').classList.remove('open');
       });
 
       function copyToClipboard(txt) {
@@ -1001,22 +1161,37 @@
 
       function formatText(text) {
         var clean = text.replace(/CHART_JSON:\s*\{[\s\S]*\}/g, '').trim();
-        var safe = clean.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        var codeBlocks = [];
         var blockRe = new RegExp('\\x60\\x60\\x60(\\w*)\\n?([\\s\\S]*?)\\x60\\x60\\x60', 'g');
+        var withTokens = clean.replace(blockRe, function (_, lang, code) {
+          var idx = codeBlocks.length;
+          var escCode = code.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          var isWeb = /html|xml|svg/i.test(lang) || code.indexOf('<html') !== -1 || code.indexOf('<div') !== -1;
+          var runBtn = isWeb ? '<button class="code-btn run" type="button">تشغيل</button>' : '';
+          var zipBtn = isWeb ? '<button class="code-btn zip" type="button">ZIP</button>' : '';
+          var label = lang ? lang : 'code';
+          codeBlocks.push('<div class="code-block" dir="ltr"><div class="code-head"><span class="code-lang">' + label + '</span><div class="code-btns">' + runBtn + zipBtn + '<button class="code-btn copy" type="button">نسخ</button></div></div><pre><code>' + escCode + '</code></pre></div>');
+          return '@@CODEBLOCK_' + idx + '@@';
+        });
+
+        var safe = withTokens.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         var inlineRe = new RegExp('\\x60([^\\x60]+)\\x60', 'g');
-        return safe
-          .replace(blockRe, function (_, lang, code) {
-            var isWeb = /html|xml|svg/i.test(lang) || code.indexOf('<html') !== -1 || code.indexOf('<div') !== -1;
-            var runBtn = isWeb ? '<button class="code-btn run" type="button">تشغيل</button>' : '';
-            var zipBtn = isWeb ? '<button class="code-btn zip" type="button">ZIP</button>' : '';
-            var label = lang ? lang : 'code';
-            return '<div class="code-block" dir="ltr"><div class="code-head"><span class="code-lang">' + label + '</span><div class="code-btns">' + runBtn + zipBtn + '<button class="code-btn copy" type="button">نسخ</button></div></div><pre><code>' + code.trim() + '</code></pre></div>';
-          })
-          .replace(/^###\s+(.*)$/gm, '<h3>$1</h3>')
-          .replace(/^##\s+(.*)$/gm, '<h3>$1</h3>')
+
+        safe = safe
+          .replace(/^#{1,6}\s+(.*)$/gm, '<h3>$1</h3>')
+          .replace(/^---+$/gm, '')
+          .replace(/^[\*\-]\s+(.*)$/gm, '<div class="bullet-line"><span class="bullet-dot">•</span><span>$1</span></div>')
           .replace(inlineRe, '<code class="inline-code">$1</code>')
           .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-          .replace(/\n/g, '<br>');
+          .replace(/\*(.*?)\*/g, '$1')
+          .replace(/[\*#]/g, '')
+          .replace(/\n/g, '<br>')
+          .replace(/(<\/h3>|<\/div>)<br>/g, '$1');
+
+        for (var i = 0; i < codeBlocks.length; i++) {
+          safe = safe.replace('@@CODEBLOCK_' + i + '@@', codeBlocks[i]);
+        }
+        return safe;
       }
 
       function extractChart(text) {
@@ -1110,7 +1285,7 @@
           var t = document.createElement('span');
           t.className = 'hist-text'; t.textContent = chat.title;
           t.addEventListener('click', function () {
-            currentChatId = chat.id; closeDrawer(); userScrolledUp = false; renderMessages(chat.messages); renderHistory(drawerSearchInput.value.trim());
+            currentChatId = chat.id; closeDrawer(); renderMessages(chat.messages, false, false, false); renderHistory(drawerSearchInput.value.trim());
           });
           var d = document.createElement('span');
           d.className = 'hist-del'; d.textContent = '✕';
@@ -1157,23 +1332,13 @@
           var card = document.createElement('div');
           card.className = 'gallery-card';
           card.innerHTML = '<img src="' + src + '" alt="NEXUS Image" /><div style="padding:6px;text-align:center;"><a href="' + src + '" download="nexus-image.png" target="_blank" style="color:var(--cyan);font-size:0.78rem;text-decoration:none;">تنزيل</a></div>';
+          card.querySelector('img').addEventListener('click', function () {
+            document.getElementById('zoomImg').src = src;
+            document.getElementById('imgZoomModal').classList.add('open');
+          });
           grid.appendChild(card);
         });
         gList.innerHTML = ''; gList.appendChild(grid);
-      }
-
-      function renderNotes() {
-        var nList = document.getElementById('notesList');
-        nList.innerHTML = notes.length ? '' : '<div style="font-size:0.82rem;color:var(--muted);">لا توجد ملاحظات بعد.</div>';
-        notes.forEach(function (n, idx) {
-          var card = document.createElement('div');
-          card.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;';
-          card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:0.86rem;">' + n.title + '</strong><button class="code-btn dl">حذف</button></div><div style="font-size:0.8rem;color:#d1d5db;line-height:1.5;">' + n.body + '</div>';
-          card.querySelector('.dl').addEventListener('click', function () {
-            notes.splice(idx, 1); try { localStorage.setItem(userKey('nexus_notes'), JSON.stringify(notes)); } catch (_) {} renderNotes();
-          });
-          nList.appendChild(card);
-        });
       }
 
       async function generateSmartImage(prompt) {
@@ -1187,18 +1352,16 @@
       }
 
       function typeEffect(el, fullText, doneCb) {
-        var clean = fullText.replace(/CHART_JSON:\s*\{[\s\S]*\}/g, '').trim();
+        var clean = fullText.replace(/CHART_JSON:\s*\{[\s\S]*\}/g, '').replace(/[\*#]/g, '').trim();
         var words = clean.split(' '), i = 0;
         var timer = setInterval(function () {
-          i += 3;
+          i += 5;
           if (i >= words.length) {
             clearInterval(timer); el.innerHTML = formatText(fullText); doneCb();
-            if (!userScrolledUp) chatView.scrollTop = chatView.scrollHeight;
           } else {
             el.textContent = words.slice(0, i).join(' ');
-            if (!userScrolledUp) chatView.scrollTop = chatView.scrollHeight;
           }
-        }, 25);
+        }, 20);
       }
 
       function attachCodeHandlers(bubble) {
@@ -1224,7 +1387,7 @@
         });
       }
 
-      function renderMessages(messages, animateLast, isThinking) {
+      function renderMessages(messages, animateLast, isThinking, scrollBottom) {
         stopSpeaking();
         chatView.innerHTML = '';
         if (!messages.length && !isThinking) {
@@ -1237,7 +1400,7 @@
             'حلل لي فكرة متجر إلكتروني من 3 زوايا: الخبير، الناقد، والخطة',
             'ارسم لي مخططاً بيانياً لتوزيع مصروف شهري: سكن 400، طعام 300، نقل 150، ادخار 250',
             'اكتب لي كود لعبة أو موقع أنيق بـ HTML وافحصه',
-            'ابحث في الويب عن: أحدث تطورات الذكاء الاصطناعي اليوم'
+            'من هو ليونيل ميسي وما هي أبرز إنجازاته؟'
           ].forEach(function (p) {
             var card = document.createElement('div');
             card.className = 'sug-card'; card.textContent = p;
@@ -1266,7 +1429,13 @@
           }
 
           if (m.imageDataUrl || m.imageUrl) {
-            var img = document.createElement('img'); img.className = 'msg-media'; img.src = m.imageDataUrl || m.imageUrl; bubble.appendChild(img);
+            var imgSrc = m.imageDataUrl || m.imageUrl;
+            var img = document.createElement('img'); img.className = 'msg-media'; img.src = imgSrc;
+            img.addEventListener('click', function () {
+              document.getElementById('zoomImg').src = imgSrc;
+              document.getElementById('imgZoomModal').classList.add('open');
+            });
+            bubble.appendChild(img);
           }
           row.appendChild(bubble);
 
@@ -1322,7 +1491,9 @@
           tRow.innerHTML = '<div class="thinking-wrap">' + SVG_CHECKLIST + '<div class="typing-dots"><span></span><span></span><span></span></div></div>';
           chatView.appendChild(tRow);
         }
-        if (!userScrolledUp) chatView.scrollTop = chatView.scrollHeight;
+        if (scrollBottom) {
+          chatView.scrollTop = chatView.scrollHeight;
+        }
       }
 
       async function sendMessage() {
@@ -1344,12 +1515,15 @@
           imageDataUrl: attachedFile ? attachedFile.dataUrl : null
         });
         msgInput.value = ''; msgInput.style.height = 'auto'; clearAttachment();
-        userScrolledUp = false;
         saveChats();
-        renderMessages(chat.messages, false, true);
+        renderMessages(chat.messages, false, true, true);
         sendBtn.disabled = true;
 
-        var combinedSys = [currentSys, customInstruction].filter(Boolean).join('\n');
+        var nbSys = activeNotebook
+          ? ('أنت تعمل داخل دفتر الملاحظات "' + activeNotebook.title + '".\n' + (activeNotebook.sources ? 'المصادر:\n' + activeNotebook.sources + '\n' : '') + (activeNotebook.instr || ''))
+          : '';
+        var combinedSys = [currentSys, customInstruction, nbSys].filter(Boolean).join('\n');
+
         try {
           var res = await fetch('/api/chat', {
             method: 'POST',
@@ -1365,7 +1539,7 @@
           if (!res.ok) {
             chat.messages.push({ role: 'model', text: 'خطأ: ' + (data.error || 'حاول مجدداً') });
           } else if (data.imagePrompt) {
-            renderMessages(chat.messages, false, true);
+            renderMessages(chat.messages, false, true, false);
             var imgUrl = await generateSmartImage(data.imagePrompt);
             chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl });
           } else {
@@ -1374,7 +1548,7 @@
         } catch (e) {
           chat.messages.push({ role: 'model', text: 'تعذر إتمام الطلب، تأكد من الاتصال بالإنترنت وحاول مجدداً.' });
         } finally {
-          sendBtn.disabled = false; saveChats(); renderMessages(chat.messages, true, false);
+          sendBtn.disabled = false; saveChats(); renderMessages(chat.messages, true, false, false);
         }
       }
 
