@@ -2,8 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
   <title>NEXUS AI</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <script src="https://js.puter.com/v2/"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -29,9 +32,13 @@
     }
     svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
     .topbar {
-      height: 54px; padding: 0 14px; display: flex; align-items: center;
-      justify-content: space-between; position: relative;
-      background: var(--bg); z-index: 30;
+      flex-shrink: 0;
+      min-height: calc(54px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 14px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      position: relative; background: var(--bg);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      z-index: 30;
     }
     .icon-plain {
       background: transparent; border: none; color: var(--text);
@@ -49,7 +56,7 @@
     }
     .mode-trigger:hover { background: var(--panel); }
     .mode-menu {
-      position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
+      position: absolute; top: calc(54px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
       width: 260px; background: var(--card);
       border: 1px solid var(--border); border-radius: 18px;
       padding: 8px; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
@@ -65,14 +72,28 @@
     .mode-opt-title { font-size: 0.88rem; font-weight: 700; display: block; }
     .mode-opt-sub { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 2px; }
     .mode-check { color: var(--text); font-weight: 900; font-size: 0.9rem; }
+    .net-banner {
+      display: none; text-align: center; font-size: 0.78rem; padding: 6px 12px;
+      background: rgba(239, 68, 68, 0.16); color: #fca5a5;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.25); flex-shrink: 0;
+    }
+    .net-banner.show { display: block; }
+    .net-banner.warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.25); }
     .drawer {
-      position: fixed; top: 54px; right: 0; bottom: 0; width: 260px;
+      position: fixed; top: calc(54px + env(safe-area-inset-top)); right: 0; bottom: 0; width: 260px;
       background: #0d0e12; border-left: 1px solid var(--border); padding: 12px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
       transform: translateX(100%); transition: transform 0.22s ease;
-      z-index: 40; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
+      z-index: 40; display: flex; flex-direction: column; gap: 8px;
     }
     .drawer.open { transform: translateX(0); }
-    .drawer-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 4px; }
+    .drawer-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 4px; flex-shrink: 0; }
+    .drawer-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .drawer-foot {
+      flex-shrink: 0; padding-top: 8px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem;
+    }
+    .drawer-foot a { color: var(--cyan); text-decoration: none; }
     .d-tab {
       background: var(--card); border: 1px solid var(--border); color: var(--muted);
       padding: 7px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
@@ -86,7 +107,11 @@
     .hist-item.active { border-color: var(--cyan); }
     .hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 175px; }
     .hist-del { color: #f87171; padding: 0 4px; }
-    .main-view { flex: 1; overflow-y: auto; padding: 14px 14px; display: flex; flex-direction: column; gap: 16px; }
+    .main-view {
+      flex: 1; overflow-y: auto; padding: 20px 14px 16px;
+      scroll-padding-top: 20px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
     .hidden { display: none !important; }
     .welcome { margin: auto; max-width: 560px; width: 100%; text-align: center; }
     .welcome h1 {
@@ -121,18 +146,33 @@
       display: flex; align-items: center; justify-content: center; text-decoration: none;
     }
     .act-icon:hover { background: var(--card); color: #fff; }
+    .act-icon.report:hover { color: #f87171; }
     .act-icon svg { width: 18px; height: 18px; }
-    pre {
+    .code-block {
       background: #0d0f14; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; overflow-x: auto; margin: 10px 0; direction: ltr; text-align: left;
-      font-size: 0.82rem; position: relative;
+      margin: 10px 0; overflow: hidden; direction: ltr; text-align: left;
     }
-    .code-btns { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
+    .code-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 12px; background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid var(--border);
+    }
+    .code-lang { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .code-btns { display: flex; gap: 6px; }
     .code-btn {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; cursor: pointer;
+      padding: 4px 10px; border-radius: 6px; font-size: 0.74rem; cursor: pointer;
     }
-    .composer-wrap { padding: 6px 12px 14px; background: var(--bg); }
+    .code-btn:hover { border-color: rgba(255,255,255,0.25); }
+    .code-block pre {
+      margin: 0; padding: 12px; overflow-x: auto; direction: ltr; text-align: left;
+      font-size: 0.82rem; line-height: 1.55; background: transparent; border: none;
+    }
+    .composer-wrap {
+      flex-shrink: 0;
+      padding: 6px 12px calc(10px + env(safe-area-inset-bottom));
+      background: var(--bg);
+    }
     .quick-bar {
       max-width: 680px; margin: 0 auto 8px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
     }
@@ -168,6 +208,11 @@
       display: flex; align-items: center; justify-content: center;
     }
     .send-circle:disabled { opacity: 0.45; cursor: not-allowed; }
+    .ai-disclaimer {
+      max-width: 680px; margin: 7px auto 0; text-align: center;
+      font-size: 0.71rem; color: var(--muted); line-height: 1.4;
+    }
+    .ai-disclaimer a { color: var(--cyan); text-decoration: none; }
     .modal {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
@@ -177,11 +222,26 @@
       width: 100%; max-width: 680px; background: var(--panel);
       border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
     }
+    .modal-box.small { max-width: 420px; }
     .modal-head {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 0.86rem; font-weight: 700;
+      padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.88rem; font-weight: 700;
     }
     .modal-frame { width: 100%; height: 380px; background: #fff; border: none; }
+    .report-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .report-opt {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 10px; text-align: right; font-size: 0.84rem; cursor: pointer;
+    }
+    .report-opt.active { border-color: #f87171; background: rgba(248, 113, 113, 0.12); }
+    .report-note {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 10px; font-size: 0.84rem; resize: none; outline: none;
+    }
+    .report-submit {
+      background: #dc2626; color: #fff; border: none; border-radius: 10px;
+      padding: 10px; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -238,13 +298,21 @@
     </div>
   </header>
 
+  <div class="net-banner" id="netBanner"></div>
+
   <aside class="drawer" id="drawer">
     <div class="drawer-tabs">
       <button class="d-tab active" id="dTabHist">السجل</button>
       <button class="d-tab" id="dTabFav">المفضلة</button>
     </div>
-    <div id="historyList"></div>
-    <div id="favList" class="hidden" style="display:flex;flex-direction:column;gap:6px;"></div>
+    <div class="drawer-scroll">
+      <div id="historyList"></div>
+      <div id="favList" class="hidden" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+    <div class="drawer-foot">
+      <span style="color:var(--muted);">NEXUS AI v1.0</span>
+      <a href="/privacy" target="_blank">سياسة الخصوصية</a>
+    </div>
   </aside>
 
   <main class="main-view" id="chatView"></main>
@@ -279,6 +347,7 @@
         </div>
       </div>
     </div>
+    <div class="ai-disclaimer">قد يرتكب NEXUS AI أخطاء، يُرجى التحقق من المعلومات المهمة • <a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
   </div>
 
   <div class="modal" id="codeModal">
@@ -291,9 +360,54 @@
     </div>
   </div>
 
+  <div class="modal" id="reportModal">
+    <div class="modal-box small">
+      <div class="modal-head">
+        <span>الإبلاغ عن محتوى غير لائق</span>
+        <button class="icon-plain" id="closeReport">✕</button>
+      </div>
+      <div class="report-body">
+        <button class="report-opt active" data-reason="محتوى مسيء أو عنيف">محتوى مسيء أو عنيف</button>
+        <button class="report-opt" data-reason="محتوى غير مناسب للقاصرين">محتوى غير مناسب للقاصرين</button>
+        <button class="report-opt" data-reason="معلومات خاطئة أو مضللة">معلومات خاطئة أو مضللة</button>
+        <button class="report-opt" data-reason="سبب آخر">سبب آخر</button>
+        <textarea class="report-note" id="reportNote" rows="2" placeholder="تفاصيل إضافية (اختياري)..."></textarea>
+        <button class="report-submit" id="submitReportBtn">إرسال البلاغ</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      fetch('/api/ping').catch(function () {});
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      }
+
+      var netBanner = document.getElementById('netBanner');
+      function updateOnlineState() {
+        if (!navigator.onLine) {
+          netBanner.textContent = 'لا يوجد اتصال بالإنترنت. تحقق من الشبكة.';
+          netBanner.className = 'net-banner show';
+        } else {
+          netBanner.className = 'net-banner';
+        }
+      }
+      window.addEventListener('online', updateOnlineState);
+      window.addEventListener('offline', updateOnlineState);
+      updateOnlineState();
+
+      var pingTimer = setTimeout(function () {
+        if (navigator.onLine) {
+          netBanner.textContent = 'جاري تنشيط الخادم، يرجى الانتظار لحظات...';
+          netBanner.className = 'net-banner show warn';
+        }
+      }, 2500);
+      fetch('/api/ping').then(function () {
+        clearTimeout(pingTimer);
+        updateOnlineState();
+      }).catch(function () {
+        clearTimeout(pingTimer);
+      });
 
       var chats = [];
       try { chats = JSON.parse(localStorage.getItem('nexus_ai_v1') || '[]'); } catch (e) { chats = []; }
@@ -309,6 +423,8 @@
       var isRecording = false;
       var audioCtx = null;
       var noiseNode = null;
+      var pendingReportSnippet = '';
+      var selectedReportReason = 'محتوى مسيء أو عنيف';
 
       var chatView = document.getElementById('chatView');
       var drawer = document.getElementById('drawer');
@@ -331,7 +447,23 @@
       var SVG_SAVE = '<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
       var SVG_SHARE = '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
       var SVG_DL = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+      var SVG_FLAG = '<svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
       var SVG_DONE = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+
+      function copyToClipboard(txt) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(txt).catch(function () { fallbackCopy(txt); });
+        }
+        fallbackCopy(txt);
+        return Promise.resolve();
+      }
+      function fallbackCopy(txt) {
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
 
       modeTrigger.addEventListener('click', function (e) { e.stopPropagation(); modeMenu.classList.toggle('open'); });
       document.addEventListener('click', function () { modeMenu.classList.remove('open'); });
@@ -465,9 +597,10 @@
         return safe
           .replace(blockRe, function (_, lang, code) {
             var isWeb = /html|xml|svg/i.test(lang) || code.indexOf('<html') !== -1 || code.indexOf('<div') !== -1;
-            var runBtn = isWeb ? '<button class="code-btn" type="button">تشغيل</button>' : '';
+            var runBtn = isWeb ? '<button class="code-btn run" type="button">تشغيل</button>' : '';
             var zipBtn = isWeb ? '<button class="code-btn zip" type="button">ZIP</button>' : '';
-            return '<pre><div class="code-btns">' + runBtn + zipBtn + '<button class="code-btn copy" type="button">نسخ</button></div><code>' + code.trim() + '</code></pre>';
+            var label = lang ? lang : 'code';
+            return '<div class="code-block" dir="ltr"><div class="code-head"><span class="code-lang">' + label + '</span><div class="code-btns">' + runBtn + zipBtn + '<button class="code-btn copy" type="button">نسخ</button></div></div><pre><code>' + code.trim() + '</code></pre></div>';
           })
           .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
           .replace(/\n/g, '<br>');
@@ -513,6 +646,29 @@
         document.getElementById('codeModal').classList.remove('open');
       });
 
+      var reportModal = document.getElementById('reportModal');
+      document.getElementById('closeReport').addEventListener('click', function () {
+        reportModal.classList.remove('open');
+      });
+      document.querySelectorAll('.report-opt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.report-opt').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          selectedReportReason = btn.getAttribute('data-reason');
+        });
+      });
+      document.getElementById('submitReportBtn').addEventListener('click', function () {
+        var note = document.getElementById('reportNote').value.trim();
+        fetch('/api/report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason: selectedReportReason, details: note, snippet: pendingReportSnippet })
+        }).catch(function () {});
+        document.getElementById('reportNote').value = '';
+        reportModal.classList.remove('open');
+        alert('تم استلام بلاغك، شكراً لمساعدتنا في الحفاظ على أمان NEXUS AI.');
+      });
+
       function saveChats() {
         try { localStorage.setItem('nexus_ai_v1', JSON.stringify(chats.slice(0, 20))); } catch (e) {}
         renderHistory();
@@ -547,7 +703,7 @@
           card.className = 'hist-item';
           card.style.flexDirection = 'column'; card.style.alignItems = 'stretch'; card.style.gap = '6px';
           card.innerHTML = '<div style="font-size:0.78rem;line-height:1.45;">' + txt.slice(0, 140) + '</div><div style="display:flex;gap:8px;"><button class="code-btn cp">نسخ</button><button class="code-btn dl">حذف</button></div>';
-          card.querySelector('.cp').addEventListener('click', function () { navigator.clipboard.writeText(txt); });
+          card.querySelector('.cp').addEventListener('click', function () { copyToClipboard(txt); });
           card.querySelector('.dl').addEventListener('click', function () {
             favs.splice(idx, 1); try { localStorage.setItem('nexus_favs', JSON.stringify(favs)); } catch (e) {} renderFavs();
           });
@@ -565,46 +721,6 @@
         }
       }
 
-      async function buildAnimatedVideo(prompt) {
-        var url1 = await generateSmartImage(prompt + ', opening scene, cinematic wide shot');
-        var url2 = await generateSmartImage(prompt + ', dramatic action scene, dynamic close up');
-        var img1 = new Image(); img1.src = url1;
-        var img2 = new Image(); img2.src = url2;
-        await Promise.all([
-          new Promise(function (r) { img1.onload = r; img1.onerror = r; }),
-          new Promise(function (r) { img2.onload = r; img2.onerror = r; })
-        ]);
-        var canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 512;
-        var ctx = canvas.getContext('2d');
-        var stream = canvas.captureStream(24);
-        var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-        var recorder = new MediaRecorder(stream, { mimeType: mime });
-        var chunks = [];
-        recorder.ondataavailable = function (e) { if (e.data && e.data.size > 0) chunks.push(e.data); };
-        return new Promise(function (resolve) {
-          recorder.onstop = function () { resolve(URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }))); };
-          recorder.start();
-          var start = performance.now();
-          function drawFrame(now) {
-            var elapsed = now - start;
-            if (elapsed >= 6000) { recorder.stop(); return; }
-            var p = elapsed / 6000;
-            ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 512, 512);
-            if (p < 0.5) {
-              var lp = p / 0.5, s1 = 1 + lp * 0.14;
-              ctx.globalAlpha = lp > 0.85 ? (1 - (lp - 0.85) / 0.15) : 1;
-              ctx.drawImage(img1, (512 - 512 * s1) / 2, (512 - 512 * s1) / 2, 512 * s1, 512 * s1);
-            } else {
-              var lp2 = (p - 0.5) / 0.5, s2 = 1.14 - lp2 * 0.14;
-              ctx.globalAlpha = lp2 < 0.15 ? (lp2 / 0.15) : 1;
-              ctx.drawImage(img2, (512 - 512 * s2) / 2, (512 - 512 * s2) / 2, 512 * s2, 512 * s2);
-            }
-            ctx.globalAlpha = 1; requestAnimationFrame(drawFrame);
-          }
-          requestAnimationFrame(drawFrame);
-        });
-      }
-
       function typeEffect(el, fullText, doneCb) {
         var clean = fullText.replace(/CHART_JSON:\s*\{[\s\S]*\}/g, '').trim();
         var words = clean.split(' '), i = 0;
@@ -620,19 +736,19 @@
       }
 
       function attachCodeHandlers(bubble) {
-        bubble.querySelectorAll('pre').forEach(function (pre) {
-          var codeText = pre.querySelector('code').textContent;
-          var cp = pre.querySelector('.copy');
+        bubble.querySelectorAll('.code-block').forEach(function (blk) {
+          var codeText = blk.querySelector('code').textContent;
+          var cp = blk.querySelector('.copy');
           if (cp) cp.addEventListener('click', function () {
-            navigator.clipboard.writeText(codeText); cp.textContent = 'تم';
+            copyToClipboard(codeText); cp.textContent = 'تم';
             setTimeout(function () { cp.textContent = 'نسخ'; }, 1500);
           });
-          var rn = pre.querySelector('.code-btn:not(.copy):not(.zip)');
+          var rn = blk.querySelector('.run');
           if (rn) rn.addEventListener('click', function () {
             document.getElementById('modalFrame').srcdoc = codeText;
             document.getElementById('codeModal').classList.add('open');
           });
-          var zp = pre.querySelector('.zip');
+          var zp = blk.querySelector('.zip');
           if (zp) zp.addEventListener('click', async function () {
             if (typeof JSZip === 'undefined') return;
             var zip = new JSZip(); zip.file('index.html', codeText);
@@ -671,7 +787,7 @@
           bubble.className = 'bubble';
           var chartObj = m.role === 'model' ? extractChart(m.text || '') : null;
 
-          if (animateLast && idx === messages.length - 1 && m.role === 'model' && !m.imageUrl && !m.videoUrl && (m.text || '').length > 20) {
+          if (animateLast && idx === messages.length - 1 && m.role === 'model' && !m.imageUrl && (m.text || '').length > 20) {
             typeEffect(bubble, m.text, function () {
               attachCodeHandlers(bubble);
               if (chartObj) renderChartBox(bubble, chartObj);
@@ -685,46 +801,49 @@
           if (m.imageDataUrl || m.imageUrl) {
             var img = document.createElement('img'); img.className = 'msg-media'; img.src = m.imageDataUrl || m.imageUrl; bubble.appendChild(img);
           }
-          if (m.videoUrl) {
-            var vid = document.createElement('video');
-            vid.className = 'msg-media'; vid.src = m.videoUrl;
-            vid.controls = true; vid.autoplay = true; vid.loop = true; vid.playsInline = true; bubble.appendChild(vid);
-          }
           row.appendChild(bubble);
 
           if (m.role === 'model' && m.text.indexOf('جاري ') !== 0) {
             var actions = document.createElement('div'); actions.className = 'msg-actions';
 
-            var speakB = document.createElement('button'); speakB.className = 'act-icon'; speakB.innerHTML = SVG_SPEAK;
+            var speakB = document.createElement('button'); speakB.className = 'act-icon'; speakB.title = 'استماع'; speakB.innerHTML = SVG_SPEAK;
             speakB.addEventListener('click', function () { speakText(m.text || ''); });
             actions.appendChild(speakB);
 
-            var copyB = document.createElement('button'); copyB.className = 'act-icon'; copyB.innerHTML = SVG_COPY;
+            var copyB = document.createElement('button'); copyB.className = 'act-icon'; copyB.title = 'نسخ'; copyB.innerHTML = SVG_COPY;
             copyB.addEventListener('click', function () {
-              navigator.clipboard.writeText(m.text || ''); copyB.innerHTML = SVG_DONE;
+              copyToClipboard(m.text || ''); copyB.innerHTML = SVG_DONE;
               setTimeout(function () { copyB.innerHTML = SVG_COPY; }, 1500);
             });
             actions.appendChild(copyB);
 
-            var shareB = document.createElement('button'); shareB.className = 'act-icon'; shareB.innerHTML = SVG_SHARE;
+            var shareB = document.createElement('button'); shareB.className = 'act-icon'; shareB.title = 'مشاركة'; shareB.innerHTML = SVG_SHARE;
             shareB.addEventListener('click', function () {
               if (navigator.share) navigator.share({ text: m.text || '' }).catch(function () {});
-              else navigator.clipboard.writeText(m.text || '');
+              else copyToClipboard(m.text || '');
             });
             actions.appendChild(shareB);
 
-            var favB = document.createElement('button'); favB.className = 'act-icon'; favB.innerHTML = SVG_SAVE;
+            var favB = document.createElement('button'); favB.className = 'act-icon'; favB.title = 'حفظ'; favB.innerHTML = SVG_SAVE;
             favB.addEventListener('click', function () {
               favs.unshift(m.text || ''); try { localStorage.setItem('nexus_favs', JSON.stringify(favs.slice(0, 30))); } catch (e) {}
               favB.innerHTML = SVG_DONE;
             });
             actions.appendChild(favB);
 
-            if (m.imageUrl || m.videoUrl) {
-              var dl = document.createElement('a'); dl.className = 'act-icon';
-              dl.href = m.videoUrl || m.imageUrl; dl.download = m.videoUrl ? 'nexus-video.webm' : 'nexus-image.png';
+            if (m.imageUrl) {
+              var dl = document.createElement('a'); dl.className = 'act-icon'; dl.title = 'تنزيل';
+              dl.href = m.imageUrl; dl.download = 'nexus-image.png';
               dl.target = '_blank'; dl.innerHTML = SVG_DL; actions.appendChild(dl);
             }
+
+            var flagB = document.createElement('button'); flagB.className = 'act-icon report'; flagB.title = 'إبلاغ عن محتوى'; flagB.innerHTML = SVG_FLAG;
+            flagB.addEventListener('click', function () {
+              pendingReportSnippet = (m.text || '') + (m.imageUrl ? ' [IMAGE]' : '');
+              reportModal.classList.add('open');
+            });
+            actions.appendChild(flagB);
+
             row.appendChild(actions);
           }
           chatView.appendChild(row);
@@ -733,6 +852,10 @@
       }
 
       async function sendMessage() {
+        if (!navigator.onLine) {
+          alert('لا يوجد اتصال بالإنترنت حالياً.');
+          return;
+        }
         var text = (msgInput.value.trim() + attachedText).trim();
         if (!text && !attachedFile) return;
         if (!currentChatId) {
@@ -768,15 +891,11 @@
             renderMessages(chat.messages.concat([{ role: 'model', text: 'جاري رسم الصورة...' }]));
             var imgUrl = await generateSmartImage(data.imagePrompt);
             chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl });
-          } else if (data.videoPrompt) {
-            renderMessages(chat.messages.concat([{ role: 'model', text: 'جاري صناعة مشاهد الفيديو...' }]));
-            var vidUrl = await buildAnimatedVideo(data.videoPrompt);
-            chat.messages.push({ role: 'model', text: 'إليك الفيديو:', videoUrl: vidUrl });
           } else {
             chat.messages.push({ role: 'model', text: data.text || '', imageUrl: data.imageUrl || null });
           }
         } catch (e) {
-          chat.messages.push({ role: 'model', text: 'تعذر إتمام الطلب، حاول مجدداً.' });
+          chat.messages.push({ role: 'model', text: 'تعذر إتمام الطلب، تأكد من الاتصال بالإنترنت وحاول مجدداً.' });
         } finally {
           sendBtn.disabled = false; saveChats(); renderMessages(chat.messages, true);
         }
