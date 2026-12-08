@@ -1,1613 +1,1567 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
-  <title>NEXUS AI</title>
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://js.puter.com/v2/"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <style>
-    :root {
-      --bg: #000000;
-      --panel: #131418;
-      --card: #1e1f26;
-      --border: rgba(255, 255, 255, 0.08);
-      --accent: #4c3fc4;
-      --blue: #2563eb;
-      --cyan: #60a5fa;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body {
-      height: 100dvh;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block; }
-
-    /* Auth / Login Screen (Pure Black, Google + Guest ONLY) */
-    .auth-screen {
-      position: fixed; inset: 0; z-index: 100;
-      background: #000000;
-      display: flex; align-items: center; justify-content: center;
-      padding: calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
-    }
-    .auth-screen.hidden { display: none !important; }
-    .auth-card {
-      width: 100%; max-width: 380px;
-      background: #0d0e12;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 28px; padding: 32px 24px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
-      display: flex; flex-direction: column; gap: 14px; text-align: center;
-      animation: msgFadeIn 0.3s ease;
-    }
-    .auth-logo {
-      width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 4px;
-      background: linear-gradient(135deg, rgba(96,165,250,0.16), rgba(167,139,250,0.22));
-      border: 1px solid rgba(255,255,255,0.14);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .auth-title {
-      font-size: 1.65rem; font-weight: 800; letter-spacing: 0.4px;
-      background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .auth-sub { font-size: 0.86rem; color: var(--muted); line-height: 1.55; margin-bottom: 6px; }
-    .sso-google {
-      width: 100%; padding: 13px 16px; border-radius: 999px;
-      background: #ffffff; color: #111827; border: none;
-      font-size: 0.92rem; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      transition: transform 0.15s;
-    }
-    .sso-google:active { transform: scale(0.98); }
-    .sso-google svg { width: 20px; height: 20px; }
-    .auth-guest {
-      width: 100%; padding: 12px 16px; border-radius: 999px;
-      background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,0.16);
-      font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.18s;
-    }
-    .auth-guest:hover { background: var(--card); }
-    .auth-foot { font-size: 0.74rem; color: var(--muted); margin-top: 6px; line-height: 1.6; }
-    .auth-foot a { color: var(--cyan); text-decoration: none; }
-
-    /* Topbar */
-    .topbar {
-      flex-shrink: 0;
-      min-height: calc(54px + env(safe-area-inset-top));
-      padding: env(safe-area-inset-top) 14px 0;
-      display: flex; align-items: center; justify-content: space-between;
-      position: relative; background: var(--bg);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      z-index: 30;
-    }
-    .icon-plain {
-      background: transparent; border: none; color: var(--text);
-      width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; transition: background 0.2s;
-    }
-    .icon-plain:hover { background: var(--card); }
-    .top-spacer { width: 38px; height: 38px; }
-    .mode-trigger {
-      display: flex; align-items: center; gap: 6px;
-      background: transparent; border: none; color: var(--text);
-      padding: 6px 12px; border-radius: 12px; font-size: 0.98rem;
-      font-weight: 700; cursor: pointer; transition: background 0.2s;
-    }
-    .mode-trigger:hover { background: var(--panel); }
-    .mode-menu {
-      position: absolute; top: calc(54px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-      width: 264px; background: var(--card);
-      border: 1px solid var(--border); border-radius: 18px;
-      padding: 8px; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
-      display: none; flex-direction: column; gap: 4px; z-index: 50;
-    }
-    .mode-menu.open { display: flex; animation: msgFadeIn 0.16s ease; }
-    .mode-opt {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px; border-radius: 12px; border: none; background: transparent;
-      color: var(--text); text-align: right; cursor: pointer; width: 100%;
-    }
-    .mode-opt:hover, .mode-opt.active { background: rgba(255, 255, 255, 0.06); }
-    .mode-opt-title { font-size: 0.88rem; font-weight: 700; display: block; }
-    .mode-opt-sub { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 2px; }
-    .mode-check { color: var(--cyan); font-weight: 900; font-size: 0.9rem; }
-
-    .net-banner {
-      display: none; text-align: center; font-size: 0.78rem; padding: 6px 12px;
-      background: rgba(239, 68, 68, 0.16); color: #fca5a5;
-      border-bottom: 1px solid rgba(239, 68, 68, 0.25); flex-shrink: 0;
-    }
-    .net-banner.show { display: block; }
-    .net-banner.warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.25); }
-
-    /* Active Notebook Context Bar */
-    .nb-active-bar {
-      display: none; align-items: center; justify-content: space-between;
-      padding: 6px 14px; background: rgba(37, 99, 235, 0.14);
-      border-bottom: 1px solid rgba(96, 165, 250, 0.22);
-      font-size: 0.78rem; color: #93c5fd; flex-shrink: 0;
-    }
-    .nb-active-bar.show { display: flex; }
-    .nb-exit { background: transparent; border: none; color: #fca5a5; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
-
-    /* Gemini-Style Full-Height Black Drawer */
-    .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
-      z-index: 44; display: none;
-    }
-    .drawer-backdrop.open { display: block; }
-    .drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; width: 295px; max-width: 84vw;
-      background: #000000; border-left: 1px solid var(--border);
-      padding: calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
-      transform: translateX(100%); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 45; display: flex; flex-direction: column; gap: 6px;
-    }
-    .drawer.open { transform: translateX(0); }
-    .drawer-top {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 4px 4px 10px; flex-shrink: 0;
-    }
-    .drawer-brand { font-size: 1.2rem; font-weight: 800; color: var(--text); letter-spacing: 0.3px; }
-    .drawer-top-btns { display: flex; align-items: center; gap: 2px; }
-    .drawer-search-box { display: none; margin-bottom: 6px; flex-shrink: 0; }
-    .drawer-search-box.open { display: block; }
-    .drawer-search-input {
-      width: 100%; background: var(--panel); border: 1px solid var(--border);
-      color: var(--text); padding: 9px 12px; border-radius: 12px; font-size: 0.84rem; outline: none;
-    }
-    .drawer-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; scrollbar-width: none; }
-    .d-menu-item {
-      display: flex; align-items: center; gap: 14px;
-      width: 100%; background: transparent; border: none; color: var(--text);
-      padding: 11px 10px; border-radius: 14px; font-size: 0.92rem; font-weight: 500;
-      cursor: pointer; text-align: right; transition: background 0.15s;
-    }
-    .d-menu-item:hover { background: var(--panel); }
-    .d-menu-item svg { width: 20px; height: 20px; color: #d1d5db; flex-shrink: 0; }
-    .d-sec-title {
-      font-size: 0.8rem; color: var(--muted); font-weight: 600;
-      padding: 14px 10px 6px; display: flex; align-items: center; justify-content: space-between;
-    }
-    .hist-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px; border-radius: 999px; background: transparent;
-      font-size: 0.88rem; cursor: pointer; color: #e5e7eb; transition: background 0.15s;
-    }
-    .hist-item:hover { background: rgba(255, 255, 255, 0.05); }
-    .hist-item.active { background: #1a1b20; color: #fff; font-weight: 600; }
-    .hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 195px; }
-    .hist-del { color: var(--muted); font-size: 0.8rem; padding: 2px 6px; border-radius: 50%; }
-    .hist-del:hover { color: #f87171; background: rgba(248, 113, 113, 0.15); }
-    .drawer-foot {
-      flex-shrink: 0; padding-top: 10px; margin-top: 4px;
-      border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .drawer-user { display: flex; align-items: center; gap: 10px; overflow: hidden; }
-    .user-avatar {
-      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
-      background: linear-gradient(135deg, #60a5fa, #a78bfa);
-      color: #000; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
-    }
-    .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .user-name { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    /* Main Chat Area */
-    .main-view {
-      flex: 1; overflow-y: auto; padding: 20px 14px 20px;
-      scroll-padding-top: 20px;
-      display: flex; flex-direction: column; gap: 18px;
-    }
-    .hidden { display: none !important; }
-    .welcome { margin: auto; max-width: 560px; width: 100%; text-align: center; animation: msgFadeIn 0.3s ease; }
-    .welcome h1 {
-      font-size: 1.55rem; font-weight: 800; margin-bottom: 16px;
-      background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .sug-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: right; }
-    .sug-card {
-      background: var(--panel); border: 1px solid var(--border);
-      padding: 12px; border-radius: 14px; font-size: 0.82rem; color: #d1d5db; cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s;
-    }
-    .sug-card:hover { background: var(--card); border-color: rgba(255,255,255,0.18); transform: translateY(-1px); }
-
-    @keyframes msgFadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .msg-row {
-      max-width: 680px; width: 100%; margin: 0 auto;
-      display: flex; flex-direction: column; gap: 6px;
-      animation: msgFadeIn 0.2s ease;
-    }
-    .msg-row.user { align-items: flex-start; }
-    .msg-row.model { align-items: stretch; }
-    .bubble {
-      padding: 12px 16px; border-radius: 20px; line-height: 1.8;
-      font-size: 0.95rem; max-width: 90%; word-wrap: break-word;
-    }
-    .bubble h3 { font-size: 1.04rem; margin: 12px 0 5px; color: #ffffff; font-weight: 700; }
-    .bubble strong { color: #ffffff; font-weight: 700; }
-    .bubble .bullet-line { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
-    .bubble .bullet-dot { color: var(--cyan); font-weight: 900; flex-shrink: 0; }
-    .bubble code.inline-code {
-      background: #1a1d26; padding: 2px 7px; border-radius: 6px;
-      font-size: 0.84rem; direction: ltr; unicode-bidi: embed; color: #93c5fd;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .msg-row.user .bubble { background: var(--card); border-bottom-right-radius: 6px; }
-    .msg-row.model .bubble { background: transparent; padding: 4px 2px; max-width: 100%; }
-
-    /* Sleek Image & Code Styling */
-    .msg-media {
-      max-width: 340px; width: 100%; border-radius: 18px; margin-top: 10px;
-      display: block; border: 1px solid rgba(255,255,255,0.12);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65); cursor: zoom-in;
-    }
-    .chart-wrap {
-      margin-top: 10px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 12px; max-width: 460px;
-    }
-
-    /* Exact Gemini-style Checklist + 3 Dots Thinking Indicator */
-    .thinking-wrap { display: flex; align-items: center; gap: 14px; padding: 8px 4px; }
-    .thinking-checklist { width: 22px; height: 22px; color: #e5e7eb; flex-shrink: 0; }
-    .typing-dots { display: inline-flex; align-items: center; gap: 6px; height: 20px; }
-    .typing-dots span {
-      width: 6px; height: 6px; border-radius: 50%; background: #d1d5db;
-      animation: nexusBounce 1.25s infinite ease-in-out both;
-    }
-    .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
-    .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
-    .typing-dots span:nth-child(3) { animation-delay: 0s; }
-    @keyframes nexusBounce {
-      0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; }
-      40% { transform: scale(1.15); opacity: 1; }
-    }
-
-    .msg-actions { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-    .act-icon {
-      background: transparent; border: none; color: var(--muted);
-      width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; text-decoration: none;
-      transition: background 0.15s, color 0.15s;
-    }
-    .act-icon:hover { background: var(--card); color: #fff; }
-    .act-icon.speaking { color: var(--cyan); background: rgba(96, 165, 250, 0.14); }
-    .act-icon.report:hover { color: #f87171; }
-    .act-icon svg { width: 18px; height: 18px; }
-
-    .code-block {
-      background: #0b0d12; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
-      margin: 12px 0; overflow: hidden; direction: ltr; text-align: left;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-    .code-head {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 12px; background: #151821;
-      border-bottom: 1px solid rgba(255,255,255,0.07);
-    }
-    .code-lang { font-size: 0.74rem; color: #93c5fd; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-    .code-btns { display: flex; gap: 6px; }
-    .code-btn {
-      background: #232735; color: #f3f4f6; border: 1px solid rgba(255,255,255,0.1);
-      padding: 4px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
-    }
-    .code-btn:hover { background: #2e3446; }
-    .code-block pre {
-      margin: 0; padding: 14px; overflow-x: auto; direction: ltr; text-align: left;
-      font-size: 0.83rem; line-height: 1.6; background: transparent; border: none;
-    }
-    .code-block code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      color: #e2e8f0;
-    }
-
-    /* Composer */
-    .composer-wrap {
-      flex-shrink: 0;
-      padding: 6px 12px calc(10px + env(safe-area-inset-bottom));
-      background: var(--bg);
-    }
-    .quick-bar {
-      max-width: 680px; margin: 0 auto 8px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
-    }
-    .q-chip {
-      white-space: nowrap; background: var(--panel); border: 1px solid var(--border);
-      color: var(--muted); padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; cursor: pointer;
-    }
-    .q-chip:hover { color: #fff; border-color: rgba(255,255,255,0.25); }
-    .composer {
-      max-width: 680px; margin: 0 auto; background: var(--card);
-      border-radius: 26px; padding: 12px 14px 10px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .preview-bar { display: none; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--cyan); }
-    .preview-img { width: 38px; height: 38px; object-fit: cover; border-radius: 8px; }
-    .remove-img { background: rgba(244,63,94,0.18); color: #fb7185; border: none; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; cursor: pointer; }
-    .msg-input {
-      width: 100%; background: transparent; border: none; color: var(--text);
-      font-size: 0.96rem; resize: none; max-height: 110px; outline: none; line-height: 1.5;
-    }
-    .composer-bottom { display: flex; align-items: center; justify-content: space-between; }
-    .composer-left { display: flex; align-items: center; gap: 8px; }
-    .mic-btn {
-      width: 38px; height: 38px; border-radius: 50%; border: none;
-      background: transparent; color: var(--muted); cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .mic-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
-    .mic-btn.recording { background: #ef4444; color: #fff; }
-    .send-circle {
-      width: 40px; height: 40px; border-radius: 50%; border: none;
-      background: var(--accent); color: #fff; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; transition: transform 0.15s;
-    }
-    .send-circle:active { transform: scale(0.94); }
-    .send-circle:disabled { opacity: 0.45; cursor: not-allowed; }
-    .ai-disclaimer {
-      max-width: 680px; margin: 7px auto 0; text-align: center;
-      font-size: 0.7rem; color: var(--muted); line-height: 1.4;
-    }
-    .ai-disclaimer a { color: var(--cyan); text-decoration: none; }
-
-    /* Notebooks Full-Screen Overlay (Gemini Notebook Style) */
-    .nb-screen {
-      position: fixed; inset: 0; z-index: 70; background: #000000;
-      display: none; flex-direction: column;
-      padding: calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
-      overflow-y: auto;
-    }
-    .nb-screen.open { display: flex; animation: msgFadeIn 0.2s ease; }
-    .nb-topbar { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
-    .nb-intro {
-      margin: auto; max-width: 420px; width: 100%; text-align: center;
-      display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 0;
-    }
-    .nb-intro-icon { width: 48px; height: 48px; color: #e5e7eb; }
-    .nb-intro h2 { font-size: 1.75rem; font-weight: 800; line-height: 1.35; color: #fff; }
-    .nb-intro-sub { font-size: 0.94rem; color: var(--muted); font-weight: 600; }
-    .nb-features { width: 100%; display: flex; flex-direction: column; gap: 16px; margin: 10px 0; text-align: right; }
-    .nb-feat-row { display: flex; align-items: center; gap: 14px; }
-    .nb-feat-circle {
-      width: 42px; height: 42px; border-radius: 50%; background: #1a1b20;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #e5e7eb;
-    }
-    .nb-feat-text { font-size: 0.94rem; color: #e5e7eb; font-weight: 600; }
-    .nb-start-btn {
-      background: var(--blue); color: #fff; border: none; border-radius: 999px;
-      padding: 12px 28px; font-size: 0.96rem; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 8px;
-    }
-    .nb-editor {
-      max-width: 560px; width: 100%; margin: 16px auto; display: flex; flex-direction: column; gap: 12px;
-    }
-
-    /* Modals */
-    .modal {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 680px; background: var(--panel);
-      border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
-      max-height: 85dvh; display: flex; flex-direction: column;
-    }
-    .modal-box.small { max-width: 420px; }
-    .modal-head {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.9rem; font-weight: 700; flex-shrink: 0;
-    }
-    .modal-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .modal-frame { width: 100%; height: 380px; background: #fff; border: none; }
-    .report-opt {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 10px; text-align: right; font-size: 0.84rem; cursor: pointer;
-    }
-    .report-opt.active { border-color: #f87171; background: rgba(248, 113, 113, 0.12); }
-    .field-box {
-      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      border-radius: 12px; padding: 11px 12px; font-size: 0.88rem; resize: none; outline: none;
-    }
-    .btn-primary {
-      background: var(--blue); color: #fff; border: none; border-radius: 12px;
-      padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
-    }
-    .btn-danger {
-      background: #dc2626; color: #fff; border: none; border-radius: 12px;
-      padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
-    }
-    .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .gallery-card { background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
-    .gallery-card img { width: 100%; height: 140px; object-fit: cover; display: block; cursor: zoom-in; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>NEXUS AI</title>
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://js.puter.com/v2/"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+--bg: #000000;
+--panel: #131418;
+--card: #1e1f26;
+--border: rgba(255, 255, 255, 0.08);
+--accent: #4c3fc4;
+--blue: #2563eb;
+--cyan: #60a5fa;
+--text: #f3f4f6;
+--muted: #9ca3af;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+body {
+height: 100dvh;
+background: var(--bg);
+color: var(--text);
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block; }
+/* Auth / Login Screen (Google + Guest ONLY) */
+.auth-screen {
+position: fixed; inset: 0; z-index: 100;
+background: #000000;
+display: flex; align-items: center; justify-content: center;
+padding: calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+}
+.auth-screen.hidden { display: none !important; }
+.auth-card {
+width: 100%; max-width: 380px;
+background: #0d0e12;
+border: 1px solid rgba(255, 255, 255, 0.1);
+border-radius: 28px; padding: 32px 24px;
+box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
+display: flex; flex-direction: column; gap: 14px; text-align: center;
+animation: msgFadeIn 0.3s ease;
+}
+.auth-logo {
+width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 4px;
+background: linear-gradient(135deg, rgba(96,165,250,0.16), rgba(167,139,250,0.22));
+border: 1px solid rgba(255,255,255,0.14);
+display: flex; align-items: center; justify-content: center;
+}
+.auth-title {
+font-size: 1.65rem; font-weight: 800; letter-spacing: 0.4px;
+background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+-webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.auth-sub { font-size: 0.86rem; color: var(--muted); line-height: 1.55; margin-bottom: 6px; }
+.sso-google {
+width: 100%; padding: 13px 16px; border-radius: 999px;
+background: #ffffff; color: #111827; border: none;
+font-size: 0.92rem; font-weight: 700; cursor: pointer;
+display: flex; align-items: center; justify-content: center; gap: 10px;
+transition: transform 0.15s;
+}
+.sso-google:active { transform: scale(0.98); }
+.sso-google svg { width: 20px; height: 20px; }
+.auth-guest {
+width: 100%; padding: 12px 16px; border-radius: 999px;
+background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,0.16);
+font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.18s;
+}
+.auth-guest:hover { background: var(--card); }
+.auth-foot { font-size: 0.74rem; color: var(--muted); margin-top: 6px; }
+.auth-foot a { color: var(--cyan); text-decoration: none; }
+/* Topbar */
+.topbar {
+flex-shrink: 0;
+min-height: calc(54px + env(safe-area-inset-top));
+padding: env(safe-area-inset-top) 14px 0;
+display: flex; align-items: center; justify-content: space-between;
+position: relative; background: var(--bg);
+border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+z-index: 30;
+}
+.icon-plain {
+background: transparent; border: none; color: var(--text);
+width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+display: flex; align-items: center; justify-content: center; transition: background 0.2s;
+}
+.icon-plain:hover { background: var(--card); }
+.top-spacer { width: 38px; height: 38px; }
+.mode-trigger {
+display: flex; align-items: center; gap: 6px;
+background: transparent; border: none; color: var(--text);
+padding: 6px 12px; border-radius: 12px; font-size: 0.98rem;
+font-weight: 700; cursor: pointer; transition: background 0.2s;
+}
+.mode-trigger:hover { background: var(--panel); }
+.mode-menu {
+position: absolute; top: calc(54px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+width: 264px; background: var(--card);
+border: 1px solid var(--border); border-radius: 18px;
+padding: 8px; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
+display: none; flex-direction: column; gap: 4px; z-index: 50;
+}
+.mode-menu.open { display: flex; animation: msgFadeIn 0.16s ease; }
+.mode-opt {
+display: flex; align-items: center; justify-content: space-between;
+padding: 10px 12px; border-radius: 12px; border: none; background: transparent;
+color: var(--text); text-align: right; cursor: pointer; width: 100%;
+}
+.mode-opt:hover, .mode-opt.active { background: rgba(255, 255, 255, 0.06); }
+.mode-opt-title { font-size: 0.88rem; font-weight: 700; display: block; }
+.mode-opt-sub { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 2px; }
+.mode-check { color: var(--cyan); font-weight: 900; font-size: 0.9rem; }
+.net-banner {
+display: none; text-align: center; font-size: 0.78rem; padding: 6px 12px;
+background: rgba(239, 68, 68, 0.16); color: #fca5a5;
+border-bottom: 1px solid rgba(239, 68, 68, 0.25); flex-shrink: 0;
+}
+.net-banner.show { display: block; }
+.net-banner.warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.25); }
+/* Active Notebook Context Bar */
+.nb-active-bar {
+display: none; align-items: center; justify-content: space-between;
+padding: 6px 14px; background: rgba(37, 99, 235, 0.14);
+border-bottom: 1px solid rgba(96, 165, 250, 0.22);
+font-size: 0.78rem; color: #93c5fd; flex-shrink: 0;
+}
+.nb-active-bar.show { display: flex; }
+.nb-exit { background: transparent; border: none; color: #fca5a5; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+/* Gemini-Style Full-Height Black Drawer */
+.drawer-backdrop {
+position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+z-index: 44; display: none;
+}
+.drawer-backdrop.open { display: block; }
+.drawer {
+position: fixed; top: 0; right: 0; bottom: 0; width: 295px; max-width: 84vw;
+background: #000000; border-left: 1px solid var(--border);
+padding: calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
+transform: translateX(100%); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+z-index: 45; display: flex; flex-direction: column; gap: 6px;
+}
+.drawer.open { transform: translateX(0); }
+.drawer-top {
+display: flex; align-items: center; justify-content: space-between;
+padding: 4px 4px 10px; flex-shrink: 0;
+}
+.drawer-brand { font-size: 1.2rem; font-weight: 800; color: var(--text); letter-spacing: 0.3px; }
+.drawer-top-btns { display: flex; align-items: center; gap: 2px; }
+.drawer-search-box { display: none; margin-bottom: 6px; flex-shrink: 0; }
+.drawer-search-box.open { display: block; }
+.drawer-search-input {
+width: 100%; background: var(--panel); border: 1px solid var(--border);
+color: var(--text); padding: 9px 12px; border-radius: 12px; font-size: 0.84rem; outline: none;
+}
+.drawer-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; scrollbar-width: none; }
+.d-menu-item {
+display: flex; align-items: center; gap: 14px;
+width: 100%; background: transparent; border: none; color: var(--text);
+padding: 11px 10px; border-radius: 14px; font-size: 0.92rem; font-weight: 500;
+cursor: pointer; text-align: right; transition: background 0.15s;
+}
+.d-menu-item:hover { background: var(--panel); }
+.d-menu-item svg { width: 20px; height: 20px; color: #d1d5db; flex-shrink: 0; }
+.d-sec-title {
+font-size: 0.8rem; color: var(--muted); font-weight: 600;
+padding: 14px 10px 6px; display: flex; align-items: center; justify-content: space-between;
+}
+.hist-item {
+display: flex; align-items: center; justify-content: space-between;
+padding: 10px 14px; border-radius: 999px; background: transparent;
+font-size: 0.88rem; cursor: pointer; color: #e5e7eb; transition: background 0.15s;
+}
+.hist-item:hover { background: rgba(255, 255, 255, 0.05); }
+.hist-item.active { background: #1a1b20; color: #fff; font-weight: 600; }
+.hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 195px; }
+.hist-del { color: var(--muted); font-size: 0.8rem; padding: 2px 6px; border-radius: 50%; }
+.hist-del:hover { color: #f87171; background: rgba(248, 113, 113, 0.15); }
+.drawer-foot {
+flex-shrink: 0; padding-top: 10px; margin-top: 4px;
+border-top: 1px solid var(--border);
+display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.drawer-user { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+.user-avatar {
+width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
+background: linear-gradient(135deg, #60a5fa, #a78bfa);
+color: #000; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+}
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.user-name { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Main Chat Area */
+.main-view {
+flex: 1; overflow-y: auto; padding: 20px 14px 20px;
+scroll-padding-top: 20px;
+display: flex; flex-direction: column; gap: 18px;
+}
+.hidden { display: none !important; }
+.welcome { margin: auto; max-width: 560px; width: 100%; text-align: center; animation: msgFadeIn 0.3s ease; }
+.welcome h1 {
+font-size: 1.55rem; font-weight: 800; margin-bottom: 16px;
+background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+-webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.sug-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: right; }
+.sug-card {
+background: var(--panel); border: 1px solid var(--border);
+padding: 12px; border-radius: 14px; font-size: 0.82rem; color: #d1d5db; cursor: pointer;
+transition: transform 0.15s ease, background 0.2s;
+}
+.sug-card:hover { background: var(--card); border-color: rgba(255,255,255,0.18); transform: translateY(-1px); }
+@keyframes msgFadeIn {
+from { opacity: 0; transform: translateY(6px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.msg-row {
+max-width: 680px; width: 100%; margin: 0 auto;
+display: flex; flex-direction: column; gap: 6px;
+animation: msgFadeIn 0.2s ease;
+}
+.msg-row.user { align-items: flex-start; }
+.msg-row.model { align-items: stretch; }
+.bubble {
+padding: 12px 16px; border-radius: 20px; line-height: 1.8;
+font-size: 0.95rem; max-width: 90%; word-wrap: break-word;
+}
+.bubble h3 { font-size: 1.04rem; margin: 12px 0 5px; color: #ffffff; font-weight: 700; }
+.bubble strong { color: #ffffff; font-weight: 700; }
+.bubble .bullet-line { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
+.bubble .bullet-dot { color: var(--cyan); font-weight: 900; flex-shrink: 0; }
+.bubble code.inline-code {
+background: #1a1d26; padding: 2px 7px; border-radius: 6px;
+font-size: 0.84rem; direction: ltr; unicode-bidi: embed; color: #93c5fd;
+font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.msg-row.user .bubble { background: var(--card); border-bottom-right-radius: 6px; }
+.msg-row.model .bubble { background: transparent; padding: 4px 2px; max-width: 100%; }
+/* Sleek Image & Code Styling */
+.msg-media {
+max-width: 340px; width: 100%; border-radius: 18px; margin-top: 10px;
+display: block; border: 1px solid rgba(255,255,255,0.12);
+box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65); cursor: zoom-in;
+}
+.chart-wrap {
+margin-top: 10px; background: var(--panel); border: 1px solid var(--border);
+border-radius: 16px; padding: 12px; max-width: 460px;
+}
+/* Exact Gemini-style Checklist + 3 Dots Thinking Indicator */
+.thinking-wrap { display: flex; align-items: center; gap: 14px; padding: 8px 4px; }
+.thinking-checklist { width: 22px; height: 22px; color: #e5e7eb; flex-shrink: 0; }
+.typing-dots { display: inline-flex; align-items: center; gap: 6px; height: 20px; }
+.typing-dots span {
+width: 6px; height: 6px; border-radius: 50%; background: #d1d5db;
+animation: nexusBounce 1.25s infinite ease-in-out both;
+}
+.typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+.typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+.typing-dots span:nth-child(3) { animation-delay: 0s; }
+@keyframes nexusBounce {
+0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; }
+40% { transform: scale(1.15); opacity: 1; }
+}
+.msg-actions { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.act-icon {
+background: transparent; border: none; color: var(--muted);
+width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+display: flex; align-items: center; justify-content: center; text-decoration: none;
+transition: background 0.15s, color 0.15s;
+}
+.act-icon:hover { background: var(--card); color: #fff; }
+.act-icon.speaking { color: var(--cyan); background: rgba(96, 165, 250, 0.14); }
+.act-icon.report:hover { color: #f87171; }
+.act-icon svg { width: 18px; height: 18px; }
+.code-block {
+background: #0b0d12; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
+margin: 12px 0; overflow: hidden; direction: ltr; text-align: left;
+box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.code-head {
+display: flex; align-items: center; justify-content: space-between;
+padding: 8px 12px; background: #151821;
+border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.code-lang { font-size: 0.74rem; color: #93c5fd; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.code-btns { display: flex; gap: 6px; }
+.code-btn {
+background: #232735; color: #f3f4f6; border: 1px solid rgba(255,255,255,0.1);
+padding: 4px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+}
+.code-btn:hover { background: #2e3446; }
+.code-block pre {
+margin: 0; padding: 14px; overflow-x: auto; direction: ltr; text-align: left;
+font-size: 0.83rem; line-height: 1.6; background: transparent; border: none;
+}
+.code-block code {
+font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+color: #e2e8f0;
+}
+/* Composer */
+.composer-wrap {
+flex-shrink: 0;
+padding: 6px 12px calc(10px + env(safe-area-inset-bottom));
+background: var(--bg);
+}
+.quick-bar {
+max-width: 680px; margin: 0 auto 8px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+}
+.q-chip {
+white-space: nowrap; background: var(--panel); border: 1px solid var(--border);
+color: var(--muted); padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; cursor: pointer;
+}
+.q-chip:hover { color: #fff; border-color: rgba(255,255,255,0.25); }
+.composer {
+max-width: 680px; margin: 0 auto; background: var(--card);
+border-radius: 26px; padding: 12px 14px 10px;
+display: flex; flex-direction: column; gap: 10px;
+}
+.preview-bar { display: none; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--cyan); }
+.preview-img { width: 38px; height: 38px; object-fit: cover; border-radius: 8px; }
+.remove-img { background: rgba(244,63,94,0.18); color: #fb7185; border: none; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; cursor: pointer; }
+.msg-input {
+width: 100%; background: transparent; border: none; color: var(--text);
+font-size: 0.96rem; resize: none; max-height: 110px; outline: none; line-height: 1.5;
+}
+.composer-bottom { display: flex; align-items: center; justify-content: space-between; }
+.composer-left { display: flex; align-items: center; gap: 8px; }
+.mic-btn {
+width: 38px; height: 38px; border-radius: 50%; border: none;
+background: transparent; color: var(--muted); cursor: pointer;
+display: flex; align-items: center; justify-content: center;
+}
+.mic-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.mic-btn.recording { background: #ef4444; color: #fff; }
+.send-circle {
+width: 40px; height: 40px; border-radius: 50%; border: none;
+background: var(--accent); color: #fff; cursor: pointer;
+display: flex; align-items: center; justify-content: center; transition: transform 0.15s;
+}
+.send-circle:active { transform: scale(0.94); }
+.send-circle:disabled { opacity: 0.45; cursor: not-allowed; }
+.ai-disclaimer {
+max-width: 680px; margin: 7px auto 0; text-align: center;
+font-size: 0.7rem; color: var(--muted); line-height: 1.4;
+}
+.ai-disclaimer a { color: var(--cyan); text-decoration: none; }
+/* Notebooks Full-Screen Overlay (Gemini Notebook Style) */
+.nb-screen {
+position: fixed; inset: 0; z-index: 70; background: #000000;
+display: none; flex-direction: column;
+padding: calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+overflow-y: auto;
+}
+.nb-screen.open { display: flex; animation: msgFadeIn 0.2s ease; }
+.nb-topbar { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.nb-intro {
+margin: auto; max-width: 420px; width: 100%; text-align: center;
+display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 0;
+}
+.nb-intro-icon { width: 48px; height: 48px; color: #e5e7eb; }
+.nb-intro h2 { font-size: 1.75rem; font-weight: 800; line-height: 1.35; color: #fff; }
+.nb-intro-sub { font-size: 0.94rem; color: var(--muted); font-weight: 600; }
+.nb-features { width: 100%; display: flex; flex-direction: column; gap: 16px; margin: 10px 0; text-align: right; }
+.nb-feat-row { display: flex; align-items: center; gap: 14px; }
+.nb-feat-circle {
+width: 42px; height: 42px; border-radius: 50%; background: #1a1b20;
+display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #e5e7eb;
+}
+.nb-feat-text { font-size: 0.94rem; color: #e5e7eb; font-weight: 600; }
+.nb-start-btn {
+background: var(--blue); color: #fff; border: none; border-radius: 999px;
+padding: 12px 28px; font-size: 0.96rem; font-weight: 700; cursor: pointer;
+display: inline-flex; align-items: center; gap: 8px;
+}
+.nb-editor {
+max-width: 560px; width: 100%; margin: 16px auto; display: flex; flex-direction: column; gap: 12px;
+}
+/* Modals */
+.modal {
+position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84);
+display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
+}
+.modal.open { display: flex; }
+.modal-box {
+width: 100%; max-width: 680px; background: var(--panel);
+border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+max-height: 85dvh; display: flex; flex-direction: column;
+}
+.modal-box.small { max-width: 420px; }
+.modal-head {
+display: flex; justify-content: space-between; align-items: center;
+padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.9rem; font-weight: 700; flex-shrink: 0;
+}
+.modal-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.modal-frame { width: 100%; height: 380px; background: #fff; border: none; }
+.report-opt {
+background: var(--card); border: 1px solid var(--border); color: var(--text);
+padding: 10px 12px; border-radius: 10px; text-align: right; font-size: 0.84rem; cursor: pointer;
+}
+.report-opt.active { border-color: #f87171; background: rgba(248, 113, 113, 0.12); }
+.field-box {
+width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+border-radius: 12px; padding: 11px 12px; font-size: 0.88rem; resize: none; outline: none;
+}
+.btn-primary {
+background: var(--blue); color: #fff; border: none; border-radius: 12px;
+padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+}
+.btn-danger {
+background: #dc2626; color: #fff; border: none; border-radius: 12px;
+padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+}
+.gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gallery-card { background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+.gallery-card img { width: 100%; height: 140px; object-fit: cover; display: block; cursor: zoom-in; }
+</style>
 </head>
 <body>
-  <div class="auth-screen hidden" id="authScreen">
-    <div class="auth-card">
-      <div class="auth-logo">
-        <svg style="width:32px;height:32px;stroke:none;fill:url(#nGrad)" viewBox="0 0 24 24">
-          <defs>
-            <linearGradient id="nGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#60a5fa"/>
-              <stop offset="50%" stop-color="#a78bfa"/>
-              <stop offset="100%" stop-color="#f472b6"/>
-            </linearGradient>
-          </defs>
-          <path d="M5 19V5h3.2l7.6 9.8V5H19v14h-3.2L8.2 9.2V19z"/>
-        </svg>
-      </div>
-      <div class="auth-title">NEXUS AI</div>
-      <p class="auth-sub">مساعدك الذكي المتكامل للتحليل، البرمجة، المخططات البيانية، وتوليد الصور</p>
-
-      <button class="sso-google" id="googleSignInBtn" type="button">
-        <svg viewBox="0 0 48 48" style="stroke:none;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-        <span>المتابعة باستخدام Google</span>
-      </button>
-
-      <button class="auth-guest" id="authGuestBtn" type="button">الدخول كزائر</button>
-      <div id="authMsg" style="display:none;font-size:0.78rem;color:#fca5a5;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);padding:8px 10px;border-radius:12px;line-height:1.5;"></div>
-      <div class="auth-foot">الزائر: 5 رسائل وصورة واحدة • المسجّل: غير محدود<br><a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
-    </div>
-  </div>
-
-  <header class="topbar">
-    <button class="icon-plain" id="historyBtn" title="القائمة">
-      <svg viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg>
-    </button>
-
-    <button class="mode-trigger" id="modeTrigger">
-      <span id="modeLabel">NEXUS AI</span>
-      <svg style="width:16px;height:16px;color:var(--muted)" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-    </button>
-
-    <div class="top-spacer"></div>
-
-    <div class="mode-menu" id="modeMenu">
-      <button class="mode-opt active" data-mode="daily" data-label="NEXUS AI" data-sys="">
-        <div>
-          <span class="mode-opt-title">الوضع الشامل</span>
-          <span class="mode-opt-sub">سريع، ذكي، ومباشر</span>
-        </div>
-        <span class="mode-check">✓</span>
-      </button>
-      <button class="mode-opt" data-mode="multi" data-label="NEXUS عقول" data-sys="أنت NEXUS AI في وضع العقول المتعددة. ناقش كل طلب من 3 زوايا واضحة: 1) رأي الخبير التقني، 2) رأي الناقد الصريح (المخاطر)، 3) الخطة النهائية الأفضل.">
-        <div>
-          <span class="mode-opt-title">العقول المتعددة</span>
-          <span class="mode-opt-sub">رأي الخبير + الناقد + الخطة</span>
-        </div>
-        <span class="mode-check"></span>
-      </button>
-      <button class="mode-opt" data-mode="deep" data-label="NEXUS أعمق" data-sys="أنت NEXUS AI في وضع التحليل العميق. فكّر خطوة بخطوة وقدم إجابات عميقة ومفصلة.">
-        <div>
-          <span class="mode-opt-title">تحليل أعمق</span>
-          <span class="mode-opt-sub">تفكير منطقي وتحليل مفصل</span>
-        </div>
-        <span class="mode-check"></span>
-      </button>
-      <button class="mode-opt" data-mode="code" data-label="NEXUS مبرمج" data-sys="أنت NEXUS AI في وضع الهندسة البرمجية. اكتب أكواداً نظيفة، افحص الثغرات، وقدّم حلولاً قابلة للتشغيل.">
-        <div>
-          <span class="mode-opt-title">خبير برمجة</span>
-          <span class="mode-opt-sub">بناء، فحص ثغرات، وتشغيل</span>
-        </div>
-        <span class="mode-check"></span>
-      </button>
-    </div>
-  </header>
-
-  <div class="net-banner" id="netBanner"></div>
-  <div class="nb-active-bar" id="nbActiveBar">
-    <span id="nbActiveLabel">دفتر: ...</span>
-    <button class="nb-exit" id="nbExitBtn" type="button">إغلاق الدفتر</button>
-  </div>
-
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="drawer" id="drawer">
-    <div class="drawer-top">
-      <span class="drawer-brand">NEXUS AI</span>
-      <div class="drawer-top-btns">
-        <button class="icon-plain" id="drawerSearchToggle" title="بحث">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </button>
-        <button class="icon-plain" id="drawerCloseBtn" title="إغلاق">
-          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <div class="drawer-search-box" id="drawerSearchBox">
-      <input class="drawer-search-input" id="drawerSearchInput" type="text" placeholder="ابحث في المحادثات..." />
-    </div>
-
-    <div class="drawer-scroll">
-      <button class="d-menu-item" id="newChatBtn" type="button">
-        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        <span>محادثة جديدة</span>
-      </button>
-      <button class="d-menu-item" id="libraryBtn" type="button">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-        <span>المكتبة</span>
-      </button>
-      <button class="d-menu-item" id="galleryBtn" type="button">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-        <span>الصور</span>
-      </button>
-      <button class="d-menu-item" id="customBtn" type="button">
-        <svg viewBox="0 0 24 24"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
-        <span>تخصيص</span>
-      </button>
-
-      <div class="d-sec-title"><span>دفاتر الملاحظات</span></div>
-      <button class="d-menu-item" id="notesBtn" type="button">
-        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>دفتر ملاحظات جديد</span>
-      </button>
-      <div id="notebooksDrawerList"></div>
-
-      <div class="d-sec-title"><span>المحادثات</span></div>
-      <div id="historyList"></div>
-    </div>
-
-    <div class="drawer-foot">
-      <div class="drawer-user">
-        <div class="user-avatar" id="userAvatar">N</div>
-        <div class="user-name" id="userName">زائر</div>
-      </div>
-      <button class="icon-plain" id="settingsBtn" title="الإعدادات والذاكرة">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
-    </div>
-  </aside>
-
-  <main class="main-view" id="chatView"></main>
-
-  <div class="composer-wrap">
-    <div class="quick-bar">
-      <button class="q-chip" data-prefix="حلل فكرة هذا المشروع من 3 زوايا (الخبير، الناقد، والخطة): ">تحليل مشروع</button>
-      <button class="q-chip" data-prefix="ارسم لي مخططاً بيانياً للبيانات التالية: ">مخطط بياني</button>
-      <button class="q-chip" data-prefix="افحص هذا الكود واكتشف الأخطاء والثغرات وحسّنه: ">فحص كود</button>
-      <button class="q-chip" data-prefix="ابحث في الويب عن: ">بحث حي</button>
-      <button class="q-chip" data-prefix="ارسم ">صورة</button>
-    </div>
-    <div class="composer">
-      <div class="preview-bar" id="previewBar">
-        <img id="previewImg" class="preview-img" alt="preview" />
-        <span id="previewName">ملف مرفق</span>
-        <button class="remove-img" id="removeImgBtn">حذف</button>
-      </div>
-      <textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل NEXUS AI..."></textarea>
-      <div class="composer-bottom">
-        <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.csv,.js,.html,.css,.json,.md" hidden />
-        <button class="icon-plain" id="imgBtn" title="إرفاق صورة أو ملف">
-          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        </button>
-        <div class="composer-left">
-          <button class="mic-btn" id="micBtn" title="تحدث بالصوت">
-            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          </button>
-          <button class="send-circle" id="sendBtn" title="إرسال">
-            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-    <div class="ai-disclaimer">قد يعرض NEXUS AI معلومات غير دقيقة، بما في ذلك حول الأشخاص، لذلك يُرجى التحقق من صحة ردوده • <a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
-  </div>
-
-  <!-- Gemini-Style Notebooks Screen -->
-  <div class="nb-screen" id="nbScreen">
-    <div class="nb-topbar">
-      <button class="icon-plain" id="nbCloseBtn" title="إغلاق">
-        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-      <span style="font-weight:700;font-size:0.95rem;">دفاتر الملاحظات</span>
-      <div style="width:38px;"></div>
-    </div>
-
-    <div class="nb-intro" id="nbIntroView">
-      <svg class="nb-intro-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      <h2>نقدّم لك "دفاتر الملاحظات"</h2>
-      <div class="nb-intro-sub">آفاق جديدة لمشاريعك | بمساعدة NEXUS Notebook</div>
-
-      <div class="nb-features">
-        <div class="nb-feat-row">
-          <div class="nb-feat-circle"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-          <span class="nb-feat-text">تجميع المحادثات حسب الموضوع</span>
-        </div>
-        <div class="nb-feat-row">
-          <div class="nb-feat-circle"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="13" height="15" rx="2"/><path d="M5 7H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1"/></svg></div>
-          <span class="nb-feat-text">إضافة وحفظ مصادر وملاحظات متعددة</span>
-        </div>
-        <div class="nb-feat-row">
-          <div class="nb-feat-circle"><svg viewBox="0 0 24 24"><polyline points="3 7 5 9 9 5"/><line x1="12" y1="7" x2="21" y2="7"/><polyline points="3 16 5 18 9 14"/><line x1="12" y1="16" x2="21" y2="16"/></svg></div>
-          <span class="nb-feat-text">ضبط تعليمات مخصّصة لكل مشروع</span>
-        </div>
-      </div>
-
-      <button class="nb-start-btn" id="nbStartBtn" type="button">
-        <span>+ البدء</span>
-      </button>
-    </div>
-
-    <div class="nb-editor hidden" id="nbEditorView">
-      <input class="field-box" id="nbTitleInput" type="text" placeholder="اسم الدفتر (مثال: مشروع التخرج / تعلم البرمجة)..." />
-      <textarea class="field-box" id="nbSourcesInput" rows="5" placeholder="ألصق هنا المصادر أو النصوص أو الملاحظات التي تريد أن يعتمد عليها الذكاء الاصطناعي..."></textarea>
-      <textarea class="field-box" id="nbInstrInput" rows="2" placeholder="تعليمات مخصّصة لهذا الدفتر (اختياري)..."></textarea>
-      <button class="btn-primary" id="nbSaveAndUseBtn" type="button">حفظ وبدء المحادثة داخل الدفتر</button>
-      <div id="nbSavedCards" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
-    </div>
-  </div>
-
-  <!-- Live Code Preview Modal -->
-  <div class="modal" id="codeModal">
-    <div class="modal-box">
-      <div class="modal-head"><span>معاينة الكود المباشرة</span><button class="icon-plain" id="closeModal">✕</button></div>
-      <iframe id="modalFrame" class="modal-frame" sandbox="allow-scripts"></iframe>
-    </div>
-  </div>
-
-  <!-- Image Zoom Modal -->
-  <div class="modal" id="imgZoomModal">
-    <div class="modal-box" style="background:transparent;border:none;max-width:94vw;">
-      <div style="text-align:left;margin-bottom:8px;"><button class="icon-plain" id="closeZoom" style="background:rgba(0,0,0,0.7);color:#fff;">✕</button></div>
-      <img id="zoomImg" src="" alt="zoom" style="width:100%;max-height:80dvh;object-fit:contain;border-radius:16px;" />
-    </div>
-  </div>
-
-  <!-- Report Modal -->
-  <div class="modal" id="reportModal">
-    <div class="modal-box small">
-      <div class="modal-head"><span>الإبلاغ عن محتوى غير لائق</span><button class="icon-plain" id="closeReport">✕</button></div>
-      <div class="modal-body">
-        <button class="report-opt active" data-reason="محتوى مسيء أو عنيف">محتوى مسيء أو عنيف</button>
-        <button class="report-opt" data-reason="محتوى غير مناسب للقاصرين">محتوى غير مناسب للقاصرين</button>
-        <button class="report-opt" data-reason="معلومات خاطئة أو مضللة">معلومات خاطئة أو مضللة</button>
-        <button class="report-opt" data-reason="سبب آخر">سبب آخر</button>
-        <textarea class="field-box" id="reportNote" rows="2" placeholder="تفاصيل إضافية (اختياري)..."></textarea>
-        <button class="btn-danger" id="submitReportBtn">إرسال البلاغ</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Library (Favorites) Modal -->
-  <div class="modal" id="libraryModal">
-    <div class="modal-box">
-      <div class="modal-head"><span>المكتبة (الردود المحفوظة)</span><button class="icon-plain" id="closeLibrary">✕</button></div>
-      <div class="modal-body" id="favList"></div>
-    </div>
-  </div>
-
-  <!-- Images Gallery Modal -->
-  <div class="modal" id="galleryModal">
-    <div class="modal-box">
-      <div class="modal-head"><span>معرض الصور</span><button class="icon-plain" id="closeGallery">✕</button></div>
-      <div class="modal-body" id="galleryList"></div>
-    </div>
-  </div>
-
-  <!-- Custom Instructions Modal -->
-  <div class="modal" id="customModal">
-    <div class="modal-box small">
-      <div class="modal-head"><span>تخصيص NEXUS AI</span><button class="icon-plain" id="closeCustom">✕</button></div>
-      <div class="modal-body">
-        <p style="font-size:0.82rem;color:var(--muted);">اكتب تعليمات ثابتة يتذكرها NEXUS AI في كل محادثة (مثل: أجب باختصار، أو اشرح لي بلغة بسيطة).</p>
-        <textarea class="field-box" id="customPromptInput" rows="4" placeholder="مثال: خاطبني دائماً بأسلوب تقني مختصر..."></textarea>
-        <button class="btn-primary" id="saveCustomBtn">حفظ التخصيص</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Account / Settings & Custom Memory Modal -->
-  <div class="modal" id="settingsModal">
-    <div class="modal-box small">
-      <div class="modal-head"><span>الحساب والذاكرة المخصّصة</span><button class="icon-plain" id="closeSettings">✕</button></div>
-      <div class="modal-body">
-        <div style="font-size:0.84rem;color:var(--muted);" id="settingsAccountInfo"></div>
-        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:0.88rem;color:#fff;">الذاكرة المخصّصة</strong>
-          <textarea class="field-box" id="memAboutInput" rows="3" placeholder="معلومات عنك (اسمك، بلدك، اهتماماتك، فريقك المفضل...)"></textarea>
-          <textarea class="field-box" id="memStyleInput" rows="2" placeholder="كيف تفضل أسلوب الرد؟ (مثال: مختصر ومباشر، بالعربية...)"></textarea>
-          <div style="display:flex;gap:8px;">
-            <button class="btn-primary" id="saveMemoryBtn" type="button" style="flex:1;">حفظ الذاكرة</button>
-            <button class="code-btn" id="clearMemoryBtn" type="button" style="padding:0 12px;">مسح</button>
-          </div>
-        </div>
-        <a href="/privacy" target="_blank" style="color:var(--cyan);font-size:0.84rem;text-decoration:none;margin-top:4px;">عرض سياسة الخصوصية</a>
-        <button class="btn-danger" id="logoutBtn">تسجيل الخروج</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js').catch(function () {});
-      }
-
-      var netBanner = document.getElementById('netBanner');
-      function updateOnlineState() {
-        if (!navigator.onLine) {
-          netBanner.textContent = 'لا يوجد اتصال بالإنترنت. تحقق من الشبكة.';
-          netBanner.className = 'net-banner show';
-        } else {
-          netBanner.className = 'net-banner';
-        }
-      }
-      window.addEventListener('online', updateOnlineState);
-      window.addEventListener('offline', updateOnlineState);
-      updateOnlineState();
-
-      var pingTimer = setTimeout(function () {
-        if (navigator.onLine) {
-          netBanner.textContent = 'جاري تنشيط الخادم، يرجى الانتظار لحظات...';
-          netBanner.className = 'net-banner show warn';
-        }
-      }, 2500);
-      fetch('/api/ping').then(function () {
-        clearTimeout(pingTimer); updateOnlineState();
-      }).catch(function () { clearTimeout(pingTimer); });
-
-      var googleClientId = '';
-      fetch('/api/auth-config').then(function (r) { return r.json(); }).then(function (cfg) {
-        googleClientId = (cfg && cfg.googleClientId) || '';
-      }).catch(function () {});
-
-      var currentUser = null;
-      try { currentUser = JSON.parse(localStorage.getItem('nexus_user_v1') || 'null'); } catch (e) { currentUser = null; }
-      var chats = [];
-      var favs = [];
-      var notebooks = [];
-      var activeNotebook = null;
-      var customInstruction = '';
-      var memAbout = '';
-      var memStyle = '';
-
-      var authScreen = document.getElementById('authScreen');
-      var googleSignInBtn = document.getElementById('googleSignInBtn');
-      var authGuestBtn = document.getElementById('authGuestBtn');
-
-      function userKey(prefix) {
-        var id = (currentUser && currentUser.email) ? currentUser.email.toLowerCase() : 'guest';
-        return prefix + '_' + id;
-      }
-      function loadUserData() {
-        try { chats = JSON.parse(localStorage.getItem(userKey('nexus_chats')) || '[]'); } catch (e) { chats = []; }
-        try { favs = JSON.parse(localStorage.getItem(userKey('nexus_favs')) || '[]'); } catch (e) { favs = []; }
-        try { notebooks = JSON.parse(localStorage.getItem(userKey('nexus_notebooks')) || '[]'); } catch (e) { notebooks = []; }
-        try { customInstruction = localStorage.getItem(userKey('nexus_custom')) || ''; } catch (e) { customInstruction = ''; }
-        try { var memObj = JSON.parse(localStorage.getItem(userKey('nexus_memory')) || '{}'); memAbout = memObj.about || ''; memStyle = memObj.style || ''; } catch (e) { memAbout = ''; memStyle = ''; }
-
-        var name = (currentUser && currentUser.name) ? currentUser.name : 'زائر';
-        var email = (currentUser && currentUser.email && currentUser.email !== 'guest') ? currentUser.email : 'حساب زائر (محلي)';
-        document.getElementById('userName').textContent = name;
-        document.getElementById('settingsAccountInfo').textContent = name + ' — ' + email;
-        var av = document.getElementById('userAvatar');
-        if (currentUser && currentUser.picture) {
-          av.innerHTML = '<img src="' + currentUser.picture + '" alt="avatar" />';
-        } else {
-          av.textContent = name.charAt(0).toUpperCase();
-        }
-        currentChatId = null;
-        renderNotebooksDrawer();
-        renderHistory();
-        renderMessages([]);
-      }
-      function enterApp(userObj) {
-        currentUser = userObj;
-        try { localStorage.setItem('nexus_user_v1', JSON.stringify(userObj)); } catch (e) {}
-        authScreen.classList.add('hidden');
-        loadUserData();
-      }
-
-      googleSignInBtn.addEventListener('click', async function () {
-        if (googleClientId && window.google && google.accounts && google.accounts.oauth2) {
-          var tokenClient = google.accounts.oauth2.initTokenClient({
-            client_id: googleClientId,
-            scope: 'openid email profile',
-            prompt: 'select_account',
-            callback: async function (tokenResp) {
-              if (!tokenResp || !tokenResp.access_token) return;
-              try {
-                var r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                  headers: { 'Authorization': 'Bearer ' + tokenResp.access_token }
-                });
-                var info = await r.json();
-                if (!r.ok || !info.email) return alert('تعذر جلب بيانات حساب Google.');
-                enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google' });
-              } catch (err) {
-                alert('تعذر الاتصال بحساب Google.');
-              }
-            }
-          });
-          tokenClient.requestAccessToken();
-        } else {
-          var am = document.getElementById('authMsg');
-          am.style.display = 'block';
-          am.textContent = 'لتفعيل قائمة حسابات Google، أضف GOOGLE_CLIENT_ID في Render أولاً (أو اضغط الدخول كزائر للتجربة).';
-        }
-      });
-
-      authGuestBtn.addEventListener('click', function () {
-        enterApp({ name: 'زائر', email: 'guest', provider: 'guest' });
-      });
-
-      document.getElementById('logoutBtn').addEventListener('click', function () {
-        if (currentUser && currentUser.provider === 'cloud' && typeof puter !== 'undefined' && puter.auth) {
-          try { puter.auth.signOut(); } catch (_) {}
-        }
-        if (window.google && google.accounts && google.accounts.id) {
-          try { google.accounts.id.disableAutoSelect(); } catch (_) {}
-        }
-        localStorage.removeItem('nexus_user_v1');
-        currentUser = null;
-        document.getElementById('settingsModal').classList.remove('open');
-        closeDrawer();
-        authScreen.classList.remove('hidden');
-      });
-
-      var currentChatId = null;
-      var currentMode = 'daily';
-      var currentSys = '';
-      var attachedFile = null;
-      var attachedText = '';
-      var recognition = null;
-      var isRecording = false;
-      var pendingReportSnippet = '';
-      var selectedReportReason = 'محتوى مسيء أو عنيف';
-      var activeSpeakBtn = null;
-
-      var chatView = document.getElementById('chatView');
-      var drawer = document.getElementById('drawer');
-      var drawerBackdrop = document.getElementById('drawerBackdrop');
-      var historyList = document.getElementById('historyList');
-      var drawerSearchInput = document.getElementById('drawerSearchInput');
-      var msgInput = document.getElementById('msgInput');
-      var sendBtn = document.getElementById('sendBtn');
-      var fileInput = document.getElementById('fileInput');
-      var previewBar = document.getElementById('previewBar');
-      var previewImg = document.getElementById('previewImg');
-      var previewName = document.getElementById('previewName');
-      var micBtn = document.getElementById('micBtn');
-      var modeTrigger = document.getElementById('modeTrigger');
-      var modeMenu = document.getElementById('modeMenu');
-      var modeLabel = document.getElementById('modeLabel');
-
-      var nbScreen = document.getElementById('nbScreen');
-      var nbIntroView = document.getElementById('nbIntroView');
-      var nbEditorView = document.getElementById('nbEditorView');
-      var nbActiveBar = document.getElementById('nbActiveBar');
-
-      var SVG_SPEAK = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
-      var SVG_STOP = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-      var SVG_COPY = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-      var SVG_SAVE = '<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
-      var SVG_SHARE = '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
-      var SVG_DL = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
-      var SVG_FLAG = '<svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
-      var SVG_DONE = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
-      var SVG_CHECKLIST = '<svg class="thinking-checklist" viewBox="0 0 24 24"><polyline points="3 7 5 9 9 5"/><line x1="12" y1="7" x2="21" y2="7"/><polyline points="3 16 5 18 9 14"/><line x1="12" y1="16" x2="21" y2="16"/></svg>';
-
-      function openDrawer() { drawer.classList.add('open'); drawerBackdrop.classList.add('open'); }
-      function closeDrawer() { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); }
-
-      document.getElementById('historyBtn').addEventListener('click', openDrawer);
-      document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
-      drawerBackdrop.addEventListener('click', closeDrawer);
-
-      document.getElementById('drawerSearchToggle').addEventListener('click', function () {
-        var box = document.getElementById('drawerSearchBox');
-        box.classList.toggle('open');
-        if (box.classList.contains('open')) drawerSearchInput.focus();
-        else { drawerSearchInput.value = ''; renderHistory(); }
-      });
-      drawerSearchInput.addEventListener('input', function () { renderHistory(drawerSearchInput.value.trim()); });
-
-      document.getElementById('newChatBtn').addEventListener('click', function () {
-        currentChatId = null; closeDrawer(); renderMessages([]); renderHistory();
-      });
-
-      document.getElementById('libraryBtn').addEventListener('click', function () {
-        closeDrawer(); renderFavs(); document.getElementById('libraryModal').classList.add('open');
-      });
-      document.getElementById('closeLibrary').addEventListener('click', function () {
-        document.getElementById('libraryModal').classList.remove('open');
-      });
-
-      document.getElementById('galleryBtn').addEventListener('click', function () {
-        closeDrawer(); renderGallery(); document.getElementById('galleryModal').classList.add('open');
-      });
-      document.getElementById('closeGallery').addEventListener('click', function () {
-        document.getElementById('galleryModal').classList.remove('open');
-      });
-
-      document.getElementById('customBtn').addEventListener('click', function () {
-        closeDrawer();
-        document.getElementById('customPromptInput').value = customInstruction;
-        document.getElementById('customModal').classList.add('open');
-      });
-      document.getElementById('closeCustom').addEventListener('click', function () {
-        document.getElementById('customModal').classList.remove('open');
-      });
-      document.getElementById('saveCustomBtn').addEventListener('click', function () {
-        customInstruction = document.getElementById('customPromptInput').value.trim();
-        try { localStorage.setItem(userKey('nexus_custom'), customInstruction); } catch (_) {}
-        document.getElementById('customModal').classList.remove('open');
-      });
-
-      document.getElementById('notesBtn').addEventListener('click', function () {
-        closeDrawer();
-        nbIntroView.classList.remove('hidden');
-        nbEditorView.classList.add('hidden');
-        nbScreen.classList.add('open');
-      });
-      document.getElementById('nbCloseBtn').addEventListener('click', function () {
-        nbScreen.classList.remove('open');
-      });
-      document.getElementById('nbStartBtn').addEventListener('click', function () {
-        nbIntroView.classList.add('hidden');
-        nbEditorView.classList.remove('hidden');
-        renderNotebooksEditor();
-      });
-      document.getElementById('nbSaveAndUseBtn').addEventListener('click', function () {
-        var title = document.getElementById('nbTitleInput').value.trim() || 'دفتر مشروع جديد';
-        var sources = document.getElementById('nbSourcesInput').value.trim();
-        var instr = document.getElementById('nbInstrInput').value.trim();
-        var nb = { id: Date.now(), title: title, sources: sources, instr: instr };
-        notebooks.unshift(nb);
-        try { localStorage.setItem(userKey('nexus_notebooks'), JSON.stringify(notebooks.slice(0, 20))); } catch (_) {}
-        document.getElementById('nbTitleInput').value = '';
-        document.getElementById('nbSourcesInput').value = '';
-        document.getElementById('nbInstrInput').value = '';
-        activateNotebook(nb);
-        nbScreen.classList.remove('open');
-        renderNotebooksDrawer();
-      });
-      document.getElementById('nbExitBtn').addEventListener('click', function () {
-        activeNotebook = null;
-        nbActiveBar.classList.remove('show');
-      });
-
-      function activateNotebook(nb) {
-        activeNotebook = nb;
-        document.getElementById('nbActiveLabel').textContent = 'دفتر نشط: ' + nb.title;
-        nbActiveBar.classList.add('show');
-        currentChatId = null;
-        renderMessages([]);
-      }
-
-      function renderNotebooksDrawer() {
-        var el = document.getElementById('notebooksDrawerList');
-        el.innerHTML = '';
-        notebooks.slice(0, 5).forEach(function (nb) {
-          var row = document.createElement('div');
-          row.className = 'hist-item' + (activeNotebook && activeNotebook.id === nb.id ? ' active' : '');
-          var t = document.createElement('span'); t.className = 'hist-text'; t.textContent = nb.title;
-          t.addEventListener('click', function () { closeDrawer(); activateNotebook(nb); });
-          var d = document.createElement('span'); d.className = 'hist-del'; d.textContent = '✕';
-          d.addEventListener('click', function (e) {
-            e.stopPropagation();
-            notebooks = notebooks.filter(function (x) { return x.id !== nb.id; });
-            if (activeNotebook && activeNotebook.id === nb.id) { activeNotebook = null; nbActiveBar.classList.remove('show'); }
-            try { localStorage.setItem(userKey('nexus_notebooks'), JSON.stringify(notebooks)); } catch (_) {}
-            renderNotebooksDrawer();
-          });
-          row.appendChild(t); row.appendChild(d); el.appendChild(row);
-        });
-      }
-
-      function renderNotebooksEditor() {
-        var box = document.getElementById('nbSavedCards');
-        box.innerHTML = '';
-        notebooks.forEach(function (nb) {
-          var card = document.createElement('div');
-          card.style.cssText = 'background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;';
-          card.innerHTML = '<span style="font-size:0.86rem;font-weight:700;">' + nb.title + '</span><button class="code-btn" type="button">فتح</button>';
-          card.querySelector('button').addEventListener('click', function () {
-            activateNotebook(nb);
-            nbScreen.classList.remove('open');
-          });
-          box.appendChild(card);
-        });
-      }
-
-      document.getElementById('settingsBtn').addEventListener('click', function () {
-        document.getElementById('memAboutInput').value = memAbout;
-        document.getElementById('memStyleInput').value = memStyle;
-        document.getElementById('settingsModal').classList.add('open');
-      });
-      document.getElementById('saveMemoryBtn').addEventListener('click', function () {
-        memAbout = document.getElementById('memAboutInput').value.trim();
-        memStyle = document.getElementById('memStyleInput').value.trim();
-        try { localStorage.setItem(userKey('nexus_memory'), JSON.stringify({ about: memAbout, style: memStyle })); } catch (_) {}
-        document.getElementById('settingsModal').classList.remove('open');
-      });
-      document.getElementById('clearMemoryBtn').addEventListener('click', function () {
-        memAbout = ''; memStyle = '';
-        document.getElementById('memAboutInput').value = '';
-        document.getElementById('memStyleInput').value = '';
-        try { localStorage.removeItem(userKey('nexus_memory')); } catch (_) {}
-      });
-      document.getElementById('closeSettings').addEventListener('click', function () {
-        document.getElementById('settingsModal').classList.remove('open');
-      });
-
-      document.getElementById('closeZoom').addEventListener('click', function () {
-        document.getElementById('imgZoomModal').classList.remove('open');
-      });
-
-      function copyToClipboard(txt) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          return navigator.clipboard.writeText(txt).catch(function () { fallbackCopy(txt); });
-        }
-        fallbackCopy(txt);
-        return Promise.resolve();
-      }
-      function fallbackCopy(txt) {
-        var ta = document.createElement('textarea');
-        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); } catch (_) {}
-        document.body.removeChild(ta);
-      }
-
-      modeTrigger.addEventListener('click', function (e) { e.stopPropagation(); modeMenu.classList.toggle('open'); });
-      document.addEventListener('click', function () { modeMenu.classList.remove('open'); });
-      document.querySelectorAll('.mode-opt').forEach(function (opt) {
-        opt.addEventListener('click', function () {
-          document.querySelectorAll('.mode-opt').forEach(function (o) {
-            o.classList.remove('active');
-            o.querySelector('.mode-check').textContent = '';
-          });
-          opt.classList.add('active');
-          opt.querySelector('.mode-check').textContent = '✓';
-          currentMode = opt.getAttribute('data-mode');
-          currentSys = opt.getAttribute('data-sys');
-          modeLabel.textContent = opt.getAttribute('data-label');
-          modeMenu.classList.remove('open');
-        });
-      });
-
-      document.querySelectorAll('.q-chip').forEach(function (q) {
-        q.addEventListener('click', function () {
-          msgInput.value = q.getAttribute('data-prefix') + msgInput.value;
-          msgInput.focus(); autoResize();
-        });
-      });
-
-      document.getElementById('imgBtn').addEventListener('click', function () { fileInput.click(); });
-      document.getElementById('removeImgBtn').addEventListener('click', clearAttachment);
-
-      fileInput.addEventListener('change', function (e) {
-        var file = e.target.files[0]; if (!file) return;
-        var reader = new FileReader();
-        if (file.type.startsWith('image/') || file.type === 'application/pdf') {
-          reader.onload = function () {
-            attachedFile = {
-              dataUrl: file.type.startsWith('image/') ? reader.result : null,
-              base64: reader.result.split(',')[1],
-              mime: file.type, name: file.name
-            };
-            attachedText = '';
-            previewImg.style.display = file.type.startsWith('image/') ? 'block' : 'none';
-            if (file.type.startsWith('image/')) previewImg.src = reader.result;
-            previewName.textContent = file.name;
-            previewBar.style.display = 'flex';
-          };
-          reader.readAsDataURL(file);
-        } else {
-          reader.onload = function () {
-            attachedText = '\n[محتوى الملف ' + file.name + ']:\n' + reader.result.slice(0, 8000);
-            attachedFile = null; previewImg.style.display = 'none';
-            previewName.textContent = file.name; previewBar.style.display = 'flex';
-          };
-          reader.readAsText(file);
-        }
-        e.target.value = '';
-      });
-
-      function clearAttachment() {
-        attachedFile = null; attachedText = ''; previewBar.style.display = 'none';
-      }
-
-      micBtn.addEventListener('click', function () {
-        var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) return alert('المتصفح لا يدعم الصوت.');
-        if (isRecording && recognition) { recognition.stop(); return; }
-        recognition = new SpeechRec();
-        recognition.lang = 'ar-SA';
-        recognition.onstart = function () { isRecording = true; micBtn.classList.add('recording'); };
-        recognition.onend = function () { isRecording = false; micBtn.classList.remove('recording'); };
-        recognition.onresult = function (ev) {
-          msgInput.value = (msgInput.value ? msgInput.value + ' ' : '') + ev.results[0][0].transcript;
-          autoResize();
-        };
-        recognition.start();
-      });
-
-      function autoResize() {
-        msgInput.style.height = 'auto';
-        msgInput.style.height = Math.min(msgInput.scrollHeight, 110) + 'px';
-      }
-      msgInput.addEventListener('input', autoResize);
-      msgInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
-      });
-      sendBtn.addEventListener('click', sendMessage);
-
-      function stopSpeaking() {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        if (activeSpeakBtn) {
-          activeSpeakBtn.innerHTML = SVG_SPEAK;
-          activeSpeakBtn.classList.remove('speaking');
-          activeSpeakBtn = null;
-        }
-      }
-
-      function toggleSpeak(text, btn) {
-        if (!('speechSynthesis' in window)) return;
-        if (activeSpeakBtn === btn) {
-          stopSpeaking();
-          return;
-        }
-        stopSpeaking();
-        var fence = new RegExp('\\x60\\x60\\x60[\\s\\S]*?\\x60\\x60\\x60', 'g');
-        var cleanSpeech = text.replace(fence, '').replace(/CHART_JSON:[\s\S]*/g, '').replace(/[*#`]/g, '').trim();
-        if (!cleanSpeech) return;
-        var utter = new SpeechSynthesisUtterance(cleanSpeech);
-        utter.lang = 'ar-SA';
-        activeSpeakBtn = btn;
-        btn.innerHTML = SVG_STOP;
-        btn.classList.add('speaking');
-        utter.onend = stopSpeaking;
-        utter.onerror = stopSpeaking;
-        window.speechSynthesis.speak(utter);
-      }
-
-      function formatText(text) {
-        var clean = text.replace(/CHART_JSON:\s*\{[\s\S]*\}/g, '').trim();
-        var codeBlocks = [];
-        var blockRe = new RegExp('\\x60\\x60\\x60(\\w*)\\n?([\\s\\S]*?)\\x60\\x60\\x60', 'g');
-        var withTokens = clean.replace(blockRe, function (_, lang, code) {
-          var idx = codeBlocks.length;
-          var escCode = code.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          var isWeb = /html|xml|svg/i.test(lang) || code.indexOf('<html') !== -1 || code.indexOf('<div') !== -1;
-          var runBtn = isWeb ? '<button class="code-btn run" type="button">تشغيل</button>' : '';
-          var zipBtn = isWeb ? '<button class="code-btn zip" type="button">ZIP</button>' : '';
-          var label = lang ? lang : 'code';
-          codeBlocks.push('<div class="code-block" dir="ltr"><div class="code-head"><span class="code-lang">' + label + '</span><div class="code-btns">' + runBtn + zipBtn + '<button class="code-btn copy" type="button">نسخ</button></div></div><pre><code>' + escCode + '</code></pre></div>');
-          return '@@CODEBLOCK_' + idx + '@@';
-        });
-
-        var safe = withTokens.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        var inlineRe = new RegExp('\\x60([^\\x60]+)\\x60', 'g');
-
-        safe = safe
-          .replace(/^#{1,6}\s+(.*)$/gm, '<h3>$1</h3>')
-          .replace(/^---+$/gm, '')
-          .replace(/^[\*\-]\s+(.*)$/gm, '<div class="bullet-line"><span class="bullet-dot">•</span><span>$1</span></div>')
-          .replace(inlineRe, '<code class="inline-code">$1</code>')
-          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-          .replace(/\*(.*?)\*/g, '$1')
-          .replace(/[\*#]/g, '')
-          .replace(/\n/g, '<br>')
-          .replace(/(<\/h3>|<\/div>)<br>/g, '$1');
-
-        for (var i = 0; i < codeBlocks.length; i++) {
-          safe = safe.replace('@@CODEBLOCK_' + i + '@@', codeBlocks[i]);
-        }
-        return safe;
-      }
-
-      function extractChart(text) {
-        var m = text.match(/CHART_JSON:\s*(\{[\s\S]*\})/);
-        if (!m) return null;
-        try { return JSON.parse(m[1]); } catch (_) { return null; }
-      }
-
-      function renderChartBox(bubble, chartObj) {
-        if (!chartObj || typeof Chart === 'undefined') return;
-        var wrap = document.createElement('div');
-        wrap.className = 'chart-wrap';
-        var cv = document.createElement('canvas');
-        wrap.appendChild(cv);
-        bubble.appendChild(wrap);
-        new Chart(cv, {
-          type: chartObj.type || 'bar',
-          data: {
-            labels: chartObj.labels || [],
-            datasets: [{
-              label: chartObj.label || 'البيانات',
-              data: chartObj.data || [],
-              backgroundColor: ['#60a5fa', '#a78bfa', '#34d399', '#fbbf24', '#f472b6'],
-              borderColor: '#60a5fa',
-              borderWidth: 2
-            }]
-          },
-          options: {
-            responsive: true,
-            plugins: { legend: { labels: { color: '#f3f4f6' } } },
-            scales: chartObj.type === 'pie' ? {} : {
-              x: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.06)' } },
-              y: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.06)' } }
-            }
-          }
-        });
-      }
-
-      document.getElementById('closeModal').addEventListener('click', function () {
-        document.getElementById('codeModal').classList.remove('open');
-      });
-
-      var reportModal = document.getElementById('reportModal');
-      document.getElementById('closeReport').addEventListener('click', function () {
-        reportModal.classList.remove('open');
-      });
-      document.querySelectorAll('.report-opt').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          document.querySelectorAll('.report-opt').forEach(function (b) { b.classList.remove('active'); });
-          btn.classList.add('active');
-          selectedReportReason = btn.getAttribute('data-reason');
-        });
-      });
-      document.getElementById('submitReportBtn').addEventListener('click', function () {
-        var note = document.getElementById('reportNote').value.trim();
-        fetch('/api/report', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ reason: selectedReportReason, details: note, snippet: pendingReportSnippet })
-        }).catch(function () {});
-        document.getElementById('reportNote').value = '';
-        reportModal.classList.remove('open');
-        alert('تم استلام بلاغك، شكراً لمساعدتنا في الحفاظ على أمان NEXUS AI.');
-      });
-
-      function saveChats() {
-        try {
-          localStorage.setItem(userKey('nexus_chats'), JSON.stringify(chats.slice(0, 25)));
-        } catch (e) {
-          var slim = chats.slice(0, 15).map(function (c) {
-            return {
-              id: c.id, title: c.title,
-              messages: c.messages.map(function (m) {
-                return { role: m.role, text: m.text };
-              })
-            };
-          });
-          try { localStorage.setItem(userKey('nexus_chats'), JSON.stringify(slim)); } catch (_) {}
-        }
-        renderHistory(drawerSearchInput.value.trim());
-      }
-
-      function renderHistory(filterText) {
-        var list = filterText
-          ? chats.filter(function (c) { return (c.title || '').toLowerCase().indexOf(filterText.toLowerCase()) !== -1; })
-          : chats;
-        historyList.innerHTML = list.length ? '' : '<div style="font-size:0.8rem;color:var(--muted);padding:10px;">لا توجد محادثات.</div>';
-        list.forEach(function (chat) {
-          var item = document.createElement('div');
-          item.className = 'hist-item' + (chat.id === currentChatId ? ' active' : '');
-          var t = document.createElement('span');
-          t.className = 'hist-text'; t.textContent = chat.title;
-          t.addEventListener('click', function () {
-            currentChatId = chat.id; closeDrawer(); renderMessages(chat.messages, false, false, false); renderHistory(drawerSearchInput.value.trim());
-          });
-          var d = document.createElement('span');
-          d.className = 'hist-del'; d.textContent = '✕';
-          d.addEventListener('click', function (e) {
-            e.stopPropagation();
-            chats = chats.filter(function (c) { return c.id !== chat.id; });
-            if (currentChatId === chat.id) { currentChatId = null; renderMessages([]); }
-            saveChats();
-          });
-          item.appendChild(t); item.appendChild(d); historyList.appendChild(item);
-        });
-      }
-
-      function renderFavs() {
-        var favList = document.getElementById('favList');
-        favList.innerHTML = favs.length ? '' : '<div style="font-size:0.84rem;color:var(--muted);">لا توجد ردود محفوظة في المكتبة بعد.</div>';
-        favs.forEach(function (txt, idx) {
-          var card = document.createElement('div');
-          card.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;';
-          card.innerHTML = '<div style="font-size:0.82rem;line-height:1.55;">' + txt.slice(0, 220) + (txt.length > 220 ? '...' : '') + '</div><div style="display:flex;gap:8px;"><button class="code-btn cp">نسخ</button><button class="code-btn dl">حذف</button></div>';
-          card.querySelector('.cp').addEventListener('click', function () { copyToClipboard(txt); });
-          card.querySelector('.dl').addEventListener('click', function () {
-            favs.splice(idx, 1); try { localStorage.setItem(userKey('nexus_favs'), JSON.stringify(favs)); } catch (e) {} renderFavs();
-          });
-          favList.appendChild(card);
-        });
-      }
-
-      function renderGallery() {
-        var gList = document.getElementById('galleryList');
-        var imgs = [];
-        chats.forEach(function (c) {
-          (c.messages || []).forEach(function (m) {
-            if (m.imageUrl || m.imageDataUrl) imgs.push(m.imageUrl || m.imageDataUrl);
-          });
-        });
-        if (!imgs.length) {
-          gList.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">لا توجد صور محفوظة بعد. اطلب من NEXUS AI رسم صورة!</div>';
-          return;
-        }
-        var grid = document.createElement('div');
-        grid.className = 'gallery-grid';
-        imgs.forEach(function (src) {
-          var card = document.createElement('div');
-          card.className = 'gallery-card';
-          card.innerHTML = '<img src="' + src + '" alt="NEXUS Image" /><div style="padding:6px;text-align:center;"><a href="' + src + '" download="nexus-image.png" target="_blank" style="color:var(--cyan);font-size:0.78rem;text-decoration:none;">تنزيل</a></div>';
-          card.querySelector('img').addEventListener('click', function () {
-            document.getElementById('zoomImg').src = src;
-            document.getElementById('imgZoomModal').classList.add('open');
-          });
-          grid.appendChild(card);
-        });
-        gList.innerHTML = ''; gList.appendChild(grid);
-      }
-
-      async function generateSmartImage(prompt) {
-        try {
-          var el = await puter.ai.txt2img(prompt, { model: 'black-forest-labs/FLUX.1-schnell' });
-          return el.src;
-        } catch (_) {
-          var el2 = await puter.ai.txt2img(prompt, { quality: 'low' });
-          return el2.src;
-        }
-      }
-
-      function typeEffect(el, fullText, doneCb) {
-        var clean = fullText.replace(/CHART_JSON:\s*\{[\s\S]*\}/g, '').replace(/[\*#]/g, '').trim();
-        var words = clean.split(' '), i = 0;
-        var timer = setInterval(function () {
-          i += 5;
-          if (i >= words.length) {
-            clearInterval(timer); el.innerHTML = formatText(fullText); doneCb();
-          } else {
-            el.textContent = words.slice(0, i).join(' ');
-          }
-        }, 20);
-      }
-
-      function attachCodeHandlers(bubble) {
-        bubble.querySelectorAll('.code-block').forEach(function (blk) {
-          var codeText = blk.querySelector('code').textContent;
-          var cp = blk.querySelector('.copy');
-          if (cp) cp.addEventListener('click', function () {
-            copyToClipboard(codeText); cp.textContent = 'تم';
-            setTimeout(function () { cp.textContent = 'نسخ'; }, 1500);
-          });
-          var rn = blk.querySelector('.run');
-          if (rn) rn.addEventListener('click', function () {
-            document.getElementById('modalFrame').srcdoc = codeText;
-            document.getElementById('codeModal').classList.add('open');
-          });
-          var zp = blk.querySelector('.zip');
-          if (zp) zp.addEventListener('click', async function () {
-            if (typeof JSZip === 'undefined') return;
-            var zip = new JSZip(); zip.file('index.html', codeText);
-            var blob = await zip.generateAsync({ type: 'blob' });
-            var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nexus-project.zip'; a.click();
-          });
-        });
-      }
-
-      function renderMessages(messages, animateLast, isThinking, scrollBottom) {
-        stopSpeaking();
-        chatView.innerHTML = '';
-        if (!messages.length && !isThinking) {
-          var w = document.createElement('div');
-          w.className = 'welcome';
-          w.innerHTML = '<h1>مرحباً بك في NEXUS AI</h1>';
-          var grid = document.createElement('div');
-          grid.className = 'sug-grid';
-          [
-            'حلل لي فكرة متجر إلكتروني من 3 زوايا: الخبير، الناقد، والخطة',
-            'ارسم لي مخططاً بيانياً لتوزيع مصروف شهري: سكن 400، طعام 300، نقل 150، ادخار 250',
-            'اكتب لي كود لعبة أو موقع أنيق بـ HTML وافحصه',
-            'من هو ليونيل ميسي وما هي أبرز إنجازاته؟'
-          ].forEach(function (p) {
-            var card = document.createElement('div');
-            card.className = 'sug-card'; card.textContent = p;
-            card.addEventListener('click', function () { msgInput.value = p; sendMessage(); });
-            grid.appendChild(card);
-          });
-          w.appendChild(grid); chatView.appendChild(w); return;
-        }
-
-        messages.forEach(function (m, idx) {
-          var row = document.createElement('div');
-          row.className = 'msg-row ' + (m.role === 'user' ? 'user' : 'model');
-          var bubble = document.createElement('div');
-          bubble.className = 'bubble';
-          var chartObj = m.role === 'model' ? extractChart(m.text || '') : null;
-
-          if (animateLast && idx === messages.length - 1 && m.role === 'model' && !m.imageUrl && (m.text || '').length > 20) {
-            typeEffect(bubble, m.text, function () {
-              attachCodeHandlers(bubble);
-              if (chartObj) renderChartBox(bubble, chartObj);
-            });
-          } else {
-            bubble.innerHTML = formatText(m.text || '');
-            attachCodeHandlers(bubble);
-            if (chartObj) renderChartBox(bubble, chartObj);
-          }
-
-          if (m.imageDataUrl || m.imageUrl) {
-            var imgSrc = m.imageDataUrl || m.imageUrl;
-            var img = document.createElement('img'); img.className = 'msg-media'; img.src = imgSrc;
-            img.addEventListener('click', function () {
-              document.getElementById('zoomImg').src = imgSrc;
-              document.getElementById('imgZoomModal').classList.add('open');
-            });
-            bubble.appendChild(img);
-          }
-          row.appendChild(bubble);
-
-          if (m.role === 'model') {
-            var actions = document.createElement('div'); actions.className = 'msg-actions';
-
-            var speakB = document.createElement('button'); speakB.className = 'act-icon'; speakB.title = 'استماع / إيقاف'; speakB.innerHTML = SVG_SPEAK;
-            speakB.addEventListener('click', function () { toggleSpeak(m.text || '', speakB); });
-            actions.appendChild(speakB);
-
-            var copyB = document.createElement('button'); copyB.className = 'act-icon'; copyB.title = 'نسخ'; copyB.innerHTML = SVG_COPY;
-            copyB.addEventListener('click', function () {
-              copyToClipboard(m.text || ''); copyB.innerHTML = SVG_DONE;
-              setTimeout(function () { copyB.innerHTML = SVG_COPY; }, 1500);
-            });
-            actions.appendChild(copyB);
-
-            var shareB = document.createElement('button'); shareB.className = 'act-icon'; shareB.title = 'مشاركة'; shareB.innerHTML = SVG_SHARE;
-            shareB.addEventListener('click', function () {
-              if (navigator.share) navigator.share({ text: m.text || '' }).catch(function () {});
-              else copyToClipboard(m.text || '');
-            });
-            actions.appendChild(shareB);
-
-            var favB = document.createElement('button'); favB.className = 'act-icon'; favB.title = 'حفظ'; favB.innerHTML = SVG_SAVE;
-            favB.addEventListener('click', function () {
-              favs.unshift(m.text || ''); try { localStorage.setItem(userKey('nexus_favs'), JSON.stringify(favs.slice(0, 30))); } catch (e) {}
-              favB.innerHTML = SVG_DONE;
-            });
-            actions.appendChild(favB);
-
-            if (m.imageUrl) {
-              var dl = document.createElement('a'); dl.className = 'act-icon'; dl.title = 'تنزيل';
-              dl.href = m.imageUrl; dl.download = 'nexus-image.png';
-              dl.target = '_blank'; dl.innerHTML = SVG_DL; actions.appendChild(dl);
-            }
-
-            var flagB = document.createElement('button'); flagB.className = 'act-icon report'; flagB.title = 'إبلاغ عن محتوى'; flagB.innerHTML = SVG_FLAG;
-            flagB.addEventListener('click', function () {
-              pendingReportSnippet = (m.text || '') + (m.imageUrl ? ' [IMAGE]' : '');
-              reportModal.classList.add('open');
-            });
-            actions.appendChild(flagB);
-
-            row.appendChild(actions);
-          }
-          chatView.appendChild(row);
-        });
-
-        if (isThinking) {
-          var tRow = document.createElement('div');
-          tRow.className = 'msg-row model';
-          tRow.innerHTML = '<div class="thinking-wrap">' + SVG_CHECKLIST + '<div class="typing-dots"><span></span><span></span><span></span></div></div>';
-          chatView.appendChild(tRow);
-        }
-        if (scrollBottom) {
-          chatView.scrollTop = chatView.scrollHeight;
-        }
-      }
-
-      function getGuestUsage() {
-        try { return JSON.parse(localStorage.getItem('nexus_guest_usage') || '{"msgs":0,"imgs":0}'); } catch (_) { return { msgs: 0, imgs: 0 }; }
-      }
-      function saveGuestUsage(u) {
-        try { localStorage.setItem('nexus_guest_usage', JSON.stringify(u)); } catch (_) {}
-      }
-
-      async function sendMessage() {
-        if (!navigator.onLine) {
-          alert('لا يوجد اتصال بالإنترنت حالياً.');
-          return;
-        }
-        var text = (msgInput.value.trim() + attachedText).trim();
-        if (!text && !attachedFile) return;
-
-        var isGuest = !currentUser || currentUser.provider === 'guest';
-        var isImgReq = /^(ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(text);
-        if (isGuest) {
-          var usage = getGuestUsage();
-          if (usage.msgs >= 5) {
-            if (confirm('وصلت إلى الحد المجاني للزائر (5 رسائل). سجّل دخولك بحساب Google للحصول على عدد غير محدود!')) {
-              authScreen.classList.remove('hidden');
-            }
-            return;
-          }
-          if (isImgReq && usage.imgs >= 1) {
-            if (confirm('الزائر مسموح له بصورة واحدة فقط. سجّل دخولك بحساب Google لتوليد صور غير محدودة!')) {
-              authScreen.classList.remove('hidden');
-            }
-            return;
-          }
-          usage.msgs += 1;
-          if (isImgReq) usage.imgs += 1;
-          saveGuestUsage(usage);
-        }
-        if (!currentChatId) {
-          currentChatId = Date.now().toString();
-          chats.unshift({ id: currentChatId, title: msgInput.value.trim() || 'ملف مرفق', messages: [] });
-        }
-        var chat = chats.find(function (c) { return c.id === currentChatId; });
-        chat.messages.push({
-          role: 'user', text: text || 'حلل هذا الملف',
-          imageBase64: attachedFile ? attachedFile.base64 : null,
-          imageMime: attachedFile ? attachedFile.mime : null,
-          imageDataUrl: attachedFile ? attachedFile.dataUrl : null
-        });
-        msgInput.value = ''; msgInput.style.height = 'auto'; clearAttachment();
-        saveChats();
-        renderMessages(chat.messages, false, true, true);
-        sendBtn.disabled = true;
-
-        var nbSys = activeNotebook
-          ? ('أنت تعمل داخل دفتر الملاحظات "' + activeNotebook.title + '".\n' + (activeNotebook.sources ? 'المصادر:\n' + activeNotebook.sources + '\n' : '') + (activeNotebook.instr || ''))
-          : '';
-        var memSys = (memAbout || memStyle)
-          ? ('ذاكرة المستخدم الدائمة:\n' + (memAbout ? ('معلومات عن المستخدم: ' + memAbout + '\n') : '') + (memStyle ? ('أسلوب الرد المفضل: ' + memStyle) : ''))
-          : '';
-        var combinedSys = [currentSys, customInstruction, memSys, nbSys].filter(Boolean).join('\n');
-
-        try {
-          var res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              mode: currentMode, system: combinedSys || undefined,
-              messages: chat.messages.map(function (m) {
-                return { role: m.role, text: m.text, imageBase64: m.imageBase64, imageMime: m.imageMime };
-              })
-            })
-          });
-          var data = await res.json();
-          if (!res.ok) {
-            chat.messages.push({ role: 'model', text: 'خطأ: ' + (data.error || 'حاول مجدداً') });
-          } else if (data.imagePrompt) {
-            renderMessages(chat.messages, false, true, false);
-            var imgUrl = await generateSmartImage(data.imagePrompt);
-            chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl });
-          } else {
-            chat.messages.push({ role: 'model', text: data.text || '', imageUrl: data.imageUrl || null });
-          }
-        } catch (e) {
-          chat.messages.push({ role: 'model', text: 'تعذر إتمام الطلب، تأكد من الاتصال بالإنترنت وحاول مجدداً.' });
-        } finally {
-          sendBtn.disabled = false; saveChats(); renderMessages(chat.messages, true, false, false);
-        }
-      }
-
-      if (currentUser) {
-        loadUserData();
-      } else {
-        authScreen.classList.remove('hidden');
-      }
-    });
-  </script>
+<div class="auth-screen hidden" id="authScreen">
+<div class="auth-card">
+<div class="auth-logo">
+<svg style="width:32px;height:32px;stroke:none;fill:url(#nGrad)" viewBox="0 0 24 24">
+<defs>
+<linearGradient id="nGrad" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#60a5fa"/>
+<stop offset="50%" stop-color="#a78bfa"/>
+<stop offset="100%" stop-color="#f472b6"/>
+</linearGradient>
+</defs>
+<path d="M5 19V5h3.2l7.6 9.8V5H19v14h-3.2L8.2 9.2V19z"/>
+</svg>
+</div>
+<div class="auth-title">NEXUS AI</div>
+<p class="auth-sub">مساعدك الذكي المتكامل للتحليل، البرمجة، المخططات البيانية، وتوليد الصور</p>
+<button class="sso-google" id="googleSignInBtn" type="button">
+<svg viewBox="0 0 48 48" style="stroke:none;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+<span>المتابعة باستخدام Google</span>
+</button>
+<button class="auth-guest" id="authGuestBtn" type="button">الدخول كزائر</button>
+<div id="authMsg" style="display:none;font-size:0.78rem;color:#fca5a5;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);padding:8px 10px;border-radius:12px;line-height:1.5;"></div>
+<div class="auth-foot">الزائر: 5 رسائل وصورة واحدة • المسجّل: غير محدود<br><a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
+</div>
+</div>
+<header class="topbar">
+<button class="icon-plain" id="historyBtn" title="القائمة">
+<svg viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg>
+</button>
+<button class="mode-trigger" id="modeTrigger">
+<span id="modeLabel">NEXUS AI</span>
+<svg style="width:16px;height:16px;color:var(--muted)" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+</button>
+<div class="top-spacer"></div>
+<div class="mode-menu" id="modeMenu">
+<button class="mode-opt active" data-mode="daily" data-label="NEXUS AI" data-sys="">
+<div>
+<span class="mode-opt-title">الوضع الشامل</span>
+<span class="mode-opt-sub">سريع، ذكي، ومباشر</span>
+</div>
+<span class="mode-check">✓</span>
+</button>
+<button class="mode-opt" data-mode="multi" data-label="NEXUS عقول" data-sys="أنت NEXUS AI في وضع العقول المتعددة. ناقش كل طلب من 3 زوايا واضحة: 1) رأي الخبير التقني، 2) رأي الناقد الصريح (المخاطر)، 3) الخطة النهائية الأفضل.">
+<div>
+<span class="mode-opt-title">العقول المتعددة</span>
+<span class="mode-opt-sub">رأي الخبير + الناقد + الخطة</span>
+</div>
+<span class="mode-check"></span>
+</button>
+<button class="mode-opt" data-mode="deep" data-label="NEXUS أعمق" data-sys="أنت NEXUS AI في وضع التحليل العميق. فكّر خطوة بخطوة وقدم إجابات عميقة ومفصلة.">
+<div>
+<span class="mode-opt-title">تحليل أعمق</span>
+<span class="mode-opt-sub">تفكير منطقي وتحليل مفصل</span>
+</div>
+<span class="mode-check"></span>
+</button>
+<button class="mode-opt" data-mode="code" data-label="NEXUS مبرمج" data-sys="أنت NEXUS AI في وضع الهندسة البرمجية. اكتب أكواداً نظيفة، افحص الثغرات، وقدّم حلولاً قابلة للتشغيل.">
+<div>
+<span class="mode-opt-title">خبير برمجة</span>
+<span class="mode-opt-sub">بناء، فحص ثغرات، وتشغيل</span>
+</div>
+<span class="mode-check"></span>
+</button>
+</div>
+</header>
+<div class="net-banner" id="netBanner"></div>
+<div class="nb-active-bar" id="nbActiveBar">
+<span id="nbActiveLabel">دفتر: ...</span>
+<button class="nb-exit" id="nbExitBtn" type="button">إغلاق الدفتر</button>
+</div>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer">
+<div class="drawer-top">
+<span class="drawer-brand">NEXUS AI</span>
+<div class="drawer-top-btns">
+<button class="icon-plain" id="drawerSearchToggle" title="بحث">
+<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+</button>
+<button class="icon-plain" id="drawerCloseBtn" title="إغلاق">
+<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</div>
+</div>
+<div class="drawer-search-box" id="drawerSearchBox">
+<input class="drawer-search-input" id="drawerSearchInput" type="text" placeholder="ابحث في المحادثات..." />
+</div>
+<div class="drawer-scroll">
+<button class="d-menu-item" id="newChatBtn" type="button">
+<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+<span>محادثة جديدة</span>
+</button>
+<button class="d-menu-item" id="libraryBtn" type="button">
+<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+<span>المكتبة</span>
+</button>
+<button class="d-menu-item" id="galleryBtn" type="button">
+<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+<span>الصور</span>
+</button>
+<button class="d-menu-item" id="customBtn" type="button">
+<svg viewBox="0 0 24 24"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+<span>تخصيص</span>
+</button>
+<div class="d-sec-title"><span>دفاتر الملاحظات</span></div>
+<button class="d-menu-item" id="notesBtn" type="button">
+<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+<span>دفتر ملاحظات جديد</span>
+</button>
+<div id="notebooksDrawerList"></div>
+<div class="d-sec-title"><span>المحادثات</span></div>
+<div id="historyList"></div>
+</div>
+<div class="drawer-foot">
+<div class="drawer-user">
+<div class="user-avatar" id="userAvatar">N</div>
+<div class="user-name" id="userName">زائر</div>
+</div>
+<button class="icon-plain" id="settingsBtn" title="إعدادات الحساب">
+<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+</button>
+</div>
+</aside>
+<main class="main-view" id="chatView"></main>
+<div class="composer-wrap">
+<div class="quick-bar">
+<button class="q-chip" data-prefix="حلل فكرة هذا المشروع من 3 زوايا (الخبير، الناقد، والخطة): ">تحليل مشروع</button>
+<button class="q-chip" data-prefix="ارسم لي مخططاً بيانياً للبيانات التالية: ">مخطط بياني</button>
+<button class="q-chip" data-prefix="افحص هذا الكود واكتشف الأخطاء والثغرات وحسّنه: ">فحص كود</button>
+<button class="q-chip" data-prefix="ابحث في الويب عن: ">بحث حي</button>
+<button class="q-chip" data-prefix="ارسم ">صورة</button>
+</div>
+<div class="composer">
+<div class="preview-bar" id="previewBar">
+<img id="previewImg" class="preview-img" alt="preview" />
+<span id="previewName">ملف مرفق</span>
+<button class="remove-img" id="removeImgBtn">حذف</button>
+</div>
+<textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل NEXUS AI..."></textarea>
+<div class="composer-bottom">
+<input type="file" id="fileInput" accept="image/*,.pdf,.txt,.csv,.js,.html,.css,.json,.md" hidden />
+<button class="icon-plain" id="imgBtn" title="إرفاق صورة أو ملف">
+<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+<div class="composer-left">
+<button class="mic-btn" id="micBtn" title="تحدث بالصوت">
+<svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+</button>
+<button class="send-circle" id="sendBtn" title="إرسال">
+<svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
+</div>
+</div>
+</div>
+<div class="ai-disclaimer">قد يعرض NEXUS AI معلومات غير دقيقة، بما في ذلك حول الأشخاص، لذلك يُرجى التحقق من صحة ردوده • <a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
+</div>
+<!-- Notebooks Screen -->
+<div class="nb-screen" id="nbScreen">
+<div class="nb-topbar">
+<button class="icon-plain" id="nbCloseBtn" title="إغلاق">
+<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+<span style="font-weight:700;font-size:0.95rem;">دفاتر الملاحظات</span>
+<div style="width:38px;"></div>
+</div>
+<div class="nb-intro" id="nbIntroView">
+<svg class="nb-intro-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+<h2>نقدّم لك "دفاتر الملاحظات"</h2>
+<div class="nb-intro-sub">آفاق جديدة لمشاريعك | بمساعدة NEXUS Notebook</div>
+<div class="nb-features">
+<div class="nb-feat-row">
+<div class="nb-feat-circle"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+<span class="nb-feat-text">تجميع المحادثات حسب الموضوع</span>
+</div>
+<div class="nb-feat-row">
+<div class="nb-feat-circle"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="13" height="15" rx="2"/><path d="M5 7H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1"/></svg></div>
+<span class="nb-feat-text">إضافة وحفظ مصادر وملاحظات متعددة</span>
+</div>
+<div class="nb-feat-row">
+<div class="nb-feat-circle"><svg viewBox="0 0 24 24"><polyline points="3 7 5 9 9 5"/><line x1="12" y1="7" x2="21" y2="7"/><polyline points="3 16 5 18 9 14"/><line x1="12" y1="16" x2="21" y2="16"/></svg></div>
+<span class="nb-feat-text">ضبط تعليمات مخصّصة لكل مشروع</span>
+</div>
+</div>
+<button class="nb-start-btn" id="nbStartBtn" type="button">
+<span>+ البدء</span>
+</button>
+</div>
+<div class="nb-editor hidden" id="nbEditorView">
+<input class="field-box" id="nbTitleInput" type="text" placeholder="اسم الدفتر (مثال: مشروع التخرج / تعلم البرمجة)..." />
+<textarea class="field-box" id="nbSourcesInput" rows="5" placeholder="ألصق هنا المصادر أو النصوص أو الملاحظات التي تريد أن يعتمد عليها الذكاء الاصطناعي..."></textarea>
+<textarea class="field-box" id="nbInstrInput" rows="2" placeholder="تعليمات مخصّصة لهذا الدفتر (اختياري)..."></textarea>
+<button class="btn-primary" id="nbSaveAndUseBtn" type="button">حفظ وبدء المحادثة داخل الدفتر</button>
+<div id="nbSavedCards" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+</div>
+</div>
+<!-- Live Code Preview Modal -->
+<div class="modal" id="codeModal">
+<div class="modal-box">
+<div class="modal-head"><span>معاينة الكود المباشرة</span><button class="icon-plain" id="closeModal">✕</button></div>
+<iframe id="modalFrame" class="modal-frame" sandbox="allow-scripts"></iframe>
+</div>
+</div>
+<!-- Image Zoom Modal -->
+<div class="modal" id="imgZoomModal">
+<div class="modal-box" style="background:transparent;border:none;max-width:94vw;">
+<div style="text-align:left;margin-bottom:8px;"><button class="icon-plain" id="closeZoom" style="background:rgba(0,0,0,0.7);color:#fff;">✕</button></div>
+<img id="zoomImg" src="" alt="zoom" style="width:100%;max-height:80dvh;object-fit:contain;border-radius:16px;" />
+</div>
+</div>
+<!-- Report Modal -->
+<div class="modal" id="reportModal">
+<div class="modal-box small">
+<div class="modal-head"><span>الإبلاغ عن محتوى غير لائق</span><button class="icon-plain" id="closeReport">✕</button></div>
+<div class="modal-body">
+<button class="report-opt active" data-reason="محتوى مسيء أو عنيف">محتوى مسيء أو عنيف</button>
+<button class="report-opt" data-reason="محتوى غير مناسب للقاصرين">محتوى غير مناسب للقاصرين</button>
+<button class="report-opt" data-reason="معلومات خاطئة أو مضللة">معلومات خاطئة أو مضللة</button>
+<button class="report-opt" data-reason="سبب آخر">سبب آخر</button>
+<textarea class="field-box" id="reportNote" rows="2" placeholder="تفاصيل إضافية (اختياري)..."></textarea>
+<button class="btn-danger" id="submitReportBtn">إرسال البلاغ</button>
+</div>
+</div>
+</div>
+<!-- Library (Favorites) Modal -->
+<div class="modal" id="libraryModal">
+<div class="modal-box">
+<div class="modal-head"><span>المكتبة (الردود المحفوظة)</span><button class="icon-plain" id="closeLibrary">✕</button></div>
+<div class="modal-body" id="favList"></div>
+</div>
+</div>
+<!-- Images Gallery Modal -->
+<div class="modal" id="galleryModal">
+<div class="modal-box">
+<div class="modal-head"><span>معرض الصور</span><button class="icon-plain" id="closeGallery">✕</button></div>
+<div class="modal-body" id="galleryList"></div>
+</div>
+</div>
+<!-- Custom Instructions Modal -->
+<div class="modal" id="customModal">
+<div class="modal-box small">
+<div class="modal-head"><span>تخصيص NEXUS AI</span><button class="icon-plain" id="closeCustom">✕</button></div>
+<div class="modal-body">
+<p style="font-size:0.82rem;color:var(--muted);">اكتب تعليمات ثابتة يتذكرها NEXUS AI في كل محادثة (مثل: أجب باختصار، أو اشرح لي بلغة بسيطة).</p>
+<textarea class="field-box" id="customPromptInput" rows="4" placeholder="مثال: خاطبني دائماً بأسلوب تقني مختصر..."></textarea>
+<button class="btn-primary" id="saveCustomBtn">حفظ التخصيص</button>
+</div>
+</div>
+</div>
+<!-- Account / Settings & Custom Memory Modal -->
+<div class="modal" id="settingsModal">
+<div class="modal-box small">
+<div class="modal-head"><span>الحساب والذاكرة المخصّصة</span><button class="icon-plain" id="closeSettings">✕</button></div>
+<div class="modal-body">
+<div style="font-size:0.84rem;color:var(--muted);" id="settingsAccountInfo"></div>
+<div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+<strong style="font-size:0.88rem;color:#fff;">الذاكرة المخصّصة</strong>
+<textarea class="field-box" id="memAboutInput" rows="3" placeholder="معلومات عنك (اسمك، بلدك، اهتماماتك، فريقك المفضل...)"></textarea>
+<textarea class="field-box" id="memStyleInput" rows="2" placeholder="كيف تفضل أسلوب الرد؟ (مثال: مختصر ومباشر، بالعربية...)"></textarea>
+<div style="display:flex;gap:8px;">
+<button class="btn-primary" id="saveMemoryBtn" type="button" style="flex:1;">حفظ الذاكرة</button>
+<button class="code-btn" id="clearMemoryBtn" type="button" style="padding:0 12px;">مسح</button>
+</div>
+</div>
+<a href="/privacy" target="_blank" style="color:var(--cyan);font-size:0.84rem;text-decoration:none;margin-top:4px;">عرض سياسة الخصوصية</a>
+<button class="btn-danger" id="logoutBtn">تسجيل الخروج</button>
+</div>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.register('/sw.js').catch(function () {});
+}
+var netBanner = document.getElementById('netBanner');
+function updateOnlineState() {
+if (!navigator.onLine) {
+netBanner.textContent = 'لا يوجد اتصال بالإنترنت. تحقق من الشبكة.';
+netBanner.className = 'net-banner show';
+} else {
+netBanner.className = 'net-banner';
+}
+}
+window.addEventListener('online', updateOnlineState);
+window.addEventListener('offline', updateOnlineState);
+updateOnlineState();
+var pingTimer = setTimeout(function () {
+if (navigator.onLine) {
+netBanner.textContent = 'جاري تنشيط الخادم، يرجى الانتظار لحظات...';
+netBanner.className = 'net-banner show warn';
+}
+}, 2500);
+fetch('/api/ping').then(function () {
+clearTimeout(pingTimer); updateOnlineState();
+}).catch(function () { clearTimeout(pingTimer); });
+var googleClientId = '';
+var googleOneTapInited = false;
+function showAuthMsg(msg) {
+var am = document.getElementById('authMsg');
+if (!am) return;
+am.style.display = 'block';
+am.textContent = msg;
+}
+async function handleGoogleCredential(response) {
+if (!response || !response.credential) return;
+try {
+var r = await fetch('/api/auth/google', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ credential: response.credential })
+});
+var info = await r.json();
+if (!r.ok || !info.email) {
+showAuthMsg(info.error || 'تعذر التحقق من حساب Google.');
+return;
+}
+enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google' });
+} catch (err) {
+showAuthMsg('تعذر الاتصال بالخادم للتحقق من حساب Google.');
+}
+}
+function initGoogleOneTap() {
+if (!googleClientId || !window.google || !google.accounts || !google.accounts.id) return false;
+if (!googleOneTapInited) {
+googleOneTapInited = true;
+google.accounts.id.initialize({
+client_id: googleClientId,
+callback: handleGoogleCredential,
+auto_select: false,
+cancel_on_tap_outside: true,
+use_fedcm_for_prompt: true,
+itp_support: true
+});
+}
+return true;
+}
+function openGoogleOAuthFallback() {
+if (!googleClientId || !window.google || !google.accounts || !google.accounts.oauth2) {
+showAuthMsg('لتفعيل قائمة حسابات Google، أضف GOOGLE_CLIENT_ID في Render أولاً (أو اضغط الدخول كزائر للتجربة).');
+return;
+}
+var tokenClient = google.accounts.oauth2.initTokenClient({
+client_id: googleClientId,
+scope: 'openid email profile',
+prompt: 'select_account',
+callback: async function (tokenResp) {
+if (!tokenResp || !tokenResp.access_token) return;
+try {
+var r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+headers: { 'Authorization': 'Bearer ' + tokenResp.access_token }
+});
+var info = await r.json();
+if (!r.ok || !info.email) return showAuthMsg('تعذر جلب بيانات حساب Google.');
+enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google' });
+} catch (err) {
+showAuthMsg('تعذر الاتصال بحساب Google.');
+}
+}
+});
+tokenClient.requestAccessToken();
+}
+fetch('/api/auth-config').then(function (r) { return r.json(); }).then(function (cfg) {
+googleClientId = (cfg && cfg.googleClientId) || '';
+if (googleClientId && !currentUser) {
+var tries = 0;
+var t = setInterval(function () {
+tries++;
+if (initGoogleOneTap()) {
+clearInterval(t);
+try { google.accounts.id.prompt(); } catch (_) {}
+} else if (tries > 15) {
+clearInterval(t);
+}
+}, 300);
+}
+}).catch(function () {});
+var currentUser = null;
+try { currentUser = JSON.parse(localStorage.getItem('nexus_user_v1') || 'null'); } catch (e) { currentUser = null; }
+var chats = [];
+var favs = [];
+var notebooks = [];
+var activeNotebook = null;
+var customInstruction = '';
+var memAbout = '';
+var memStyle = '';
+var authScreen = document.getElementById('authScreen');
+var googleSignInBtn = document.getElementById('googleSignInBtn');
+var authGuestBtn = document.getElementById('authGuestBtn');
+function userKey(prefix) {
+var id = (currentUser && currentUser.email) ? currentUser.email.toLowerCase() : 'guest';
+return prefix + '_' + id;
+}
+function loadUserData() {
+try { chats = JSON.parse(localStorage.getItem(userKey('nexus_chats')) || '[]'); } catch (e) { chats = []; }
+try { favs = JSON.parse(localStorage.getItem(userKey('nexus_favs')) || '[]'); } catch (e) { favs = []; }
+try { notebooks = JSON.parse(localStorage.getItem(userKey('nexus_notebooks')) || '[]'); } catch (e) { notebooks = []; }
+try { customInstruction = localStorage.getItem(userKey('nexus_custom')) || ''; } catch (e) { customInstruction = ''; }
+try { var memObj = JSON.parse(localStorage.getItem(userKey('nexus_memory')) || '{}'); memAbout = memObj.about || ''; memStyle = memObj.style || ''; } catch (e) { memAbout = ''; memStyle = ''; }
+var name = (currentUser && currentUser.name) ? currentUser.name : 'زائر';
+var email = (currentUser && currentUser.email && currentUser.email !== 'guest') ? currentUser.email : 'حساب زائر (محلي)';
+document.getElementById('userName').textContent = name;
+document.getElementById('settingsAccountInfo').textContent = name + ' — ' + email;
+var av = document.getElementById('userAvatar');
+if (currentUser && currentUser.picture) {
+av.innerHTML = '<img src="' + currentUser.picture + '" alt="avatar" />';
+} else {
+av.textContent = name.charAt(0).toUpperCase();
+}
+currentChatId = null;
+renderNotebooksDrawer();
+renderHistory();
+renderMessages([]);
+}
+function enterApp(userObj) {
+currentUser = userObj;
+try { localStorage.setItem('nexus_user_v1', JSON.stringify(userObj)); } catch (e) {}
+authScreen.classList.add('hidden');
+loadUserData();
+}
+googleSignInBtn.addEventListener('click', function () {
+if (!googleClientId) {
+showAuthMsg('لتفعيل قائمة حسابات Google، أضف GOOGLE_CLIENT_ID في Render أولاً (أو اضغط الدخول كزائر للتجربة).');
+return;
+}
+if (initGoogleOneTap()) {
+try {
+google.accounts.id.prompt(function (notification) {
+if (notification && (notification.isNotDisplayed() || notification.isSkippedMoment())) {
+openGoogleOAuthFallback();
+}
+});
+return;
+} catch (_) {}
+}
+openGoogleOAuthFallback();
+});
+authGuestBtn.addEventListener('click', function () {
+enterApp({ name: 'زائر', email: 'guest', provider: 'guest' });
+});
+document.getElementById('logoutBtn').addEventListener('click', function () {
+if (currentUser && currentUser.provider === 'cloud' && typeof puter !== 'undefined' && puter.auth) {
+try { puter.auth.signOut(); } catch (_) {}
+}
+if (window.google && google.accounts && google.accounts.id) {
+try { google.accounts.id.disableAutoSelect(); } catch (_) {}
+}
+localStorage.removeItem('nexus_user_v1');
+currentUser = null;
+document.getElementById('settingsModal').classList.remove('open');
+closeDrawer();
+authScreen.classList.remove('hidden');
+});
+var currentChatId = null;
+var currentMode = 'daily';
+var currentSys = '';
+var attachedFile = null;
+var attachedText = '';
+var recognition = null;
+var isRecording = false;
+var pendingReportSnippet = '';
+var selectedReportReason = 'محتوى مسيء أو عنيف';
+var activeSpeakBtn = null;
+var chatView = document.getElementById('chatView');
+var drawer = document.getElementById('drawer');
+var drawerBackdrop = document.getElementById('drawerBackdrop');
+var historyList = document.getElementById('historyList');
+var drawerSearchInput = document.getElementById('drawerSearchInput');
+var msgInput = document.getElementById('msgInput');
+var sendBtn = document.getElementById('sendBtn');
+var fileInput = document.getElementById('fileInput');
+var previewBar = document.getElementById('previewBar');
+var previewImg = document.getElementById('previewImg');
+var previewName = document.getElementById('previewName');
+var micBtn = document.getElementById('micBtn');
+var modeTrigger = document.getElementById('modeTrigger');
+var modeMenu = document.getElementById('modeMenu');
+var modeLabel = document.getElementById('modeLabel');
+var nbScreen = document.getElementById('nbScreen');
+var nbIntroView = document.getElementById('nbIntroView');
+var nbEditorView = document.getElementById('nbEditorView');
+var nbActiveBar = document.getElementById('nbActiveBar');
+var SVG_SPEAK = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+var SVG_STOP = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+var SVG_COPY = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+var SVG_SAVE = '<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+var SVG_SHARE = '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+var SVG_DL = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+var SVG_FLAG = '<svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
+var SVG_DONE = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+var SVG_CHECKLIST = '<svg class="thinking-checklist" viewBox="0 0 24 24"><polyline points="3 7 5 9 9 5"/><line x1="12" y1="7" x2="21" y2="7"/><polyline points="3 16 5 18 9 14"/><line x1="12" y1="16" x2="21" y2="16"/></svg>';
+function openDrawer() { drawer.classList.add('open'); drawerBackdrop.classList.add('open'); }
+function closeDrawer() { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); }
+document.getElementById('historyBtn').addEventListener('click', openDrawer);
+document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
+drawerBackdrop.addEventListener('click', closeDrawer);
+document.getElementById('drawerSearchToggle').addEventListener('click', function () {
+var box = document.getElementById('drawerSearchBox');
+box.classList.toggle('open');
+if (box.classList.contains('open')) drawerSearchInput.focus();
+else { drawerSearchInput.value = ''; renderHistory(); }
+});
+drawerSearchInput.addEventListener('input', function () { renderHistory(drawerSearchInput.value.trim()); });
+document.getElementById('newChatBtn').addEventListener('click', function () {
+currentChatId = null; closeDrawer(); renderMessages([]); renderHistory();
+});
+document.getElementById('libraryBtn').addEventListener('click', function () {
+closeDrawer(); renderFavs(); document.getElementById('libraryModal').classList.add('open');
+});
+document.getElementById('closeLibrary').addEventListener('click', function () {
+document.getElementById('libraryModal').classList.remove('open');
+});
+document.getElementById('galleryBtn').addEventListener('click', function () {
+closeDrawer(); renderGallery(); document.getElementById('galleryModal').classList.add('open');
+});
+document.getElementById('closeGallery').addEventListener('click', function () {
+document.getElementById('galleryModal').classList.remove('open');
+});
+document.getElementById('customBtn').addEventListener('click', function () {
+closeDrawer();
+document.getElementById('customPromptInput').value = customInstruction;
+document.getElementById('customModal').classList.add('open');
+});
+document.getElementById('closeCustom').addEventListener('click', function () {
+document.getElementById('customModal').classList.remove('open');
+});
+document.getElementById('saveCustomBtn').addEventListener('click', function () {
+customInstruction = document.getElementById('customPromptInput').value.trim();
+try { localStorage.setItem(userKey('nexus_custom'), customInstruction); } catch (_) {}
+document.getElementById('customModal').classList.remove('open');
+});
+document.getElementById('notesBtn').addEventListener('click', function () {
+closeDrawer();
+nbIntroView.classList.remove('hidden');
+nbEditorView.classList.add('hidden');
+nbScreen.classList.add('open');
+});
+document.getElementById('nbCloseBtn').addEventListener('click', function () {
+nbScreen.classList.remove('open');
+});
+document.getElementById('nbStartBtn').addEventListener('click', function () {
+nbIntroView.classList.add('hidden');
+nbEditorView.classList.remove('hidden');
+renderNotebooksEditor();
+});
+document.getElementById('nbSaveAndUseBtn').addEventListener('click', function () {
+var title = document.getElementById('nbTitleInput').value.trim() || 'دفتر مشروع جديد';
+var sources = document.getElementById('nbSourcesInput').value.trim();
+var instr = document.getElementById('nbInstrInput').value.trim();
+var nb = { id: Date.now(), title: title, sources: sources, instr: instr };
+notebooks.unshift(nb);
+try { localStorage.setItem(userKey('nexus_notebooks'), JSON.stringify(notebooks.slice(0, 20))); } catch (_) {}
+document.getElementById('nbTitleInput').value = '';
+document.getElementById('nbSourcesInput').value = '';
+document.getElementById('nbInstrInput').value = '';
+activateNotebook(nb);
+nbScreen.classList.remove('open');
+renderNotebooksDrawer();
+});
+document.getElementById('nbExitBtn').addEventListener('click', function () {
+activeNotebook = null;
+nbActiveBar.classList.remove('show');
+});
+function activateNotebook(nb) {
+activeNotebook = nb;
+document.getElementById('nbActiveLabel').textContent = 'دفتر نشط: ' + nb.title;
+nbActiveBar.classList.add('show');
+currentChatId = null;
+renderMessages([]);
+}
+function renderNotebooksDrawer() {
+var el = document.getElementById('notebooksDrawerList');
+el.innerHTML = '';
+notebooks.slice(0, 5).forEach(function (nb) {
+var row = document.createElement('div');
+row.className = 'hist-item' + (activeNotebook && activeNotebook.id === nb.id ? ' active' : '');
+var t = document.createElement('span'); t.className = 'hist-text'; t.textContent = nb.title;
+t.addEventListener('click', function () { closeDrawer(); activateNotebook(nb); });
+var d = document.createElement('span'); d.className = 'hist-del'; d.textContent = '✕';
+d.addEventListener('click', function (e) {
+e.stopPropagation();
+notebooks = notebooks.filter(function (x) { return x.id !== nb.id; });
+if (activeNotebook && activeNotebook.id === nb.id) { activeNotebook = null; nbActiveBar.classList.remove('show'); }
+try { localStorage.setItem(userKey('nexus_notebooks'), JSON.stringify(notebooks)); } catch (_) {}
+renderNotebooksDrawer();
+});
+row.appendChild(t); row.appendChild(d); el.appendChild(row);
+});
+}
+function renderNotebooksEditor() {
+var box = document.getElementById('nbSavedCards');
+box.innerHTML = '';
+notebooks.forEach(function (nb) {
+var card = document.createElement('div');
+card.style.cssText = 'background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;';
+card.innerHTML = '<span style="font-size:0.86rem;font-weight:700;">' + nb.title + '</span><button class="code-btn" type="button">فتح</button>';
+card.querySelector('button').addEventListener('click', function () {
+activateNotebook(nb);
+nbScreen.classList.remove('open');
+});
+box.appendChild(card);
+});
+}
+document.getElementById('settingsBtn').addEventListener('click', function () {
+document.getElementById('memAboutInput').value = memAbout;
+document.getElementById('memStyleInput').value = memStyle;
+document.getElementById('settingsModal').classList.add('open');
+});
+document.getElementById('saveMemoryBtn').addEventListener('click', function () {
+memAbout = document.getElementById('memAboutInput').value.trim();
+memStyle = document.getElementById('memStyleInput').value.trim();
+try { localStorage.setItem(userKey('nexus_memory'), JSON.stringify({ about: memAbout, style: memStyle })); } catch (_) {}
+document.getElementById('settingsModal').classList.remove('open');
+});
+document.getElementById('clearMemoryBtn').addEventListener('click', function () {
+memAbout = ''; memStyle = '';
+document.getElementById('memAboutInput').value = '';
+document.getElementById('memStyleInput').value = '';
+try { localStorage.removeItem(userKey('nexus_memory')); } catch (_) {}
+});
+document.getElementById('closeSettings').addEventListener('click', function () {
+document.getElementById('settingsModal').classList.remove('open');
+});
+document.getElementById('closeZoom').addEventListener('click', function () {
+document.getElementById('imgZoomModal').classList.remove('open');
+});
+function copyToClipboard(txt) {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+return navigator.clipboard.writeText(txt).catch(function () { fallbackCopy(txt); });
+}
+fallbackCopy(txt);
+return Promise.resolve();
+}
+function fallbackCopy(txt) {
+var ta = document.createElement('textarea');
+ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+document.body.appendChild(ta); ta.select();
+try { document.execCommand('copy'); } catch (_) {}
+document.body.removeChild(ta);
+}
+modeTrigger.addEventListener('click', function (e) { e.stopPropagation(); modeMenu.classList.toggle('open'); });
+document.addEventListener('click', function () { modeMenu.classList.remove('open'); });
+document.querySelectorAll('.mode-opt').forEach(function (opt) {
+opt.addEventListener('click', function () {
+document.querySelectorAll('.mode-opt').forEach(function (o) {
+o.classList.remove('active');
+o.querySelector('.mode-check').textContent = '';
+});
+opt.classList.add('active');
+opt.querySelector('.mode-check').textContent = '✓';
+currentMode = opt.getAttribute('data-mode');
+currentSys = opt.getAttribute('data-sys');
+modeLabel.textContent = opt.getAttribute('data-label');
+modeMenu.classList.remove('open');
+});
+});
+document.querySelectorAll('.q-chip').forEach(function (q) {
+q.addEventListener('click', function () {
+msgInput.value = q.getAttribute('data-prefix') + msgInput.value;
+msgInput.focus(); autoResize();
+});
+});
+document.getElementById('imgBtn').addEventListener('click', function () { fileInput.click(); });
+document.getElementById('removeImgBtn').addEventListener('click', clearAttachment);
+fileInput.addEventListener('change', function (e) {
+var file = e.target.files[0]; if (!file) return;
+var reader = new FileReader();
+if (file.type.startsWith('image/') || file.type === 'application/pdf') {
+reader.onload = function () {
+attachedFile = {
+dataUrl: file.type.startsWith('image/') ? reader.result : null,
+base64: reader.result.split(',')[1],
+mime: file.type, name: file.name
+};
+attachedText = '';
+previewImg.style.display = file.type.startsWith('image/') ? 'block' : 'none';
+if (file.type.startsWith('image/')) previewImg.src = reader.result;
+previewName.textContent = file.name;
+previewBar.style.display = 'flex';
+};
+reader.readAsDataURL(file);
+} else {
+reader.onload = function () {
+attachedText = '\n[محتوى الملف ' + file.name + ']:\n' + reader.result.slice(0, 8000);
+attachedFile = null; previewImg.style.display = 'none';
+previewName.textContent = file.name; previewBar.style.display = 'flex';
+};
+reader.readAsText(file);
+}
+e.target.value = '';
+});
+function clearAttachment() {
+attachedFile = null; attachedText = ''; previewBar.style.display = 'none';
+}
+micBtn.addEventListener('click', function () {
+var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SpeechRec) return alert('المتصفح لا يدعم الصوت.');
+if (isRecording && recognition) { recognition.stop(); return; }
+recognition = new SpeechRec();
+recognition.lang = 'ar-SA';
+recognition.onstart = function () { isRecording = true; micBtn.classList.add('recording'); };
+recognition.onend = function () { isRecording = false; micBtn.classList.remove('recording'); };
+recognition.onresult = function (ev) {
+msgInput.value = (msgInput.value ? msgInput.value + ' ' : '') + ev.results[0][0].transcript;
+autoResize();
+};
+recognition.start();
+});
+function autoResize() {
+msgInput.style.height = 'auto';
+msgInput.style.height = Math.min(msgInput.scrollHeight, 110) + 'px';
+}
+msgInput.addEventListener('input', autoResize);
+msgInput.addEventListener('keydown', function (e) {
+if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+sendBtn.addEventListener('click', sendMessage);
+function stopSpeaking() {
+if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+if (activeSpeakBtn) {
+activeSpeakBtn.innerHTML = SVG_SPEAK;
+activeSpeakBtn.classList.remove('speaking');
+activeSpeakBtn = null;
+}
+}
+function toggleSpeak(text, btn) {
+if (!('speechSynthesis' in window)) return;
+if (activeSpeakBtn === btn) {
+stopSpeaking();
+return;
+}
+stopSpeaking();
+var fence = new RegExp('\\x60\\x60\\x60[\\s\\S]*?\\x60\\x60\\x60', 'g');
+var cleanSpeech = text.replace(fence, '').replace(/CHART_JSON:[\s\S]*/g, '').replace(/[*#`]/g, '').trim();
+if (!cleanSpeech) return;
+var utter = new SpeechSynthesisUtterance(cleanSpeech);
+utter.lang = 'ar-SA';
+activeSpeakBtn = btn;
+btn.innerHTML = SVG_STOP;
+btn.classList.add('speaking');
+utter.onend = stopSpeaking;
+utter.onerror = stopSpeaking;
+window.speechSynthesis.speak(utter);
+}
+function formatText(text) {
+var clean = text.replace(/CHART_JSON:\s*\{[\s\S]*\}/g, '').trim();
+var codeBlocks = [];
+var blockRe = new RegExp('\\x60\\x60\\x60(\\w*)\\n?([\\s\\S]*?)\\x60\\x60\\x60', 'g');
+var withTokens = clean.replace(blockRe, function (_, lang, code) {
+var idx = codeBlocks.length;
+var escCode = code.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+var isWeb = /html|xml|svg/i.test(lang) || code.indexOf('<html') !== -1 || code.indexOf('<div') !== -1;
+var runBtn = isWeb ? '<button class="code-btn run" type="button">تشغيل</button>' : '';
+var zipBtn = isWeb ? '<button class="code-btn zip" type="button">ZIP</button>' : '';
+var label = lang ? lang : 'code';
+codeBlocks.push('<div class="code-block" dir="ltr"><div class="code-head"><span class="code-lang">' + label + '</span><div class="code-btns">' + runBtn + zipBtn + '<button class="code-btn copy" type="button">نسخ</button></div></div><pre><code>' + escCode + '</code></pre></div>');
+return '@@CODEBLOCK_' + idx + '@@';
+});
+var safe = withTokens.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+var inlineRe = new RegExp('\\x60([^\\x60]+)\\x60', 'g');
+safe = safe
+.replace(/^#{1,6}\s+(.*)$/gm, '<h3>$1</h3>')
+.replace(/^---+$/gm, '')
+.replace(/^[\*\-]\s+(.*)$/gm, '<div class="bullet-line"><span class="bullet-dot">•</span><span>$1</span></div>')
+.replace(inlineRe, '<code class="inline-code">$1</code>')
+.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+.replace(/\*(.*?)\*/g, '$1')
+.replace(/[\*#]/g, '')
+.replace(/\n/g, '<br>')
+.replace(/(<\/h3>|<\/div>)<br>/g, '$1');
+for (var i = 0; i < codeBlocks.length; i++) {
+safe = safe.replace('@@CODEBLOCK_' + i + '@@', codeBlocks[i]);
+}
+return safe;
+}
+function extractChart(text) {
+var m = text.match(/CHART_JSON:\s*(\{[\s\S]*\})/);
+if (!m) return null;
+try { return JSON.parse(m[1]); } catch (_) { return null; }
+}
+function renderChartBox(bubble, chartObj) {
+if (!chartObj || typeof Chart === 'undefined') return;
+var wrap = document.createElement('div');
+wrap.className = 'chart-wrap';
+var cv = document.createElement('canvas');
+wrap.appendChild(cv);
+bubble.appendChild(wrap);
+new Chart(cv, {
+type: chartObj.type || 'bar',
+data: {
+labels: chartObj.labels || [],
+datasets: [{
+label: chartObj.label || 'البيانات',
+data: chartObj.data || [],
+backgroundColor: ['#60a5fa', '#a78bfa', '#34d399', '#fbbf24', '#f472b6'],
+borderColor: '#60a5fa',
+borderWidth: 2
+}]
+},
+options: {
+responsive: true,
+plugins: { legend: { labels: { color: '#f3f4f6' } } },
+scales: chartObj.type === 'pie' ? {} : {
+x: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+y: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+}
+}
+});
+}
+document.getElementById('closeModal').addEventListener('click', function () {
+document.getElementById('codeModal').classList.remove('open');
+});
+var reportModal = document.getElementById('reportModal');
+document.getElementById('closeReport').addEventListener('click', function () {
+reportModal.classList.remove('open');
+});
+document.querySelectorAll('.report-opt').forEach(function (btn) {
+btn.addEventListener('click', function () {
+document.querySelectorAll('.report-opt').forEach(function (b) { b.classList.remove('active'); });
+btn.classList.add('active');
+selectedReportReason = btn.getAttribute('data-reason');
+});
+});
+document.getElementById('submitReportBtn').addEventListener('click', function () {
+var note = document.getElementById('reportNote').value.trim();
+fetch('/api/report', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ reason: selectedReportReason, details: note, snippet: pendingReportSnippet })
+}).catch(function () {});
+document.getElementById('reportNote').value = '';
+reportModal.classList.remove('open');
+alert('تم استلام بلاغك، شكراً لمساعدتنا في الحفاظ على أمان NEXUS AI.');
+});
+function saveChats() {
+try {
+localStorage.setItem(userKey('nexus_chats'), JSON.stringify(chats.slice(0, 25)));
+} catch (e) {
+var slim = chats.slice(0, 15).map(function (c) {
+return {
+id: c.id, title: c.title,
+messages: c.messages.map(function (m) {
+return { role: m.role, text: m.text };
+})
+};
+});
+try { localStorage.setItem(userKey('nexus_chats'), JSON.stringify(slim)); } catch (_) {}
+}
+renderHistory(drawerSearchInput.value.trim());
+}
+function renderHistory(filterText) {
+var list = filterText
+? chats.filter(function (c) { return (c.title || '').toLowerCase().indexOf(filterText.toLowerCase()) !== -1; })
+: chats;
+historyList.innerHTML = list.length ? '' : '<div style="font-size:0.8rem;color:var(--muted);padding:10px;">لا توجد محادثات.</div>';
+list.forEach(function (chat) {
+var item = document.createElement('div');
+item.className = 'hist-item' + (chat.id === currentChatId ? ' active' : '');
+var t = document.createElement('span');
+t.className = 'hist-text'; t.textContent = chat.title;
+t.addEventListener('click', function () {
+currentChatId = chat.id; closeDrawer(); renderMessages(chat.messages, false, false, false); renderHistory(drawerSearchInput.value.trim());
+});
+var d = document.createElement('span');
+d.className = 'hist-del'; d.textContent = '✕';
+d.addEventListener('click', function (e) {
+e.stopPropagation();
+chats = chats.filter(function (c) { return c.id !== chat.id; });
+if (currentChatId === chat.id) { currentChatId = null; renderMessages([]); }
+saveChats();
+});
+item.appendChild(t); item.appendChild(d); historyList.appendChild(item);
+});
+}
+function renderFavs() {
+var favList = document.getElementById('favList');
+favList.innerHTML = favs.length ? '' : '<div style="font-size:0.84rem;color:var(--muted);">لا توجد ردود محفوظة في المكتبة بعد.</div>';
+favs.forEach(function (txt, idx) {
+var card = document.createElement('div');
+card.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;';
+card.innerHTML = '<div style="font-size:0.82rem;line-height:1.55;">' + txt.slice(0, 220) + (txt.length > 220 ? '...' : '') + '</div><div style="display:flex;gap:8px;"><button class="code-btn cp">نسخ</button><button class="code-btn dl">حذف</button></div>';
+card.querySelector('.cp').addEventListener('click', function () { copyToClipboard(txt); });
+card.querySelector('.dl').addEventListener('click', function () {
+favs.splice(idx, 1); try { localStorage.setItem(userKey('nexus_favs'), JSON.stringify(favs)); } catch (e) {} renderFavs();
+});
+favList.appendChild(card);
+});
+}
+function renderGallery() {
+var gList = document.getElementById('galleryList');
+var imgs = [];
+chats.forEach(function (c) {
+(c.messages || []).forEach(function (m) {
+if (m.imageUrl || m.imageDataUrl) imgs.push(m.imageUrl || m.imageDataUrl);
+});
+});
+if (!imgs.length) {
+gList.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">لا توجد صور محفوظة بعد. اطلب من NEXUS AI رسم صورة!</div>';
+return;
+}
+var grid = document.createElement('div');
+grid.className = 'gallery-grid';
+imgs.forEach(function (src) {
+var card = document.createElement('div');
+card.className = 'gallery-card';
+card.innerHTML = '<img src="' + src + '" alt="NEXUS Image" /><div style="padding:6px;text-align:center;"><a href="' + src + '" download="nexus-image.png" target="_blank" style="color:var(--cyan);font-size:0.78rem;text-decoration:none;">تنزيل</a></div>';
+card.querySelector('img').addEventListener('click', function () {
+document.getElementById('zoomImg').src = src;
+document.getElementById('imgZoomModal').classList.add('open');
+});
+grid.appendChild(card);
+});
+gList.innerHTML = ''; gList.appendChild(grid);
+}
+async function generateSmartImage(prompt) {
+try {
+var el = await puter.ai.txt2img(prompt, { model: 'black-forest-labs/FLUX.1-schnell' });
+return el.src;
+} catch (_) {
+var el2 = await puter.ai.txt2img(prompt, { quality: 'low' });
+return el2.src;
+}
+}
+function typeEffect(el, fullText, doneCb) {
+var clean = fullText.replace(/CHART_JSON:\s*\{[\s\S]*\}/g, '').replace(/[\*#]/g, '').trim();
+var words = clean.split(' '), i = 0;
+var timer = setInterval(function () {
+i += 5;
+if (i >= words.length) {
+clearInterval(timer); el.innerHTML = formatText(fullText); doneCb();
+} else {
+el.textContent = words.slice(0, i).join(' ');
+}
+}, 20);
+}
+function attachCodeHandlers(bubble) {
+bubble.querySelectorAll('.code-block').forEach(function (blk) {
+var codeText = blk.querySelector('code').textContent;
+var cp = blk.querySelector('.copy');
+if (cp) cp.addEventListener('click', function () {
+copyToClipboard(codeText); cp.textContent = 'تم';
+setTimeout(function () { cp.textContent = 'نسخ'; }, 1500);
+});
+var rn = blk.querySelector('.run');
+if (rn) rn.addEventListener('click', function () {
+document.getElementById('modalFrame').srcdoc = codeText;
+document.getElementById('codeModal').classList.add('open');
+});
+var zp = blk.querySelector('.zip');
+if (zp) zp.addEventListener('click', async function () {
+if (typeof JSZip === 'undefined') return;
+var zip = new JSZip(); zip.file('index.html', codeText);
+var blob = await zip.generateAsync({ type: 'blob' });
+var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nexus-project.zip'; a.click();
+});
+});
+}
+function renderMessages(messages, animateLast, isThinking, scrollBottom) {
+stopSpeaking();
+chatView.innerHTML = '';
+if (!messages.length && !isThinking) {
+var w = document.createElement('div');
+w.className = 'welcome';
+w.innerHTML = '<h1>مرحباً بك في NEXUS AI</h1>';
+var grid = document.createElement('div');
+grid.className = 'sug-grid';
+[
+'حلل لي فكرة متجر إلكتروني من 3 زوايا: الخبير، الناقد، والخطة',
+'ارسم لي مخططاً بيانياً لتوزيع مصروف شهري: سكن 400، طعام 300، نقل 150، ادخار 250',
+'اكتب لي كود لعبة أو موقع أنيق بـ HTML وافحصه',
+'من هو ليونيل ميسي وما هي أبرز إنجازاته؟'
+].forEach(function (p) {
+var card = document.createElement('div');
+card.className = 'sug-card'; card.textContent = p;
+card.addEventListener('click', function () { msgInput.value = p; sendMessage(); });
+grid.appendChild(card);
+});
+w.appendChild(grid); chatView.appendChild(w); return;
+}
+messages.forEach(function (m, idx) {
+var row = document.createElement('div');
+row.className = 'msg-row ' + (m.role === 'user' ? 'user' : 'model');
+var bubble = document.createElement('div');
+bubble.className = 'bubble';
+var chartObj = m.role === 'model' ? extractChart(m.text || '') : null;
+if (animateLast && idx === messages.length - 1 && m.role === 'model' && !m.imageUrl && (m.text || '').length > 20) {
+typeEffect(bubble, m.text, function () {
+attachCodeHandlers(bubble);
+if (chartObj) renderChartBox(bubble, chartObj);
+});
+} else {
+bubble.innerHTML = formatText(m.text || '');
+attachCodeHandlers(bubble);
+if (chartObj) renderChartBox(bubble, chartObj);
+}
+if (m.imageDataUrl || m.imageUrl) {
+var imgSrc = m.imageDataUrl || m.imageUrl;
+var img = document.createElement('img'); img.className = 'msg-media'; img.src = imgSrc;
+img.addEventListener('click', function () {
+document.getElementById('zoomImg').src = imgSrc;
+document.getElementById('imgZoomModal').classList.add('open');
+});
+bubble.appendChild(img);
+}
+row.appendChild(bubble);
+if (m.role === 'model') {
+var actions = document.createElement('div'); actions.className = 'msg-actions';
+var speakB = document.createElement('button'); speakB.className = 'act-icon'; speakB.title = 'استماع / إيقاف'; speakB.innerHTML = SVG_SPEAK;
+speakB.addEventListener('click', function () { toggleSpeak(m.text || '', speakB); });
+actions.appendChild(speakB);
+var copyB = document.createElement('button'); copyB.className = 'act-icon'; copyB.title = 'نسخ'; copyB.innerHTML = SVG_COPY;
+copyB.addEventListener('click', function () {
+copyToClipboard(m.text || ''); copyB.innerHTML = SVG_DONE;
+setTimeout(function () { copyB.innerHTML = SVG_COPY; }, 1500);
+});
+actions.appendChild(copyB);
+var shareB = document.createElement('button'); shareB.className = 'act-icon'; shareB.title = 'مشاركة'; shareB.innerHTML = SVG_SHARE;
+shareB.addEventListener('click', function () {
+if (navigator.share) navigator.share({ text: m.text || '' }).catch(function () {});
+else copyToClipboard(m.text || '');
+});
+actions.appendChild(shareB);
+var favB = document.createElement('button'); favB.className = 'act-icon'; favB.title = 'حفظ'; favB.innerHTML = SVG_SAVE;
+favB.addEventListener('click', function () {
+favs.unshift(m.text || ''); try { localStorage.setItem(userKey('nexus_favs'), JSON.stringify(favs.slice(0, 30))); } catch (e) {}
+favB.innerHTML = SVG_DONE;
+});
+actions.appendChild(favB);
+if (m.imageUrl) {
+var dl = document.createElement('a'); dl.className = 'act-icon'; dl.title = 'تنزيل';
+dl.href = m.imageUrl; dl.download = 'nexus-image.png';
+dl.target = '_blank'; dl.innerHTML = SVG_DL; actions.appendChild(dl);
+}
+var flagB = document.createElement('button'); flagB.className = 'act-icon report'; flagB.title = 'إبلاغ عن محتوى'; flagB.innerHTML = SVG_FLAG;
+flagB.addEventListener('click', function () {
+pendingReportSnippet = (m.text || '') + (m.imageUrl ? ' [IMAGE]' : '');
+reportModal.classList.add('open');
+});
+actions.appendChild(flagB);
+row.appendChild(actions);
+}
+chatView.appendChild(row);
+});
+if (isThinking) {
+var tRow = document.createElement('div');
+tRow.className = 'msg-row model';
+tRow.innerHTML = '<div class="thinking-wrap">' + SVG_CHECKLIST + '<div class="typing-dots"><span></span><span></span><span></span></div></div>';
+chatView.appendChild(tRow);
+}
+if (scrollBottom) {
+chatView.scrollTop = chatView.scrollHeight;
+}
+}
+function getGuestUsage() {
+try { return JSON.parse(localStorage.getItem('nexus_guest_usage') || '{"msgs":0,"imgs":0}'); } catch (_) { return { msgs: 0, imgs: 0 }; }
+}
+function saveGuestUsage(u) {
+try { localStorage.setItem('nexus_guest_usage', JSON.stringify(u)); } catch (_) {}
+}
+async function sendMessage() {
+if (!navigator.onLine) {
+alert('لا يوجد اتصال بالإنترنت حالياً.');
+return;
+}
+var text = (msgInput.value.trim() + attachedText).trim();
+if (!text && !attachedFile) return;
+var isGuest = !currentUser || currentUser.provider === 'guest';
+var isImgReq = /^(ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(text);
+if (isGuest) {
+var usage = getGuestUsage();
+if (usage.msgs >= 5) {
+if (confirm('وصلت إلى الحد المجاني للزائر (5 رسائل). سجّل دخولك بحساب Google للحصول على عدد غير محدود!')) {
+authScreen.classList.remove('hidden');
+}
+return;
+}
+if (isImgReq && usage.imgs >= 1) {
+if (confirm('الزائر مسموح له بصورة واحدة فقط. سجّل دخولك بحساب Google لتوليد صور غير محدودة!')) {
+authScreen.classList.remove('hidden');
+}
+return;
+}
+usage.msgs += 1;
+if (isImgReq) usage.imgs += 1;
+saveGuestUsage(usage);
+}
+if (!currentChatId) {
+currentChatId = Date.now().toString();
+chats.unshift({ id: currentChatId, title: msgInput.value.trim() || 'ملف مرفق', messages: [] });
+}
+var chat = chats.find(function (c) { return c.id === currentChatId; });
+chat.messages.push({
+role: 'user', text: text || 'حلل هذا الملف',
+imageBase64: attachedFile ? attachedFile.base64 : null,
+imageMime: attachedFile ? attachedFile.mime : null,
+imageDataUrl: attachedFile ? attachedFile.dataUrl : null
+});
+msgInput.value = ''; msgInput.style.height = 'auto'; clearAttachment();
+saveChats();
+renderMessages(chat.messages, false, true, true);
+sendBtn.disabled = true;
+var nbSys = activeNotebook
+? ('أنت تعمل داخل دفتر الملاحظات "' + activeNotebook.title + '".\n' + (activeNotebook.sources ? 'المصادر:\n' + activeNotebook.sources + '\n' : '') + (activeNotebook.instr || ''))
+: '';
+var memSys = (memAbout || memStyle)
+? ('ذاكرة المستخدم الدائمة:\n' + (memAbout ? ('معلومات عن المستخدم: ' + memAbout + '\n') : '') + (memStyle ? ('أسلوب الرد المفضل: ' + memStyle) : ''))
+: '';
+var combinedSys = [currentSys, customInstruction, memSys, nbSys].filter(Boolean).join('\n');
+try {
+var res = await fetch('/api/chat', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+mode: currentMode, system: combinedSys || undefined,
+messages: chat.messages.map(function (m) {
+return { role: m.role, text: m.text, imageBase64: m.imageBase64, imageMime: m.imageMime };
+})
+})
+});
+var data = await res.json();
+if (!res.ok) {
+chat.messages.push({ role: 'model', text: 'خطأ: ' + (data.error || 'حاول مجدداً') });
+} else if (data.imagePrompt) {
+renderMessages(chat.messages, false, true, false);
+var imgUrl = await generateSmartImage(data.imagePrompt);
+chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl });
+} else {
+chat.messages.push({ role: 'model', text: data.text || '', imageUrl: data.imageUrl || null });
+}
+} catch (e) {
+chat.messages.push({ role: 'model', text: 'تعذر إتمام الطلب، تأكد من الاتصال بالإنترنت وحاول مجدداً.' });
+} finally {
+sendBtn.disabled = false; saveChats(); renderMessages(chat.messages, true, false, false);
+}
+}
+if (currentUser) {
+loadUserData();
+} else {
+authScreen.classList.remove('hidden');
+}
+});
+</script>
 </body>
 </html>
