@@ -308,28 +308,60 @@ app.get('/privacy', (_, res) => {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>سياسة الخصوصية - VOID AI</title>
   <style>
-    body { margin: 0; background: #000; color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; line-height: 1.8; padding: 24px 16px; }
-    .box { max-width: 720px; margin: 0 auto; background: #131418; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 24px; }
-    h1 { font-size: 1.45rem; margin-top: 0; color: #60a5fa; }
-    h2 { font-size: 1.08rem; margin-top: 20px; color: #e5e7eb; }
-    p, li { font-size: 0.94rem; color: #d1d5db; }
-    a { color: #60a5fa; text-decoration: none; }
-    .back { display: inline-block; margin-top: 18px; padding: 8px 16px; background: #1e1f26; border-radius: 10px; color: #fff; }
+    body { margin: 0; background: #000; color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; line-height: 1.85; padding: 24px 16px; }
+    .box { max-width: 780px; margin: 0 auto; background: #0d0c0f; border: 1px solid rgba(239,68,68,0.22); border-radius: 20px; padding: 26px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); }
+    h1 { font-size: 1.5rem; margin-top: 0; color: #f87171; }
+    h2 { font-size: 1.08rem; margin-top: 22px; color: #ffffff; border-right: 3px solid #dc2626; padding-right: 10px; }
+    p, li { font-size: 0.93rem; color: #d1d5db; }
+    ul { padding-right: 20px; }
+    li { margin-bottom: 6px; }
+    a { color: #f87171; text-decoration: none; }
+    .meta { font-size: 0.8rem; color: #9ca3af; margin-bottom: 14px; }
+    .back { display: inline-block; margin-top: 20px; padding: 10px 18px; background: #dc2626; border-radius: 12px; color: #fff; font-weight: 700; }
   </style>
 </head>
 <body>
   <div class="box">
     <h1>سياسة الخصوصية لتطبيق VOID AI</h1>
-    <p>نحن نحترم خصوصيتك ونلتزم بحماية بياناتك عند استخدام تطبيق وموقع <strong>VOID AI</strong>.</p>
-    <h2>1. البيانات التي يتم معالجتها</h2>
+    <div class="meta">آخر تحديث: ديسمبر 2026 • المالك والمطوّر: VOID AI (kingiyed122-web/iyed1)</div>
+    <p>نحن نحترم خصوصيتك ونلتزم بحماية بياناتك الشخصية عند استخدام تطبيق الويب أو تطبيق الأندرويد (APK) الخاص بـ <strong>VOID AI</strong>. توضح هذه السياسة كيفية جمع البيانات واستخدامها وحمايتها.</p>
+
+    <h2>1. تسجيل الدخول عبر Google واختيار الحسابات</h2>
     <ul>
-      <li><strong>النصوص والملفات المرسلة:</strong> عند إرسال رسالة أو صورة أو ملف للتحليل، يتم إرسال المحتوى مؤقتاً إلى خوادم المعالجة بالذكاء الاصطناعي (Google Gemini API وCloudflare Workers AI) لتوليد الرد فقط.</li>
-      <li><strong>بيانات تسجيل الدخول:</strong> عند تسجيل الدخول عبر Google أو الدخول كزائر، نستخدم الاسم والبريد الإلكتروني والصورة الرمزية فقط لعرض حسابك وحفظ محادثاتك محلياً على جهازك، ولا نبيع بياناتك لأي طرف ثالث.</li>
+      <li>عند الضغط على زر <strong>Continue with Google</strong>، يتم توجيهك إلى صفحة المصادقة الرسمية من Google لعرض حسابات Google المسجلة على جهازك حتى تختار الحساب الذي ترغب في الدخول به.</li>
+      <li>نطلب فقط الصلاحيات الأساسية للقراءة (<code>openid</code>، <code>email</code>، <code>profile</code>) للحصول على <strong>الاسم، البريد الإلكتروني، والصورة الرمزية</strong> فقط.</li>
+      <li>لا يطلب التطبيق ولا يمكنه الوصول إلى كلمة مرورك، رسائل Gmail، ملفات Google Drive، جهات الاتصال، أو أي بيانات حساسة أخرى في حسابك.</li>
+      <li>يمكنك أيضاً استخدام التطبيق عبر وضع <strong>الزائر (Guest)</strong> دون ربط أي حساب.</li>
     </ul>
-    <h2>2. أمان المحتوى والإبلاغ</h2>
-    <p>يطبّق VOID AI فلاتر أمان لمنع توليد أي محتوى عنيف أو مسيء أو غير مناسب. كما يتوفر زر «إبلاغ» بجانب كل رد أو صورة للإبلاغ الفوري عن أي محتوى غير لائق.</p>
-    <h2>3. التعديلات والتواصل</h2>
-    <p>للاستفسارات المتعلقة بالخصوصية أو البلاغات، يمكنكم التواصل عبر صفحة المشروع على GitHub: <strong>kingiyed122-web/iyed1</strong>.</p>
+
+    <h2>2. البيانات التي يتم معالجتها أثناء المحادثة</h2>
+    <ul>
+      <li><strong>النصوص، الصور، والملفات المرفقة:</strong> عند إرسال رسالة أو صورة أو ملف للتحليل، يتم تمرير المحتوى مؤقتاً عبر الخادم إلى مزوّدي الذكاء الاصطناعي (Google Gemini API وCloudflare Workers AI) لتوليد الإجابة فقط.</li>
+      <li><strong>البحث الحي في الويب:</strong> عند طرح أسئلة تتطلب معلومات حديثة، قد يتم إرسال استعلام البحث فقط إلى محركات بحث عامة (مثل DuckDuckGo وGoogle News RSS) لجلب أحدث النتائج دون إرسال هويتك الشخصية.</li>
+      <li><strong>التخزين المحلي على جهازك:</strong> يتم حفظ سجل محادثاتك، دفاتر الملاحظات، التخصيص، الذاكرة المخصّصة، والمفضلة محلياً في ذاكرة متصفحك/تطبيقك (<code>localStorage</code>) معزولة لكل حساب.</li>
+    </ul>
+
+    <h2>3. سجل الدخول والأمان الإداري</h2>
+    <ul>
+      <li>يحتفظ الخادم مؤقتاً في الذاكرة بسجل مبسّط لعمليات تسجيل الدخول (الاسم، البريد، وقت الدخول، وعدد مرات الدخول) لأغراض الأمان ومراقبة استقرار الخدمة ومنع إساءة الاستخدام.</li>
+      <li>لا نبيع أو نؤجر أو نشارك بيانات المستخدمين مع أي جهات إعلانية أو أطراف ثالثة لأغراض تجارية.</li>
+    </ul>
+
+    <h2>4. أمان المحتوى والإبلاغ</h2>
+    <p>يطبّق VOID AI فلاتر أمان صارمة لمنع توليد أو معالجة أي محتوى عنيف، إباحي، ضار، أو غير قانوني. كما يتوفر زر <strong>«إبلاغ»</strong> بجانب كل رد لإرسال بلاغ فوري لمراجعة المحتوى غير اللائق.</p>
+
+    <h2>5. الأذونات على جهاز الأندرويد (APK)</h2>
+    <ul>
+      <li><strong>الوصول إلى الإنترنت:</strong> ضروري للتواصل مع خوادم الذكاء الاصطناعي والبحث الحي.</li>
+      <li><strong>الميكروفون والملفات (اختياري):</strong> يُستخدم فقط عند ضغطك على زر التسجيل الصوتي أو إرفاق صورة/ملف للتحليل.</li>
+    </ul>
+
+    <h2>6. حقوق المستخدم وحذف البيانات</h2>
+    <p>يمكنك في أي وقت مسح محادثاتك وذاكرتك المخصّصة من داخل التطبيق، أو تسجيل الخروج لإزالة بيانات جلستك من الجهاز. كما يمكنك طلب حذف أي سجل مرتبط بحسابك عبر التواصل معنا.</p>
+
+    <h2>7. خصوصية الأطفال والتواصل</h2>
+    <p>التطبيق غير موجّه للأطفال دون سن 13 عاماً. لأي استفسارات أو طلبات متعلقة بالخصوصية، تواصل معنا عبر البريد الإلكتروني: <strong>iyedxsonic1@gmail.com</strong> أو عبر GitHub: <strong>kingiyed122-web/iyed1</strong>.</p>
+
     <a class="back" href="/">العودة إلى VOID AI</a>
   </div>
 </body>
@@ -642,66 +674,216 @@ app.get('/admin', (_, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VOID AI — لوحة المالك</title>
+  <title>VOID Console</title>
   <style>
+    :root {
+      --bg: #030305;
+      --surface: #0b0b10;
+      --card: #12121a;
+      --border: rgba(255, 255, 255, 0.08);
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #000; color: #f5f5f7; min-height: 100dvh; padding: 16px; }
-    .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .card { background: #0b090b; border: 1px solid rgba(239,68,68,0.25); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    h1 { font-size: 1.35rem; font-weight: 900; color: #fff; display: flex; justify-content: space-between; align-items: center; }
-    h2 { font-size: 1rem; color: #f87171; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat { background: #130f12; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; text-align: center; }
-    .stat b { font-size: 1.3rem; display: block; color: #fff; }
-    .stat span { font-size: 0.74rem; color: #9ca3af; }
-    input, textarea { width: 100%; background: #000; border: 1px solid rgba(255,255,255,0.14); color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 0.88rem; outline: none; }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.88rem; }
-    .btn { background: #dc2626; color: #fff; border: none; border-radius: 12px; padding: 11px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
-    .btn.sec { background: #1e1f26; border: 1px solid rgba(255,255,255,0.12); }
-    .u-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #130f12; border-radius: 12px; font-size: 0.82rem; }
-    .u-av { width: 32px; height: 32px; border-radius: 50%; background: #dc2626; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; flex-shrink: 0; }
+    body {
+      background: radial-gradient(circle at 15% 0%, rgba(239,68,68,0.14), transparent 42%),
+                  radial-gradient(circle at 85% 15%, rgba(59,130,246,0.12), transparent 45%), var(--bg);
+      color: var(--text); min-height: 100dvh; padding: 16px 14px 36px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(11,11,16,0.88); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 14px var(--red); }
+    .brand-title { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.5px; }
+    .brand-badge {
+      font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3);
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+    }
+    .pill-btn.primary { background: rgba(239,68,68,0.15); color: #fca5a5; border-color: rgba(239,68,68,0.3); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sec-title { display: flex; align-items: center; gap: 8px; font-size: 0.96rem; font-weight: 800; }
+    .sec-bar { width: 4px; height: 18px; border-radius: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 10px;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .stat.s-msg::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+    .stat.s-img::before { background: linear-gradient(90deg, #a855f7, #ec4899); }
+    .stat.s-usr::before { background: linear-gradient(90deg, #10b981, #34d399); }
+    .stat b { font-size: 1.55rem; font-weight: 900; display: block; color: #fff; }
+    .stat span { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .ctrl-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px;
+    }
+    .ctrl-info b { display: block; font-size: 0.86rem; color: #fff; }
+    .ctrl-info small { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #27273a;
+      border-radius: 999px; transition: 0.2s;
+    }
+    .slider::before {
+      content: ''; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--green); }
+    .switch input:checked + .slider.warn { background: var(--red); }
+    .slider.warn { background: #27273a; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+    input.inp, textarea.inp {
+      width: 100%; background: #060609; border: 1px solid rgba(255,255,255,0.12);
+      color: #fff; border-radius: 12px; padding: 11px 13px; font-size: 0.86rem; outline: none;
+    }
+    input.inp:focus, textarea.inp:focus { border-color: var(--blue); }
+    .btn {
+      background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; border: none;
+      border-radius: 12px; padding: 12px 16px; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+    }
+    .btn.sec { background: var(--card); border: 1px solid var(--border); padding: 6px 11px; font-size: 0.75rem; font-weight: 700; }
+    .u-row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; font-size: 0.82rem;
+    }
+    .u-av {
+      width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #ef4444, #f59e0b);
+      color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; overflow: hidden; flex-shrink: 0;
+    }
     .u-av img { width: 100%; height: 100%; object-fit: cover; }
+    .tag {
+      font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.28);
+    }
+    .tag.guest { background: rgba(148,163,184,0.15); color: #cbd5e1; border-color: rgba(148,163,184,0.25); }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #022c22; font-weight: 800; font-size: 0.84rem;
+      padding: 10px 18px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      display: none; z-index: 99;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1><span>VOID AI — لوحة المالك</span><a href="/" style="color:#f87171;font-size:0.82rem;text-decoration:none;">العودة للتطبيق</a></h1>
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">VOID Console</span>
+        <span class="brand-badge">OWNER</span>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="refreshBtn" type="button">تحديث</button>
+        <a class="pill-btn primary" href="/">العودة للتطبيق</a>
+      </div>
+    </div>
+
     <div class="card" id="loginBox">
-      <h2>تسجيل دخول المالك</h2>
-      <input type="password" id="keyInput" placeholder="أدخل رمز المالك (ADMIN_KEY)..." />
-      <button class="btn" id="loginBtn">دخول للوحة التحكم</button>
+      <div class="sec-title"><span class="sec-bar" style="background:var(--red);"></span><span>التحقق من المالك</span></div>
+      <input class="inp" type="password" id="keyInput" placeholder="أدخل رمز المالك (ADMIN_KEY)..." />
+      <button class="btn" id="loginBtn" type="button">فتح لوحة التحكم</button>
       <div id="err" style="color:#fca5a5;font-size:0.82rem;"></div>
     </div>
-    <div id="panel" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+
+    <div id="panel" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
       <div class="grid">
-        <div class="stat"><b id="stMsgs">0</b><span>الرسائل</span></div>
-        <div class="stat"><b id="stImgs">0</b><span>الصور</span></div>
-        <div class="stat"><b id="stUsers">0</b><span>المسجلون</span></div>
+        <div class="stat s-msg"><b id="stMsgs">0</b><span>الرسائل المعالجة</span></div>
+        <div class="stat s-img"><b id="stImgs">0</b><span>الصور المولّدة</span></div>
+        <div class="stat s-usr"><b id="stUsers">0</b><span>المستخدمون</span></div>
       </div>
+
       <div class="card">
-        <h2>التحكم المباشر بالتطبيق</h2>
-        <label class="row"><span>وضع الصيانة (إيقاف مؤقت)</span><input type="checkbox" id="cMaint" style="width:auto;" /></label>
-        <input id="cMaintMsg" placeholder="رسالة الصيانة للمستخدمين..." />
-        <label class="row"><span>تفعيل توليد الصور</span><input type="checkbox" id="cImgs" style="width:auto;" /></label>
-        <label class="row"><span>السماح بالدخول كزائر</span><input type="checkbox" id="cGuest" style="width:auto;" /></label>
-        <input id="cBanner" placeholder="إشعار عام يظهر في أعلى التطبيق للجميع (اتركه فارغاً للإخفاء)..." />
-        <textarea id="cRule" rows="2" placeholder="تعليمات إضافية للذكاء الاصطناعي تُطبّق فوراً على الجميع..."></textarea>
-        <button class="btn" id="saveBtn">حفظ وتطبيق التغييرات فوراً</button>
-        <div id="saveMsg" style="color:#34d399;font-size:0.82rem;"></div>
+        <div class="sec-head">
+          <div class="sec-title"><span class="sec-bar" style="background:var(--green);"></span><span>حالة النظام والصلاحيات</span></div>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-info"><b>وضع الصيانة</b><small>إيقاف المحادثات مؤقتاً وعرض رسالة صيانة للجميع</small></div>
+          <label class="switch"><input type="checkbox" id="cMaint" /><span class="slider warn"></span></label>
+        </div>
+        <input class="inp" id="cMaintMsg" placeholder="رسالة الصيانة للمستخدمين..." />
+        <div class="ctrl-row">
+          <div class="ctrl-info"><b>توليد الصور بالذكاء الاصطناعي</b><small>السماح للمستخدمين بطلب إنشاء الصور</small></div>
+          <label class="switch"><input type="checkbox" id="cImgs" /><span class="slider"></span></label>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-info"><b>الدخول كزائر (Guest)</b><small>السماح باستخدام التطبيق بدون حساب Google</small></div>
+          <label class="switch"><input type="checkbox" id="cGuest" /><span class="slider"></span></label>
+        </div>
       </div>
+
       <div class="card">
-        <div class="row"><h2>المستخدمون المسجلون</h2><button class="btn sec" id="clrUsers" style="padding:6px 10px;font-size:0.76rem;">مسح السجل</button></div>
-        <div id="usersBox" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div class="sec-title"><span class="sec-bar" style="background:var(--amber);"></span><span>الإشعار العام وتعليمات الذكاء الاصطناعي</span></div>
+        <input class="inp" id="cBanner" placeholder="شريط إعلان أعلى التطبيق للجميع (اتركه فارغاً للإخفاء)..." />
+        <textarea class="inp" id="cRule" rows="3" placeholder="قواعد إضافية للذكاء الاصطناعي تُطبّق فوراً على جميع المستخدمين..."></textarea>
+        <button class="btn" id="saveBtn" type="button">حفظ وتطبيق التغييرات فوراً</button>
       </div>
+
       <div class="card">
-        <div class="row"><h2>البلاغات المستلمة</h2><button class="btn sec" id="clrReps" style="padding:6px 10px;font-size:0.76rem;">مسح البلاغات</button></div>
-        <div id="repsBox" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div class="sec-head">
+          <div class="sec-title"><span class="sec-bar" style="background:var(--blue);"></span><span>المستخدمون المسجلون</span></div>
+          <button class="btn sec" id="clrUsers" type="button">مسح السجل</button>
+        </div>
+        <input class="inp" id="userSearch" placeholder="ابحث بالاسم أو البريد..." />
+        <div id="usersBox" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title"><span class="sec-bar" style="background:var(--purple);"></span><span>البلاغات المستلمة</span></div>
+          <button class="btn sec" id="clrReps" type="button">مسح البلاغات</button>
+        </div>
+        <div id="repsBox" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;"></div>
       </div>
     </div>
   </div>
+  <div class="toast" id="toast">تم الحفظ بنجاح!</div>
   <script>
     var key = localStorage.getItem('void_admin_key') || '';
+    var cachedUsers = [];
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(function () { t.style.display = 'none'; }, 2400);
+    }
+    function renderUsers(filter) {
+      var q = (filter || '').toLowerCase();
+      var list = q ? cachedUsers.filter(function (u) {
+        return (u.name || '').toLowerCase().indexOf(q) !== -1 || (u.email || '').toLowerCase().indexOf(q) !== -1;
+      }) : cachedUsers;
+      document.getElementById('usersBox').innerHTML = list.length ? list.map(function (u) {
+        var isG = u.provider === 'guest';
+        return '<div class="u-row">' +
+          '<div class="u-av">' + (u.picture ? '<img src="' + u.picture + '"/>' : (u.name || 'U').charAt(0).toUpperCase()) + '</div>' +
+          '<div style="flex:1;overflow:hidden;">' +
+            '<div style="display:flex;align-items:center;gap:6px;"><b style="color:#fff;">' + (u.name || 'User') + '</b><span class="tag ' + (isG ? 'guest' : '') + '">' + (u.provider || 'guest') + '</span></div>' +
+            '<div style="color:#94a3b8;font-size:0.75rem;overflow:hidden;text-overflow:ellipsis;">' + u.email + ' • دخول: ' + u.logins + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('') : '<div style="color:#94a3b8;font-size:0.82rem;text-align:center;padding:8px;">لا يوجد مستخدمون.</div>';
+    }
     async function load() {
       var r = await fetch('/api/admin/data', { headers: { 'x-admin-key': key } });
       if (!r.ok) return false;
@@ -717,14 +899,15 @@ app.get('/admin', (_, res) => {
       document.getElementById('cGuest').checked = !!d.settings.allowGuest;
       document.getElementById('cBanner').value = d.settings.banner || '';
       document.getElementById('cRule').value = d.settings.extraRule || '';
-      document.getElementById('usersBox').innerHTML = d.users.length ? d.users.map(function (u) {
-        return '<div class="u-row"><div class="u-av">' + (u.picture ? '<img src="' + u.picture + '"/>' : u.name.charAt(0)) + '</div><div style="flex:1;overflow:hidden;"><div style="font-weight:700;">' + u.name + ' (' + u.provider + ')</div><div style="color:#9ca3af;font-size:0.76rem;">' + u.email + ' • دخول: ' + u.logins + '</div></div></div>';
-      }).join('') : '<div style="color:#9ca3af;font-size:0.82rem;">لا يوجد مسجلون بعد.</div>';
+      cachedUsers = d.users || [];
+      renderUsers(document.getElementById('userSearch').value);
       document.getElementById('repsBox').innerHTML = d.reports.length ? d.reports.map(function (rp) {
-        return '<div class="u-row" style="flex-direction:column;align-items:flex-start;"><b>' + rp.reason + '</b><span style="color:#9ca3af;">' + (rp.details || rp.snippet || '') + '</span></div>';
-      }).join('') : '<div style="color:#9ca3af;font-size:0.82rem;">لا توجد بلاغات.</div>';
+        return '<div class="u-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><b style="color:#fca5a5;">' + rp.reason + '</b><span style="color:#cbd5e1;">' + (rp.details || rp.snippet || '') + '</span></div>';
+      }).join('') : '<div style="color:#94a3b8;font-size:0.82rem;text-align:center;padding:8px;">لا توجد بلاغات.</div>';
       return true;
     }
+    document.getElementById('userSearch').oninput = function (e) { renderUsers(e.target.value); };
+    document.getElementById('refreshBtn').onclick = function () { if (key) load().then(function (ok) { if (ok) showToast('تم تحديث البيانات'); }); };
     document.getElementById('loginBtn').onclick = async function () {
       key = document.getElementById('keyInput').value.trim();
       if (await load()) localStorage.setItem('void_admin_key', key);
@@ -743,16 +926,15 @@ app.get('/admin', (_, res) => {
           extraRule: document.getElementById('cRule').value
         })
       });
-      document.getElementById('saveMsg').textContent = 'تم الحفظ وتطبيق الإعدادات!';
-      setTimeout(function () { document.getElementById('saveMsg').textContent = ''; }, 2500);
+      showToast('تم حفظ وتطبيق الإعدادات فوراً!');
     };
     document.getElementById('clrUsers').onclick = async function () {
       await fetch('/api/admin/clear', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key }, body: JSON.stringify({ target: 'users' }) });
-      load();
+      load(); showToast('تم مسح سجل المستخدمين');
     };
     document.getElementById('clrReps').onclick = async function () {
       await fetch('/api/admin/clear', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key }, body: JSON.stringify({ target: 'reports' }) });
-      load();
+      load(); showToast('تم مسح البلاغات');
     };
     (async function autoUnlock() {
       if (key && await load()) return;
