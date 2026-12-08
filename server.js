@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const zlib = require('zlib');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -90,8 +91,64 @@ app.get('/icon.svg', (_, res) => {
 </svg>`);
 });
 
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    c ^= buf[i];
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+function pngChunk(type, data) {
+  const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
+  const t = Buffer.from(type, 'ascii');
+  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(Buffer.concat([t, data])), 0);
+  return Buffer.concat([len, t, data, crc]);
+}
+function makeVoidPng(size) {
+  const raw = Buffer.alloc((size * 4 + 1) * size);
+  const cx = size / 2, cy = size / 2;
+  const rRing = size * 0.27, halfW = size * 0.022;
+  for (let y = 0; y < size; y++) {
+    const row = y * (size * 4 + 1);
+    raw[row] = 0;
+    for (let x = 0; x < size; x++) {
+      const dx = x - cx, dy = y - cy;
+      const dRing = Math.abs(Math.sqrt(dx * dx + dy * dy) - rRing);
+      let r = 0, g = 0, b = 0;
+      if (dRing < halfW) {
+        const t = 1 - dRing / halfW;
+        r = Math.min(255, Math.round(255 * Math.pow(t, 0.5)));
+        g = Math.min(255, Math.round(220 * Math.pow(t, 1.4)));
+        b = Math.min(255, Math.round(220 * Math.pow(t, 1.6)));
+      } else {
+        const glow = Math.exp(-dRing / (size * 0.055));
+        r = Math.min(255, Math.round(220 * glow));
+        g = Math.min(255, Math.round(35 * glow));
+        b = Math.min(255, Math.round(35 * glow));
+      }
+      const p = row + 1 + x * 4;
+      raw[p] = r; raw[p + 1] = g; raw[p + 2] = b; raw[p + 3] = 255;
+    }
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4);
+  ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    pngChunk('IHDR', ihdr),
+    pngChunk('IDAT', zlib.deflateSync(raw)),
+    pngChunk('IEND', Buffer.alloc(0))
+  ]);
+}
+const ICON_512 = makeVoidPng(512);
+const ICON_192 = makeVoidPng(192);
+app.get('/icon-512.png', (_, res) => res.type('image/png').send(ICON_512));
+app.get('/icon-192.png', (_, res) => res.type('image/png').send(ICON_192));
+
 app.get('/manifest.json', (_, res) => {
   res.json({
+    id: '/',
     name: 'VOID AI',
     short_name: 'VOID AI',
     description: 'مساعد ذكاء اصطناعي متقدم للتحليل، البرمجة، المخططات البيانية، وتوليد الصور.',
@@ -104,7 +161,9 @@ app.get('/manifest.json', (_, res) => {
     lang: 'ar',
     dir: 'rtl',
     icons: [
-      { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
     ]
   });
 });
