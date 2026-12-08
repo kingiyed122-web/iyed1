@@ -579,6 +579,10 @@
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         <span>الصور</span>
       </button>
+      <button class="d-menu-item" id="exportNavBtn" type="button">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>تصدير المحادثة</span>
+      </button>
       <button class="d-menu-item" id="customBtn" type="button">
         <svg viewBox="0 0 24 24"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
         <span>تخصيص</span>
@@ -754,6 +758,17 @@
           <button class="btn-primary" id="saveMemoryBtn" type="button" style="flex:1;">حفظ الذاكرة</button>
           <button class="code-btn" id="clearMemoryBtn" type="button" style="padding:0 12px;">مسح</button>
         </div>
+      </div>
+    </div>
+  </div>
+  <!-- Export Chat Modal -->
+  <div class="modal" id="exportModal">
+    <div class="modal-box small">
+      <div class="modal-head"><span id="exportModalTitle">تصدير المحادثة الحالية</span><button class="icon-plain" id="closeExport">✕</button></div>
+      <div class="modal-body">
+        <button class="btn-primary" id="expJsonBtn" type="button">تصدير بصيغة JSON</button>
+        <button class="btn-primary" id="expMdBtn" type="button">تصدير بصيغة Markdown (.md)</button>
+        <button class="btn-primary" id="expPdfBtn" type="button">حفظ / طباعة كـ PDF</button>
       </div>
     </div>
   </div>
@@ -1165,6 +1180,39 @@
       document.getElementById('closeMemory').addEventListener('click', function () {
         document.getElementById('memoryModal').classList.remove('open');
       });
+      document.getElementById('exportNavBtn').addEventListener('click', function () {
+        closeDrawer();
+        document.getElementById('exportModal').classList.add('open');
+      });
+      document.getElementById('closeExport').addEventListener('click', function () {
+        document.getElementById('exportModal').classList.remove('open');
+      });
+      function downloadTextFile(filename, content, mime) {
+        var blob = new Blob([content], { type: mime });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+      }
+      document.getElementById('expJsonBtn').addEventListener('click', function () {
+        var chat = chats.find(function (c) { return c.id === currentChatId; });
+        if (!chat || !chat.messages.length) return alert('لا توجد رسائل في المحادثة الحالية.');
+        downloadTextFile('void-chat-' + chat.id + '.json', JSON.stringify(chat, null, 2), 'application/json');
+        document.getElementById('exportModal').classList.remove('open');
+      });
+      document.getElementById('expMdBtn').addEventListener('click', function () {
+        var chat = chats.find(function (c) { return c.id === currentChatId; });
+        if (!chat || !chat.messages.length) return alert('لا توجد رسائل في المحادثة الحالية.');
+        var md = '# ' + (chat.title || 'VOID AI Chat') + '\n\n' + chat.messages.map(function (m) {
+          return '### ' + (m.role === 'user' ? 'User' : 'VOID AI') + '\n' + (m.text || '');
+        }).join('\n\n');
+        downloadTextFile('void-chat-' + chat.id + '.md', md, 'text/markdown');
+        document.getElementById('exportModal').classList.remove('open');
+      });
+      document.getElementById('expPdfBtn').addEventListener('click', function () {
+        document.getElementById('exportModal').classList.remove('open');
+        window.print();
+      });
       document.getElementById('themeNavBtn').addEventListener('click', function () {
         closeDrawer();
         document.getElementById('themeModal').classList.add('open');
@@ -1273,7 +1321,7 @@
         if (!SpeechRec) return alert('المتصفح لا يدعم الصوت.');
         if (isRecording && recognition) { recognition.stop(); return; }
         recognition = new SpeechRec();
-        recognition.lang = 'ar-SA';
+        var lCode = document.documentElement.lang; recognition.lang = lCode === 'en' ? 'en-US' : (lCode === 'fr' ? 'fr-FR' : 'ar-SA');
         recognition.onstart = function () { isRecording = true; micBtn.classList.add('recording'); };
         recognition.onend = function () { isRecording = false; micBtn.classList.remove('recording'); };
         recognition.onresult = function (ev) {
@@ -1310,7 +1358,7 @@
         var cleanSpeech = text.replace(fence, '').replace(/CHART_JSON:[\s\S]*/g, '').replace(/[*#`]/g, '').trim();
         if (!cleanSpeech) return;
         var utter = new SpeechSynthesisUtterance(cleanSpeech);
-        utter.lang = 'ar-SA';
+        utter.lang = /[\u0600-\u06FF]/.test(cleanSpeech) ? 'ar-SA' : (document.documentElement.lang === 'fr' ? 'fr-FR' : 'en-US');
         activeSpeakBtn = btn;
         btn.innerHTML = SVG_STOP;
         btn.classList.add('speaking');
@@ -1675,8 +1723,9 @@
           ? ('ذاكرة المستخدم الدائمة:\n' + (memAbout ? ('معلومات عن المستخدم: ' + memAbout + '\n') : '') + (memStyle ? ('أسلوب الرد المفضل: ' + memStyle) : ''))
           : '';
         var combinedSys = [currentSys, customInstruction, memSys, nbSys].filter(Boolean).join('\n');
+        var didStream = false;
         try {
-          var res = await fetch('/api/chat', {
+          var res = await fetch('/api/chat-stream', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -1686,27 +1735,58 @@
               })
             })
           });
-          var data = await res.json();
-          if (!res.ok) {
-            chat.messages.push({ role: 'model', text: 'خطأ: ' + (data.error || 'حاول مجدداً') });
-          } else if (data.imagePrompt) {
-            renderMessages(chat.messages, false, true, false);
-            var imgUrl = await generateSmartImage(data.imagePrompt);
-            chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl });
+          var ct = res.headers.get('content-type') || '';
+          if (!res.ok || ct.indexOf('application/json') !== -1 || !res.body) {
+            var data = await res.json();
+            if (!res.ok) {
+              chat.messages.push({ role: 'model', text: 'خطأ: ' + (data.error || 'حاول مجدداً') });
+            } else if (data.imagePrompt) {
+              renderMessages(chat.messages, false, true, false);
+              var imgUrl = await generateSmartImage(data.imagePrompt);
+              chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl });
+            } else {
+              chat.messages.push({ role: 'model', text: data.text || '', imageUrl: data.imageUrl || null });
+            }
           } else {
-            chat.messages.push({ role: 'model', text: data.text || '', imageUrl: data.imageUrl || null });
+            didStream = true;
+            var modelMsg = { role: 'model', text: '' };
+            chat.messages.push(modelMsg);
+            renderMessages(chat.messages, false, false, true);
+            var bubbles = chatView.querySelectorAll('.msg-row.model .bubble');
+            var liveBubble = bubbles[bubbles.length - 1];
+            var reader = res.body.getReader();
+            var dec = new TextDecoder();
+            var sBuf = '';
+            while (true) {
+              var rd = await reader.read();
+              if (rd.done) break;
+              sBuf += dec.decode(rd.value, { stream: true });
+              var lines = sBuf.split('\n');
+              sBuf = lines.pop() || '';
+              for (var li = 0; li < lines.length; li++) {
+                if (!lines[li].trim()) continue;
+                try {
+                  var pkt = JSON.parse(lines[li]);
+                  if (pkt.error) { modelMsg.text = 'خطأ: ' + pkt.error; }
+                  if (pkt.chunk) {
+                    modelMsg.text += pkt.chunk;
+                    if (liveBubble) liveBubble.innerHTML = formatText(modelMsg.text);
+                  }
+                } catch (_) {}
+              }
+            }
           }
         } catch (e) {
           chat.messages.push({ role: 'model', text: 'تعذر إتمام الطلب، تأكد من الاتصال بالإنترنت وحاول مجدداً.' });
         } finally {
-          sendBtn.disabled = false; saveChats(); renderMessages(chat.messages, true, false, false);
+          sendBtn.disabled = false; saveChats(); renderMessages(chat.messages, !didStream, false, false);
         }
       }
       var UI_I18N = {
         ar: {
           dir: 'rtl',
           searchPh: 'ابحث في المحادثات...',
-          newChat: 'محادثة جديدة', library: 'المكتبة', gallery: 'الصور',
+          newChat: 'محادثة جديدة', library: 'المكتبة', gallery: 'الصور', exportNav: 'تصدير المحادثة', exportTitle: 'تصدير المحادثة الحالية',
           custom: 'تخصيص', memory: 'الذاكرة المخصّصة',
           notebooksSec: 'دفاتر الملاحظات', newNb: 'دفتر ملاحظات جديد', chatsSec: 'المحادثات',
           msgPh: 'اسأل VOID AI...',
@@ -1730,7 +1810,7 @@
         en: {
           dir: 'ltr',
           searchPh: 'Search chats...',
-          newChat: 'New Chat', library: 'Library', gallery: 'Images',
+          newChat: 'New Chat', library: 'Library', gallery: 'Images', exportNav: 'Export Chat', exportTitle: 'Export Current Chat',
           custom: 'Customize', memory: 'Custom Memory',
           notebooksSec: 'Notebooks', newNb: 'New Notebook', chatsSec: 'Chats',
           msgPh: 'Ask VOID AI...',
@@ -1754,7 +1834,7 @@
         fr: {
           dir: 'ltr',
           searchPh: 'Rechercher...',
-          newChat: 'Nouveau chat', library: 'Bibliothèque', gallery: 'Images',
+          newChat: 'Nouveau chat', library: 'Bibliothèque', gallery: 'Images', exportNav: 'Exporter le chat', exportTitle: 'Exporter la discussion',
           custom: 'Personnaliser', memory: 'Mémoire perso',
           notebooksSec: 'Carnets', newNb: 'Nouveau carnet', chatsSec: 'Discussions',
           msgPh: 'Demander à VOID AI...',
@@ -1786,6 +1866,8 @@
         setTxt('#newChatBtn span', L.newChat);
         setTxt('#libraryBtn span', L.library);
         setTxt('#galleryBtn span', L.gallery);
+        setTxt('#exportNavBtn span', L.exportNav);
+        setTxt('#exportModalTitle', L.exportTitle);
         setTxt('#customBtn span', L.custom);
         setTxt('#memoryNavBtn span', L.memory);
         var secs = document.querySelectorAll('.d-sec-title span');
