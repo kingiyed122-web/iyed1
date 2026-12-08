@@ -523,9 +523,9 @@ async function callGemini(key, contents, sysText, mode, rawMessages) {
               contents,
               systemInstruction: { parts: [{ text: sysText }] },
               safetySettings,
-              generationConfig: { temperature: mode === 'creative' ? 0.9 : 0.7 }
+              generationConfig: { temperature: mode === 'creative' ? 0.9 : 0.7, maxOutputTokens: 4096 }
             }),
-            signal: AbortSignal.timeout(20000)
+            signal: AbortSignal.timeout(30000)
           }
         );
         const data = await response.json();
@@ -629,8 +629,7 @@ app.post('/api/chat-stream', async (req, res) => {
     } else {
       const prevUser = messages.slice(0, -1).reverse().find(m => m.role === 'user' && m.text);
       const searchQ = (userText.length < 40 && prevUser) ? `${prevUser.text} ${userText}` : userText;
-      const isGreeting = /^(مرحبا|اهلا|أهلا|سلام|هلا|شكرا|شكراً|كيف حالك)/i.test(userText);
-      const needsLive = !isGreeting && searchQ.length >= 4 && !userText.includes('\x60\x60\x60');
+      const needsLive = /(ابحث|بحث حي|أخبار|اخبار|اليوم|الآن|حاليا|حالياً|سعر|أسعار|اسعار|نتيجة|نتائج|مباراة|مباريات|ترتيب|طقس|حالة الطقس|من هو|من هي|متى|تاريخ|2025|2026|news|price|weather|score|today|latest)/i.test(userText) && !userText.includes('\x60\x60\x60');
       if (needsLive) {
         const searchRes = await fetchWebSearch(searchQ.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim());
         if (searchRes) extraContext += `\n\n[معلومات محدثة من الويب والأخبار بتاريخ اليوم]:\n- ${searchRes}`;
@@ -655,6 +654,7 @@ app.post('/api/chat-stream', async (req, res) => {
   res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
 
   const models = (mode === 'deep' || mode === 'multi')
     ? ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite']
@@ -671,9 +671,9 @@ app.post('/api/chat-stream', async (req, res) => {
           body: JSON.stringify({
             contents,
             systemInstruction: { parts: [{ text: sysText }] },
-            generationConfig: { temperature: mode === 'creative' ? 0.9 : 0.7 }
+            generationConfig: { temperature: mode === 'creative' ? 0.9 : 0.7, maxOutputTokens: 4096 }
           }),
-          signal: AbortSignal.timeout(30000)
+          signal: AbortSignal.timeout(45000)
         }
       );
       if (!r.ok || !r.body) continue;
@@ -749,8 +749,8 @@ app.post('/api/chat', async (req, res) => {
     } else {
       const prevUser = messages.slice(0, -1).reverse().find(m => m.role === 'user' && m.text);
       const searchQ = (q.length < 40 && prevUser) ? `${prevUser.text} ${q}` : q;
-      const isGreetingOrDraw = /^(مرحبا|اهلا|أهلا|سلام|هلا|شكرا|شكراً|كيف حالك|ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(q);
-      const needsLive = !isGreetingOrDraw && searchQ.length >= 4 && !q.includes('\x60\x60\x60');
+      const isDraw = /^(ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(q);
+      const needsLive = !isDraw && /(ابحث|بحث حي|أخبار|اخبار|اليوم|الآن|حاليا|حالياً|سعر|أسعار|اسعار|نتيجة|نتائج|مباراة|مباريات|ترتيب|طقس|حالة الطقس|من هو|من هي|متى|تاريخ|2025|2026|news|price|weather|score|today|latest)/i.test(q) && !q.includes('\x60\x60\x60');
       if (needsLive) {
         const searchRes = await fetchWebSearch(searchQ.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim());
         if (searchRes) extraContext += `\n\n[معلومات محدثة من الويب والأخبار بتاريخ اليوم]:\n- ${searchRes}`;
