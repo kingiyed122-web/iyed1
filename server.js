@@ -552,6 +552,172 @@ async function callGemini(key, contents, sysText, mode, rawMessages) {
   return { error: lastErr };
 }
 
+function buildContextContents(messages, extraContext) {
+  const older = messages.length > 16 ? messages.slice(0, -16) : [];
+  let olderSummary = '';
+  if (older.length) {
+    olderSummary = '\n[ملخص الرسائل الأقدم في هذه المحادثة]:\n' + older.slice(-12).map(m => {
+      const who = m.role === 'model' ? 'VOID' : 'المستخدم';
+      return `- ${who}: ${String(m.text || '').replace(/\s+/g, ' ').slice(0, 140)}`;
+    }).join('\n');
+  }
+  const recent = messages.slice(-16);
+  const contents = [];
+  recent.forEach((m, idx) => {
+    const parts = [];
+    const txt = (m.text || '') + (idx === recent.length - 1 ? extraContext : '');
+    if (txt.trim()) parts.push({ text: txt });
+    if (m.imageBase64 && m.imageMime) parts.push({ inlineData: { mimeType: m.imageMime, data: m.imageBase64 } });
+    const role = m.role === 'model' ? 'model' : 'user';
+    const last = contents[contents.length - 1];
+    if (last && last.role === role) {
+      last.parts = last.parts.concat(parts);
+    } else {
+      contents.push({ role, parts: parts.length ? parts : [{ text: '...' }] });
+    }
+  });
+  return { contents, recent, olderSummary };
+}
+
+app.post('/api/chat-stream', async (req, res) => {
+  if (adminState.maintenance) {
+    return res.status(503).json({ error: adminState.maintenanceMsg || 'التطبيق في وضع الصيانة مؤقتاً.' });
+  }
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return res.status(500).json({ error: 'مفتاح GEMINI_API_KEY غير مضاف في Render.' });
+
+  const { messages, system, mode } = req.body || {};
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return res.status(400).json({ error: 'أرسل رسالة أولاً.' });
+  }
+  const lastUser = messages[messages.length - 1];
+  const userText = (lastUser?.text || '').trim();
+  if (lastUser && isUnsafePrompt(userText)) {
+    return res.json({ text: 'عذراً، هذا الطلب يخالف سياسات الأمان ولا يمكن تنفيذه.' });
+  }
+  if (/^(اصنع|انش[ئء]|توليد|اعمل)\s*فيديو/i.test(userText)) {
+    return res.json({ text: 'ميزة توليد الفيديو معطلة مؤقتاً في الإصدار الأول (v1.0) لضمان أعلى استقرار وسرعة. يمكنك استخدام توليد الصور، المخططات البيانية، أو فحص الأكواد.' });
+  }
+
+  const isExplicitDraw = /^(ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(userText);
+  if (isExplicitDraw) {
+    if (!adminState.allowImages) return res.json({ text: 'ميزة توليد الصور متوقفة مؤقتاً من قِبل المالك.' });
+    adminState.stats.images += 1;
+    const tr = await callGemini(
+      key,
+      [{ role: 'user', parts: [{ text: `Translate and expand this image request into a vivid, safe, pure English image generation prompt (1-2 sentences, NO Arabic text, describe visual details clearly): ${userText}` }] }],
+      'Output ONLY the pure English image prompt. Never include Arabic characters.',
+      'daily'
+    );
+    const engPrompt = (tr.text && !/[\u0600-\u06FF]/.test(tr.text)) ? tr.text.trim() : 'cinematic detailed digital illustration, high quality';
+    if (isUnsafePrompt(engPrompt)) return res.json({ text: 'عذراً، لا يمكن توليد هذه الصورة التزاماً بسياسات الأمان.' });
+    try {
+      const cfUrl = await generateCloudflareImage(engPrompt);
+      if (cfUrl) return res.json({ text: 'إليك الصورة:', imageUrl: cfUrl });
+    } catch (e) {
+      return res.status(500).json({ error: e.message });
+    }
+    return res.json({ text: 'إليك الصورة:', imagePrompt: engPrompt });
+  }
+
+  let extraContext = '';
+  if (userText) {
+    const urlMatch = userText.match(/https?:\/\/[^\s]+/i);
+    if (urlMatch) {
+      const pageText = await fetchUrlText(urlMatch[0]);
+      if (pageText) extraContext += `\n\n[محتوى الصفحة]:\n${pageText}`;
+    } else {
+      const prevUser = messages.slice(0, -1).reverse().find(m => m.role === 'user' && m.text);
+      const searchQ = (userText.length < 40 && prevUser) ? `${prevUser.text} ${userText}` : userText;
+      const isGreeting = /^(مرحبا|اهلا|أهلا|سلام|هلا|شكرا|شكراً|كيف حالك)/i.test(userText);
+      const needsLive = !isGreeting && searchQ.length >= 4 && !userText.includes('\x60\x60\x60');
+      if (needsLive) {
+        const searchRes = await fetchWebSearch(searchQ.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim());
+        if (searchRes) extraContext += `\n\n[معلومات محدثة من الويب والأخبار بتاريخ اليوم]:\n- ${searchRes}`;
+      }
+    }
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const { contents, recent, olderSummary } = buildContextContents(messages, extraContext);
+  const baseRules = `\nالتاريخ الحالي لليوم هو: ${today}.
+أسلوب الرد:
+- تذكّر سياق المحادثة السابقة بالكامل واربط كل رسالة جديدة بما قبلها دون أن تنسى الموضوع.
+- ادخل في الإجابة مباشرة ولا تكرر أبداً عبارات الترحيب أو التعريف بالنفس.
+- اعتمد دائماً على التاريخ الحالي (${today}) وعلى [معلومات محدثة من الويب والأخبار] عند توفرها.
+- نظّم الإجابات الطويلة بعناوين قصيرة ونقاط مرتبة مع أمثلة عملية.
+- التزم دائماً بسياسات الأمان.
+- إذا طلب المستخدم مخططاً بيانياً، أضف في آخر سطر: CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","data":[10,20,30]}`;
+  const defaultSys = 'أنت VOID AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في الإجابة عن جميع الأسئلة العامة، الأخبار الحديثة، تحليل المشاريع، مراجعة الأكواد، البيانات، وتحليل الصور والملفات بدقة واحترافية.';
+  const ownerRule = adminState.extraRule ? ('\nتعليمات المالك الإضافية: ' + adminState.extraRule) : '';
+  const sysText = (system ? (defaultSys + '\n' + system) : defaultSys) + olderSummary + baseRules + ownerRule;
+
+  res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+
+  const models = (mode === 'deep' || mode === 'multi')
+    ? ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite']
+    : ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
+
+  let streamed = false;
+  for (const model of models) {
+    try {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            contents,
+            systemInstruction: { parts: [{ text: sysText }] },
+            generationConfig: { temperature: mode === 'creative' ? 0.9 : 0.7 }
+          }),
+          signal: AbortSignal.timeout(30000)
+        }
+      );
+      if (!r.ok || !r.body) continue;
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop() || '';
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const jsonStr = line.slice(5).trim();
+          if (!jsonStr || jsonStr === '[DONE]') continue;
+          try {
+            const obj = JSON.parse(jsonStr);
+            const chunk = obj?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (chunk) {
+              streamed = true;
+              res.write(JSON.stringify({ chunk }) + '\n');
+            }
+          } catch (_) {}
+        }
+      }
+      if (streamed) break;
+    } catch (_) {}
+  }
+
+  if (!streamed) {
+    const enrichedMsgs = recent.map((m, i) => i === recent.length - 1 ? { ...m, text: (m.text || '') + extraContext } : m);
+    const out = await callGemini(key, contents, sysText, mode, enrichedMsgs);
+    if (out.error) {
+      res.write(JSON.stringify({ error: out.error }) + '\n');
+    } else {
+      res.write(JSON.stringify({ chunk: out.text }) + '\n');
+    }
+  }
+  adminState.stats.messages += 1;
+  res.write(JSON.stringify({ done: true }) + '\n');
+  res.end();
+});
+
 app.post('/api/chat', async (req, res) => {
   if (adminState.maintenance) {
     return res.status(503).json({ error: adminState.maintenanceMsg || 'التطبيق في وضع الصيانة مؤقتاً.' });
