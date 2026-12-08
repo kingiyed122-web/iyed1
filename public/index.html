@@ -827,6 +827,7 @@
       window.addEventListener('online', updateOnlineState);
       window.addEventListener('offline', updateOnlineState);
       updateOnlineState();
+      setInterval(function () { if (navigator.onLine) fetch('/api/ping').catch(function () {}); }, 240000);
       var pingTimer = setTimeout(function () {
         if (navigator.onLine) {
           netBanner.textContent = 'جاري تنشيط الخادم، يرجى الانتظار لحظات...';
@@ -1724,22 +1725,45 @@
           : '';
         var combinedSys = [currentSys, customInstruction, memSys, nbSys].filter(Boolean).join('\n');
         var didStream = false;
+        var payloadObj = {
+          mode: currentMode, system: combinedSys || undefined,
+          messages: chat.messages.map(function (m) {
+            return { role: m.role, text: m.text, imageBase64: m.imageBase64, imageMime: m.imageMime };
+          })
+        };
+        async function fallbackNormalChat(replaceLast) {
+          var r2 = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payloadObj)
+          });
+          var d2 = await r2.json();
+          if (!r2.ok) {
+            var errMsg = 'خطأ: ' + (d2.error || 'حاول مجدداً');
+            if (replaceLast) chat.messages[chat.messages.length - 1] = { role: 'model', text: errMsg };
+            else chat.messages.push({ role: 'model', text: errMsg });
+          } else if (d2.imagePrompt) {
+            renderMessages(chat.messages, false, true, false);
+            var imgUrl2 = await generateSmartImage(d2.imagePrompt);
+            if (replaceLast) chat.messages[chat.messages.length - 1] = { role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl2 };
+            else chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl2 });
+          } else {
+            var okObj = { role: 'model', text: d2.text || '', imageUrl: d2.imageUrl || null };
+            if (replaceLast) chat.messages[chat.messages.length - 1] = okObj;
+            else chat.messages.push(okObj);
+          }
+        }
         try {
           var res = await fetch('/api/chat-stream', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              mode: currentMode, system: combinedSys || undefined,
-              messages: chat.messages.map(function (m) {
-                return { role: m.role, text: m.text, imageBase64: m.imageBase64, imageMime: m.imageMime };
-              })
-            })
+            body: JSON.stringify(payloadObj)
           });
           var ct = res.headers.get('content-type') || '';
           if (!res.ok || ct.indexOf('application/json') !== -1 || !res.body) {
             var data = await res.json();
             if (!res.ok) {
-              chat.messages.push({ role: 'model', text: 'خطأ: ' + (data.error || 'حاول مجدداً') });
+              await fallbackNormalChat(false);
             } else if (data.imagePrompt) {
               renderMessages(chat.messages, false, true, false);
               var imgUrl = await generateSmartImage(data.imagePrompt);
@@ -1757,27 +1781,43 @@
             var reader = res.body.getReader();
             var dec = new TextDecoder();
             var sBuf = '';
+            var gotDone = false;
+            function handleLine(ln) {
+              if (!ln || !ln.trim()) return;
+              try {
+                var pkt = JSON.parse(ln);
+                if (pkt.error && !modelMsg.text) { modelMsg.text = 'خطأ: ' + pkt.error; }
+                if (pkt.chunk) {
+                  modelMsg.text += pkt.chunk;
+                  if (liveBubble) liveBubble.innerHTML = formatText(modelMsg.text);
+                }
+                if (pkt.done) gotDone = true;
+              } catch (_) {}
+            }
             while (true) {
               var rd = await reader.read();
               if (rd.done) break;
               sBuf += dec.decode(rd.value, { stream: true });
               var lines = sBuf.split('\n');
               sBuf = lines.pop() || '';
-              for (var li = 0; li < lines.length; li++) {
-                if (!lines[li].trim()) continue;
-                try {
-                  var pkt = JSON.parse(lines[li]);
-                  if (pkt.error) { modelMsg.text = 'خطأ: ' + pkt.error; }
-                  if (pkt.chunk) {
-                    modelMsg.text += pkt.chunk;
-                    if (liveBubble) liveBubble.innerHTML = formatText(modelMsg.text);
-                  }
-                } catch (_) {}
-              }
+              for (var li = 0; li < lines.length; li++) handleLine(lines[li]);
+            }
+            if (sBuf.trim()) handleLine(sBuf);
+            if (!modelMsg.text.trim() || !gotDone) {
+              didStream = false;
+              await fallbackNormalChat(true);
             }
           }
         } catch (e) {
-          chat.messages.push({ role: 'model', text: 'تعذر إتمام الطلب، تأكد من الاتصال بالإنترنت وحاول مجدداً.' });
+          try {
+            await fallbackNormalChat(didStream);
+            didStream = false;
+          } catch (e2) {
+            var failObj = { role: 'model', text: 'تعذر إتمام الطلب، حاول مجدداً بعد لحظات.' };
+            if (didStream) chat.messages[chat.messages.length - 1] = failObj;
+            else chat.messages.push(failObj);
+            didStream = false;
+          }
         } finally {
           sendBtn.disabled = false; saveChats(); renderMessages(chat.messages, !didStream, false, false);
         }
