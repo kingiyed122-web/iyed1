@@ -8,7 +8,95 @@ const PORT = process.env.PORT || 3000;
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json({ limit: '15mb' }));
 
+const ADMIN_KEY = process.env.ADMIN_KEY || 'void-owner-2026';
+const ADMIN_EMAILS = (process.env.ADMIN_EMAIL || 'iyedxsonic1@gmail.com')
+  .toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+function isOwnerEmail(email) {
+  return ADMIN_EMAILS.includes(String(email || '').toLowerCase().trim());
+}
+const adminState = {
+  maintenance: false,
+  maintenanceMsg: 'التطبيق في صيانة سريعة الآن، سنعود بعد قليل.',
+  allowImages: true,
+  allowGuest: true,
+  banner: '',
+  extraRule: '',
+  stats: { messages: 0, images: 0, startedAt: new Date().toISOString() },
+  users: [],
+  reports: []
+};
+function requireAdmin(req, res, next) {
+  if (req.headers['x-admin-key'] !== ADMIN_KEY) {
+    return res.status(401).json({ error: 'مفتاح المالك غير صحيح.' });
+  }
+  next();
+}
 app.get('/api/ping', (_, res) => res.json({ ok: true }));
+app.get('/api/app-config', (_, res) => {
+  res.json({
+    maintenance: adminState.maintenance,
+    maintenanceMsg: adminState.maintenanceMsg,
+    allowImages: adminState.allowImages,
+    allowGuest: adminState.allowGuest,
+    banner: adminState.banner
+  });
+});
+app.post('/api/track-login', (req, res) => {
+  const { name, email, picture, provider } = req.body || {};
+  const id = String(email || 'guest').toLowerCase().slice(0, 120);
+  const now = new Date().toISOString();
+  const existing = adminState.users.find(u => u.id === id);
+  if (existing) {
+    existing.name = String(name || existing.name).slice(0, 60);
+    existing.picture = String(picture || existing.picture || '').slice(0, 300);
+    existing.lastSeen = now;
+    existing.logins += 1;
+  } else {
+    adminState.users.unshift({
+      id,
+      name: String(name || 'زائر').slice(0, 60),
+      email: String(email || 'guest').slice(0, 120),
+      picture: String(picture || '').slice(0, 300),
+      provider: String(provider || 'guest').slice(0, 20),
+      firstSeen: now,
+      lastSeen: now,
+      logins: 1
+    });
+    if (adminState.users.length > 200) adminState.users.length = 200;
+  }
+  res.json({ ok: true });
+});
+app.get('/api/admin/data', requireAdmin, (_, res) => {
+  res.json({
+    settings: {
+      maintenance: adminState.maintenance,
+      maintenanceMsg: adminState.maintenanceMsg,
+      allowImages: adminState.allowImages,
+      allowGuest: adminState.allowGuest,
+      banner: adminState.banner,
+      extraRule: adminState.extraRule
+    },
+    stats: adminState.stats,
+    users: adminState.users,
+    reports: adminState.reports
+  });
+});
+app.post('/api/admin/settings', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  if (typeof b.maintenance === 'boolean') adminState.maintenance = b.maintenance;
+  if (typeof b.maintenanceMsg === 'string') adminState.maintenanceMsg = b.maintenanceMsg.slice(0, 200);
+  if (typeof b.allowImages === 'boolean') adminState.allowImages = b.allowImages;
+  if (typeof b.allowGuest === 'boolean') adminState.allowGuest = b.allowGuest;
+  if (typeof b.banner === 'string') adminState.banner = b.banner.slice(0, 220);
+  if (typeof b.extraRule === 'string') adminState.extraRule = b.extraRule.slice(0, 600);
+  res.json({ ok: true });
+});
+app.post('/api/admin/clear', requireAdmin, (req, res) => {
+  const { target } = req.body || {};
+  if (target === 'reports') adminState.reports = [];
+  if (target === 'users') adminState.users = [];
+  res.json({ ok: true });
+});
 
 app.get('/api/auth-config', (_, res) => {
   res.json({ googleClientId: process.env.GOOGLE_CLIENT_ID || '' });
@@ -39,20 +127,49 @@ app.post('/api/auth/google', async (req, res) => {
     if (process.env.GOOGLE_CLIENT_ID && info.aud !== process.env.GOOGLE_CLIENT_ID) {
       return res.status(401).json({ error: 'معرف العميل غير مطابق.' });
     }
+    const owner = isOwnerEmail(info.email);
     return res.json({
       name: info.name || info.email.split('@')[0],
       email: info.email,
-      picture: info.picture || ''
+      picture: info.picture || '',
+      isOwner: owner,
+      adminKey: owner ? ADMIN_KEY : undefined
     });
   } catch (e) {
     const payload = decodeJwtPayload(credential);
     if (payload && payload.email && (!process.env.GOOGLE_CLIENT_ID || payload.aud === process.env.GOOGLE_CLIENT_ID)) {
+      const owner = isOwnerEmail(payload.email);
       return res.json({
         name: payload.name || payload.email.split('@')[0],
         email: payload.email,
-        picture: payload.picture || ''
+        picture: payload.picture || '',
+        isOwner: owner,
+        adminKey: owner ? ADMIN_KEY : undefined
       });
     }
+    return res.status(500).json({ error: 'خطأ في الاتصال بخادم Google.' });
+  }
+});
+
+app.post('/api/auth/google-token', async (req, res) => {
+  const { access_token } = req.body || {};
+  if (!access_token) return res.status(400).json({ error: 'رمز الوصول مفقود.' });
+  try {
+    const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { 'Authorization': `Bearer ${access_token}` },
+      signal: AbortSignal.timeout(8000)
+    });
+    const info = await r.json();
+    if (!r.ok || !info.email) return res.status(401).json({ error: 'تعذر جلب بيانات حساب Google.' });
+    const owner = isOwnerEmail(info.email);
+    return res.json({
+      name: info.name || info.email.split('@')[0],
+      email: info.email,
+      picture: info.picture || '',
+      isOwner: owner,
+      adminKey: owner ? ADMIN_KEY : undefined
+    });
+  } catch (e) {
     return res.status(500).json({ error: 'خطأ في الاتصال بخادم Google.' });
   }
 });
@@ -220,12 +337,15 @@ app.get('/privacy', (_, res) => {
 
 app.post('/api/report', (req, res) => {
   const { reason, details, snippet } = req.body || {};
-  console.log('[CONTENT REPORT]', {
+  const entry = {
     time: new Date().toISOString(),
     reason: String(reason || 'unspecified').slice(0, 100),
     details: String(details || '').slice(0, 300),
     snippet: String(snippet || '').slice(0, 200)
-  });
+  };
+  adminState.reports.unshift(entry);
+  if (adminState.reports.length > 100) adminState.reports.length = 100;
+  console.log('[CONTENT REPORT]', entry);
   res.json({ ok: true, message: 'تم استلام البلاغ بنجاح.' });
 });
 
@@ -400,6 +520,9 @@ async function callGemini(key, contents, sysText, mode, rawMessages) {
 }
 
 app.post('/api/chat', async (req, res) => {
+  if (adminState.maintenance) {
+    return res.status(503).json({ error: adminState.maintenanceMsg || 'التطبيق في وضع الصيانة مؤقتاً.' });
+  }
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: 'مفتاح GEMINI_API_KEY غير مضاف في Render.' });
 
@@ -451,7 +574,8 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
 CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","data":[10,20,30]}`;
 
   const defaultSys = 'أنت VOID AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في الإجابة عن جميع الأسئلة العامة، الشخصيات والأندية، الأخبار الحديثة، تحليل المشاريع، مراجعة الأكواد، البيانات، وتحليل الصور والملفات بدقة واحترافية.';
-  const sysText = (system ? (defaultSys + '\n' + system) : defaultSys) + baseRules;
+  const ownerRule = adminState.extraRule ? ('\nتعليمات المالك الإضافية: ' + adminState.extraRule) : '';
+  const sysText = (system ? (defaultSys + '\n' + system) : defaultSys) + baseRules + ownerRule;
 
   const recent = messages.slice(-20);
   const contents = [];
@@ -477,6 +601,10 @@ CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","d
   const userText = (lastUser.text || '').trim();
   const isImgCmd = /^GENERATE(?:_IMAGE)?\b/i.test(reply) || /^(ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(userText);
   if (isImgCmd) {
+    if (!adminState.allowImages) {
+      return res.json({ text: 'ميزة توليد الصور متوقفة مؤقتاً من قِبل المالك.' });
+    }
+    adminState.stats.images += 1;
     let engPrompt = reply.replace(/^GENERATE(?:_IMAGE)?\s*[:\-]?\s*/i, '').trim();
     const hasArabic = /[\u0600-\u06FF]/.test(engPrompt);
     if (engPrompt.length < 8 || hasArabic) {
@@ -503,7 +631,132 @@ CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","d
     }
     return res.json({ text: 'إليك الصورة:', imagePrompt: engPrompt });
   }
+  adminState.stats.messages += 1;
   res.json({ text: reply });
+});
+
+app.get('/admin', (_, res) => {
+  res.type('text/html; charset=utf-8').send(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VOID AI — لوحة المالك</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #000; color: #f5f5f7; min-height: 100dvh; padding: 16px; }
+    .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #0b090b; border: 1px solid rgba(239,68,68,0.25); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    h1 { font-size: 1.35rem; font-weight: 900; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    h2 { font-size: 1rem; color: #f87171; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat { background: #130f12; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; text-align: center; }
+    .stat b { font-size: 1.3rem; display: block; color: #fff; }
+    .stat span { font-size: 0.74rem; color: #9ca3af; }
+    input, textarea { width: 100%; background: #000; border: 1px solid rgba(255,255,255,0.14); color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 0.88rem; outline: none; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.88rem; }
+    .btn { background: #dc2626; color: #fff; border: none; border-radius: 12px; padding: 11px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .btn.sec { background: #1e1f26; border: 1px solid rgba(255,255,255,0.12); }
+    .u-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #130f12; border-radius: 12px; font-size: 0.82rem; }
+    .u-av { width: 32px; height: 32px; border-radius: 50%; background: #dc2626; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; flex-shrink: 0; }
+    .u-av img { width: 100%; height: 100%; object-fit: cover; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1><span>VOID AI — لوحة المالك</span><a href="/" style="color:#f87171;font-size:0.82rem;text-decoration:none;">العودة للتطبيق</a></h1>
+    <div class="card" id="loginBox">
+      <h2>تسجيل دخول المالك</h2>
+      <input type="password" id="keyInput" placeholder="أدخل رمز المالك (ADMIN_KEY)..." />
+      <button class="btn" id="loginBtn">دخول للوحة التحكم</button>
+      <div id="err" style="color:#fca5a5;font-size:0.82rem;"></div>
+    </div>
+    <div id="panel" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="grid">
+        <div class="stat"><b id="stMsgs">0</b><span>الرسائل</span></div>
+        <div class="stat"><b id="stImgs">0</b><span>الصور</span></div>
+        <div class="stat"><b id="stUsers">0</b><span>المسجلون</span></div>
+      </div>
+      <div class="card">
+        <h2>التحكم المباشر بالتطبيق</h2>
+        <label class="row"><span>وضع الصيانة (إيقاف مؤقت)</span><input type="checkbox" id="cMaint" style="width:auto;" /></label>
+        <input id="cMaintMsg" placeholder="رسالة الصيانة للمستخدمين..." />
+        <label class="row"><span>تفعيل توليد الصور</span><input type="checkbox" id="cImgs" style="width:auto;" /></label>
+        <label class="row"><span>السماح بالدخول كزائر</span><input type="checkbox" id="cGuest" style="width:auto;" /></label>
+        <input id="cBanner" placeholder="إشعار عام يظهر في أعلى التطبيق للجميع (اتركه فارغاً للإخفاء)..." />
+        <textarea id="cRule" rows="2" placeholder="تعليمات إضافية للذكاء الاصطناعي تُطبّق فوراً على الجميع..."></textarea>
+        <button class="btn" id="saveBtn">حفظ وتطبيق التغييرات فوراً</button>
+        <div id="saveMsg" style="color:#34d399;font-size:0.82rem;"></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2>المستخدمون المسجلون</h2><button class="btn sec" id="clrUsers" style="padding:6px 10px;font-size:0.76rem;">مسح السجل</button></div>
+        <div id="usersBox" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2>البلاغات المستلمة</h2><button class="btn sec" id="clrReps" style="padding:6px 10px;font-size:0.76rem;">مسح البلاغات</button></div>
+        <div id="repsBox" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    var key = localStorage.getItem('void_admin_key') || '';
+    async function load() {
+      var r = await fetch('/api/admin/data', { headers: { 'x-admin-key': key } });
+      if (!r.ok) return false;
+      var d = await r.json();
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('panel').classList.remove('hidden');
+      document.getElementById('stMsgs').textContent = d.stats.messages;
+      document.getElementById('stImgs').textContent = d.stats.images;
+      document.getElementById('stUsers').textContent = d.users.length;
+      document.getElementById('cMaint').checked = !!d.settings.maintenance;
+      document.getElementById('cMaintMsg').value = d.settings.maintenanceMsg || '';
+      document.getElementById('cImgs').checked = !!d.settings.allowImages;
+      document.getElementById('cGuest').checked = !!d.settings.allowGuest;
+      document.getElementById('cBanner').value = d.settings.banner || '';
+      document.getElementById('cRule').value = d.settings.extraRule || '';
+      document.getElementById('usersBox').innerHTML = d.users.length ? d.users.map(function (u) {
+        return '<div class="u-row"><div class="u-av">' + (u.picture ? '<img src="' + u.picture + '"/>' : u.name.charAt(0)) + '</div><div style="flex:1;overflow:hidden;"><div style="font-weight:700;">' + u.name + ' (' + u.provider + ')</div><div style="color:#9ca3af;font-size:0.76rem;">' + u.email + ' • دخول: ' + u.logins + '</div></div></div>';
+      }).join('') : '<div style="color:#9ca3af;font-size:0.82rem;">لا يوجد مسجلون بعد.</div>';
+      document.getElementById('repsBox').innerHTML = d.reports.length ? d.reports.map(function (rp) {
+        return '<div class="u-row" style="flex-direction:column;align-items:flex-start;"><b>' + rp.reason + '</b><span style="color:#9ca3af;">' + (rp.details || rp.snippet || '') + '</span></div>';
+      }).join('') : '<div style="color:#9ca3af;font-size:0.82rem;">لا توجد بلاغات.</div>';
+      return true;
+    }
+    document.getElementById('loginBtn').onclick = async function () {
+      key = document.getElementById('keyInput').value.trim();
+      if (await load()) localStorage.setItem('void_admin_key', key);
+      else document.getElementById('err').textContent = 'الرمز غير صحيح.';
+    };
+    document.getElementById('saveBtn').onclick = async function () {
+      await fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+        body: JSON.stringify({
+          maintenance: document.getElementById('cMaint').checked,
+          maintenanceMsg: document.getElementById('cMaintMsg').value,
+          allowImages: document.getElementById('cImgs').checked,
+          allowGuest: document.getElementById('cGuest').checked,
+          banner: document.getElementById('cBanner').value,
+          extraRule: document.getElementById('cRule').value
+        })
+      });
+      document.getElementById('saveMsg').textContent = 'تم الحفظ وتطبيق الإعدادات!';
+      setTimeout(function () { document.getElementById('saveMsg').textContent = ''; }, 2500);
+    };
+    document.getElementById('clrUsers').onclick = async function () {
+      await fetch('/api/admin/clear', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key }, body: JSON.stringify({ target: 'users' }) });
+      load();
+    };
+    document.getElementById('clrReps').onclick = async function () {
+      await fetch('/api/admin/clear', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key }, body: JSON.stringify({ target: 'reports' }) });
+      load();
+    };
+    if (key) load();
+  </script>
+</body>
+</html>`);
 });
 
 app.get('*', (_, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
