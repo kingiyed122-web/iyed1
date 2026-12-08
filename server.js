@@ -64,7 +64,8 @@ app.post('/api/track-login', (req, res) => {
     });
     if (adminState.users.length > 200) adminState.users.length = 200;
   }
-  res.json({ ok: true });
+  const owner = isOwnerEmail(email);
+  res.json({ ok: true, isOwner: owner, adminKey: owner ? ADMIN_KEY : undefined });
 });
 app.get('/api/admin/data', requireAdmin, (_, res) => {
   res.json({
@@ -373,7 +374,7 @@ async function fetchNewsRss(query) {
     const items = [], re = /<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?(?:<pubDate>([\s\S]*?)<\/pubDate>)?[\s\S]*?<\/item>/gi;
     let m;
     while ((m = re.exec(xml)) !== null && items.length < 5) {
-      const t = m[1].replace(/<![CDATA[|]]>/g, '').trim();
+      const t = m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim();
       const d = (m[2] || '').trim();
       if (t) items.push(d ? `${t} (${d})` : t);
     }
@@ -551,7 +552,7 @@ app.post('/api/chat', async (req, res) => {
       const prevUser = messages.slice(0, -1).reverse().find(m => m.role === 'user' && m.text);
       const searchQ = (q.length < 40 && prevUser) ? `${prevUser.text} ${q}` : q;
       const isGreetingOrDraw = /^(مرحبا|اهلا|أهلا|سلام|هلا|شكرا|شكراً|كيف حالك|ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(q);
-      const needsLive = !isGreetingOrDraw && searchQ.length >= 4 && !/```/.test(q);
+      const needsLive = !isGreetingOrDraw && searchQ.length >= 4 && !q.includes('\x60\x60\x60');
       if (needsLive) {
         const searchRes = await fetchWebSearch(searchQ.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim());
         if (searchRes) extraContext += `\n\n[معلومات محدثة من الويب والأخبار بتاريخ اليوم]:\n- ${searchRes}`;
@@ -753,7 +754,25 @@ app.get('/admin', (_, res) => {
       await fetch('/api/admin/clear', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key }, body: JSON.stringify({ target: 'reports' }) });
       load();
     };
-    if (key) load();
+    (async function autoUnlock() {
+      if (key && await load()) return;
+      try {
+        var u = JSON.parse(localStorage.getItem('nexus_user_v1') || 'null');
+        if (u && u.email) {
+          var tr = await fetch('/api/track-login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(u)
+          });
+          var td = await tr.json();
+          if (td && td.isOwner && td.adminKey) {
+            key = td.adminKey;
+            localStorage.setItem('void_admin_key', key);
+            await load();
+          }
+        }
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>`);
