@@ -194,7 +194,7 @@ async function fetchNewsRss(query) {
     const items = [], re = /<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?(?:<pubDate>([\s\S]*?)<\/pubDate>)?[\s\S]*?<\/item>/gi;
     let m;
     while ((m = re.exec(xml)) !== null && items.length < 5) {
-      const t = m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+      const t = m[1].replace(/<![CDATA[|]]>/g, '').trim();
       const d = (m[2] || '').trim();
       if (t) items.push(d ? `${t} (${d})` : t);
     }
@@ -368,8 +368,8 @@ app.post('/api/chat', async (req, res) => {
     } else {
       const prevUser = messages.slice(0, -1).reverse().find(m => m.role === 'user' && m.text);
       const searchQ = (q.length < 40 && prevUser) ? `${prevUser.text} ${q}` : q;
-      const needsLive = /^(ابحث في الويب عن:|بحث حي:|من هو |من هي |ما هو |ما هي |معلومات عن |كود |كم |متى |أين |اين |اخر |آخر )/i.test(q)
-        || /(أخبار|اخبار|سعر|نتيجة|مبارا|ماتش|تشكيل|برشلون|ريال|ميسي|رونالدو|الطقس|اليوم|الآن|2025|2026|orange|maxbox)/i.test(searchQ);
+      const isGreetingOrDraw = /^(مرحبا|اهلا|أهلا|سلام|هلا|شكرا|شكراً|كيف حالك|ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(q);
+      const needsLive = !isGreetingOrDraw && searchQ.length >= 4 && !/```/.test(q);
       if (needsLive) {
         const searchRes = await fetchWebSearch(searchQ.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim());
         if (searchRes) extraContext += `\n\n[معلومات محدثة من الويب والأخبار بتاريخ اليوم]:\n- ${searchRes}`;
