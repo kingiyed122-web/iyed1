@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#000000" />
-<title>NEXUS AI</title>
+<title>VOID AI</title>
 <link rel="manifest" href="/manifest.json" />
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -57,33 +57,30 @@ flex-direction: column;
 overflow: hidden;
 }
 svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block; }
-/* Auth / Login Screen (Google + Guest ONLY) */
+/* Auth / Login Screen */
 .auth-screen {
 position: fixed; inset: 0; z-index: 100;
-background: #000000;
+background: radial-gradient(circle at 50% 24%, var(--accent-glow), transparent 58%), #000000;
 display: flex; align-items: center; justify-content: center;
 padding: calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
 }
 .auth-screen.hidden { display: none !important; }
 .auth-card {
-width: 100%; max-width: 380px;
-background: #0d0e12;
-border: 1px solid rgba(255, 255, 255, 0.1);
-border-radius: 28px; padding: 32px 24px;
-box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
-display: flex; flex-direction: column; gap: 14px; text-align: center;
+width: 100%; max-width: 370px;
+background: rgba(11, 9, 11, 0.92);
+border: 1px solid var(--border);
+border-radius: 28px; padding: 30px 22px 24px;
+box-shadow: 0 24px 70px rgba(0, 0, 0, 0.92), 0 0 40px rgba(0,0,0,0.6);
+display: flex; flex-direction: column; gap: 13px; text-align: center;
 animation: msgFadeIn 0.3s ease;
 }
 .auth-logo {
-width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 4px;
-background: linear-gradient(135deg, rgba(96,165,250,0.16), rgba(167,139,250,0.22));
-border: 1px solid rgba(255,255,255,0.14);
+width: 96px; height: 96px; margin: 0 auto 2px;
 display: flex; align-items: center; justify-content: center;
 }
 .auth-title {
-font-size: 1.65rem; font-weight: 800; letter-spacing: 0.4px;
-background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
--webkit-background-clip: text; -webkit-text-fill-color: transparent;
+font-size: 1.85rem; font-weight: 900; letter-spacing: 1.4px;
+color: #ffffff; text-shadow: 0 0 24px var(--accent-glow);
 }
 .auth-sub { font-size: 0.86rem; color: var(--muted); line-height: 1.55; margin-bottom: 6px; }
 .sso-google {
@@ -154,7 +151,6 @@ border-bottom: 1px solid rgba(239, 68, 68, 0.25); flex-shrink: 0;
 }
 .net-banner.show { display: block; }
 .net-banner.warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.25); }
-/* Active Notebook Context Bar */
 .nb-active-bar {
 display: none; align-items: center; justify-content: space-between;
 padding: 6px 14px; background: rgba(37, 99, 235, 0.14);
@@ -163,7 +159,7 @@ font-size: 0.78rem; color: #93c5fd; flex-shrink: 0;
 }
 .nb-active-bar.show { display: flex; }
 .nb-exit { background: transparent; border: none; color: #fca5a5; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
-/* Gemini-Style Full-Height Black Drawer */
+/* Side Drawer */
 .drawer-backdrop {
 position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
 z-index: 44; display: none;
@@ -220,7 +216,7 @@ display: flex; align-items: center; justify-content: space-between; gap: 8px;
 .drawer-user { display: flex; align-items: center; gap: 10px; overflow: hidden; }
 .user-avatar {
 width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
-background: linear-gradient(135deg, #60a5fa, #a78bfa);
+background: linear-gradient(135deg, var(--orbit-a), var(--orbit-b));
 color: #000; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
 }
 .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -251,16 +247,8 @@ position: relative; display: flex; align-items: center; justify-content: center;
 @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes orbitSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 .welcome h1 {
-font-size: 1.7rem; font-weight: 900; letter-spacing: 1px; margin-bottom: 4px;
+font-size: 1.75rem; font-weight: 900; letter-spacing: 1.2px; margin-bottom: 18px;
 color: #ffffff; text-shadow: 0 0 24px var(--accent-glow);
-}
-.welcome-sub {
-display: inline-flex; align-items: center; gap: 7px;
-font-size: 0.76rem; color: var(--muted); margin-bottom: 16px;
-}
-.welcome-dot {
-width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
-box-shadow: 0 0 10px var(--accent);
 }
 .sug-grid { display: flex; flex-direction: column; gap: 7px; text-align: right; max-width: 330px; margin: 0 auto; }
 .sug-card {
@@ -298,7 +286,6 @@ font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 .msg-row.user .bubble { background: var(--card); border-bottom-right-radius: 6px; }
 .msg-row.model .bubble { background: transparent; padding: 4px 2px; max-width: 100%; }
-/* Sleek Image & Code Styling */
 .msg-media {
 max-width: 340px; width: 100%; border-radius: 18px; margin-top: 10px;
 display: block; border: 1px solid rgba(255,255,255,0.12);
@@ -308,7 +295,6 @@ box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65); cursor: zoom-in;
 margin-top: 10px; background: var(--panel); border: 1px solid var(--border);
 border-radius: 16px; padding: 12px; max-width: 460px;
 }
-/* Exact Gemini-style Checklist + 3 Dots Thinking Indicator */
 .thinking-wrap { display: flex; align-items: center; gap: 14px; padding: 8px 4px; }
 .thinking-checklist { width: 22px; height: 22px; color: #e5e7eb; flex-shrink: 0; }
 .typing-dots { display: inline-flex; align-items: center; gap: 6px; height: 20px; }
@@ -409,7 +395,7 @@ max-width: 680px; margin: 7px auto 0; text-align: center;
 font-size: 0.7rem; color: var(--muted); line-height: 1.4;
 }
 .ai-disclaimer a { color: var(--cyan); text-decoration: none; }
-/* Notebooks Full-Screen Overlay (Gemini Notebook Style) */
+/* Notebooks Full-Screen Overlay */
 .nb-screen {
 position: fixed; inset: 0; z-index: 70; background: #000000;
 display: none; flex-direction: column;
@@ -484,19 +470,22 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 <div class="auth-screen hidden" id="authScreen">
 <div class="auth-card">
 <div class="auth-logo">
-<svg style="width:32px;height:32px;stroke:none;fill:url(#nGrad)" viewBox="0 0 24 24">
+<svg class="orbit-svg" style="width:92px;height:92px;" viewBox="0 0 120 120">
 <defs>
-<linearGradient id="nGrad" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0%" stop-color="#60a5fa"/>
-<stop offset="50%" stop-color="#a78bfa"/>
-<stop offset="100%" stop-color="#f472b6"/>
+<linearGradient id="authVoidG" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#ffffff"/>
+<stop offset="50%" stop-color="var(--orbit-a)"/>
+<stop offset="100%" stop-color="var(--orbit-b)"/>
 </linearGradient>
 </defs>
-<path d="M5 19V5h3.2l7.6 9.8V5H19v14h-3.2L8.2 9.2V19z"/>
+<ellipse class="orbit-ring-1" cx="60" cy="60" rx="48" ry="22" stroke="url(#authVoidG)" stroke-width="1.2" opacity="0.6" transform="rotate(28 60 60)"/>
+<ellipse class="orbit-ring-2" cx="60" cy="60" rx="48" ry="22" stroke="url(#authVoidG)" stroke-width="1.2" opacity="0.5" transform="rotate(-32 60 60)"/>
+<circle cx="60" cy="60" r="28" fill="#000000" stroke="url(#authVoidG)" stroke-width="3.2"/>
 </svg>
 </div>
-<div class="auth-title">NEXUS AI</div>
+<div class="auth-title">VOID AI</div>
 <p class="auth-sub">مساعدك الذكي المتكامل للتحليل، البرمجة، المخططات البيانية، وتوليد الصور</p>
+<div id="googleBtnHost" style="display:flex;justify-content:center;min-height:44px;"></div>
 <button class="sso-google" id="googleSignInBtn" type="button">
 <svg viewBox="0 0 48 48" style="stroke:none;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
 <span>المتابعة باستخدام Google</span>
@@ -511,33 +500,33 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 <svg viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg>
 </button>
 <button class="mode-trigger" id="modeTrigger">
-<span id="modeLabel">NEXUS AI</span>
+<span id="modeLabel">VOID AI</span>
 <svg style="width:16px;height:16px;color:var(--muted)" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
 </button>
 <div class="top-spacer"></div>
 <div class="mode-menu" id="modeMenu">
-<button class="mode-opt active" data-mode="daily" data-label="NEXUS AI" data-sys="">
+<button class="mode-opt active" data-mode="daily" data-label="VOID AI" data-sys="">
 <div>
 <span class="mode-opt-title">الوضع الشامل</span>
 <span class="mode-opt-sub">سريع، ذكي، ومباشر</span>
 </div>
 <span class="mode-check">✓</span>
 </button>
-<button class="mode-opt" data-mode="multi" data-label="NEXUS عقول" data-sys="أنت NEXUS AI في وضع العقول المتعددة. ناقش كل طلب من 3 زوايا واضحة: 1) رأي الخبير التقني، 2) رأي الناقد الصريح (المخاطر)، 3) الخطة النهائية الأفضل.">
+<button class="mode-opt" data-mode="multi" data-label="VOID عقول" data-sys="أنت VOID AI في وضع العقول المتعددة. ناقش كل طلب من 3 زوايا واضحة: 1) رأي الخبير التقني، 2) رأي الناقد الصريح (المخاطر)، 3) الخطة النهائية الأفضل.">
 <div>
 <span class="mode-opt-title">العقول المتعددة</span>
 <span class="mode-opt-sub">رأي الخبير + الناقد + الخطة</span>
 </div>
 <span class="mode-check"></span>
 </button>
-<button class="mode-opt" data-mode="deep" data-label="NEXUS أعمق" data-sys="أنت NEXUS AI في وضع التحليل العميق. فكّر خطوة بخطوة وقدم إجابات عميقة ومفصلة.">
+<button class="mode-opt" data-mode="deep" data-label="VOID أعمق" data-sys="أنت VOID AI في وضع التحليل العميق. فكّر خطوة بخطوة وقدم إجابات عميقة ومفصلة.">
 <div>
 <span class="mode-opt-title">تحليل أعمق</span>
 <span class="mode-opt-sub">تفكير منطقي وتحليل مفصل</span>
 </div>
 <span class="mode-check"></span>
 </button>
-<button class="mode-opt" data-mode="code" data-label="NEXUS مبرمج" data-sys="أنت NEXUS AI في وضع الهندسة البرمجية. اكتب أكواداً نظيفة، افحص الثغرات، وقدّم حلولاً قابلة للتشغيل.">
+<button class="mode-opt" data-mode="code" data-label="VOID مبرمج" data-sys="أنت VOID AI في وضع الهندسة البرمجية. اكتب أكواداً نظيفة، افحص الثغرات، وقدّم حلولاً قابلة للتشغيل.">
 <div>
 <span class="mode-opt-title">خبير برمجة</span>
 <span class="mode-opt-sub">بناء، فحص ثغرات، وتشغيل</span>
@@ -554,7 +543,7 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="drawer" id="drawer">
 <div class="drawer-top">
-<span class="drawer-brand">NEXUS AI</span>
+<span class="drawer-brand">VOID AI</span>
 <div class="drawer-top-btns">
 <button class="icon-plain" id="drawerSearchToggle" title="بحث">
 <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -584,6 +573,10 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 <svg viewBox="0 0 24 24"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
 <span>تخصيص</span>
 </button>
+<button class="d-menu-item" id="memoryNavBtn" type="button">
+<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.2 5.9V17a2 2 0 0 1-2 2h-3.6a2 2 0 0 1-2-2v-2.1C6.3 13.7 5 11.5 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="22" x2="15" y2="22"/></svg>
+<span>الذاكرة المخصّصة</span>
+</button>
 <div class="d-sec-title"><span>دفاتر الملاحظات</span></div>
 <button class="d-menu-item" id="notesBtn" type="button">
 <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -595,7 +588,7 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 </div>
 <div class="drawer-foot">
 <div class="drawer-user">
-<div class="user-avatar" id="userAvatar">N</div>
+<div class="user-avatar" id="userAvatar">V</div>
 <div class="user-name" id="userName">زائر</div>
 </div>
 <button class="icon-plain" id="settingsBtn" title="إعدادات الحساب">
@@ -618,7 +611,7 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 <span id="previewName">ملف مرفق</span>
 <button class="remove-img" id="removeImgBtn">حذف</button>
 </div>
-<textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل NEXUS AI..."></textarea>
+<textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل VOID AI..."></textarea>
 <div class="composer-bottom">
 <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.csv,.js,.html,.css,.json,.md" hidden />
 <button class="icon-plain" id="imgBtn" title="إرفاق صورة أو ملف">
@@ -634,9 +627,8 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 </div>
 </div>
 </div>
-<div class="ai-disclaimer">قد يعرض NEXUS AI معلومات غير دقيقة، بما في ذلك حول الأشخاص، لذلك يُرجى التحقق من صحة ردوده • <a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
+<div class="ai-disclaimer">قد يعرض VOID AI معلومات غير دقيقة، بما في ذلك حول الأشخاص، لذلك يُرجى التحقق من صحة ردوده • <a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
 </div>
-<!-- Gemini-Style Notebooks Screen -->
 <div class="nb-screen" id="nbScreen">
 <div class="nb-topbar">
 <button class="icon-plain" id="nbCloseBtn" title="إغلاق">
@@ -648,7 +640,7 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 <div class="nb-intro" id="nbIntroView">
 <svg class="nb-intro-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 <h2>نقدّم لك "دفاتر الملاحظات"</h2>
-<div class="nb-intro-sub">آفاق جديدة لمشاريعك | بمساعدة NEXUS Notebook</div>
+<div class="nb-intro-sub">آفاق جديدة لمشاريعك | بمساعدة VOID Notebook</div>
 <div class="nb-features">
 <div class="nb-feat-row">
 <div class="nb-feat-circle"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
@@ -675,21 +667,18 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 <div id="nbSavedCards" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
 </div>
 </div>
-<!-- Live Code Preview Modal -->
 <div class="modal" id="codeModal">
 <div class="modal-box">
 <div class="modal-head"><span>معاينة الكود المباشرة</span><button class="icon-plain" id="closeModal">✕</button></div>
 <iframe id="modalFrame" class="modal-frame" sandbox="allow-scripts"></iframe>
 </div>
 </div>
-<!-- Image Zoom Modal -->
 <div class="modal" id="imgZoomModal">
 <div class="modal-box" style="background:transparent;border:none;max-width:94vw;">
 <div style="text-align:left;margin-bottom:8px;"><button class="icon-plain" id="closeZoom" style="background:rgba(0,0,0,0.7);color:#fff;">✕</button></div>
 <img id="zoomImg" src="" alt="zoom" style="width:100%;max-height:80dvh;object-fit:contain;border-radius:16px;" />
 </div>
 </div>
-<!-- Report Modal -->
 <div class="modal" id="reportModal">
 <div class="modal-box small">
 <div class="modal-head"><span>الإبلاغ عن محتوى غير لائق</span><button class="icon-plain" id="closeReport">✕</button></div>
@@ -703,53 +692,54 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 </div>
 </div>
 </div>
-<!-- Library (Favorites) Modal -->
 <div class="modal" id="libraryModal">
 <div class="modal-box">
 <div class="modal-head"><span>المكتبة (الردود المحفوظة)</span><button class="icon-plain" id="closeLibrary">✕</button></div>
 <div class="modal-body" id="favList"></div>
 </div>
 </div>
-<!-- Images Gallery Modal -->
 <div class="modal" id="galleryModal">
 <div class="modal-box">
 <div class="modal-head"><span>معرض الصور</span><button class="icon-plain" id="closeGallery">✕</button></div>
 <div class="modal-body" id="galleryList"></div>
 </div>
 </div>
-<!-- Custom Instructions Modal -->
 <div class="modal" id="customModal">
 <div class="modal-box small">
-<div class="modal-head"><span>تخصيص NEXUS AI</span><button class="icon-plain" id="closeCustom">✕</button></div>
+<div class="modal-head"><span>تخصيص VOID AI</span><button class="icon-plain" id="closeCustom">✕</button></div>
 <div class="modal-body">
-<p style="font-size:0.82rem;color:var(--muted);">اكتب تعليمات ثابتة يتذكرها NEXUS AI في كل محادثة (مثل: أجب باختصار، أو اشرح لي بلغة بسيطة).</p>
+<p style="font-size:0.82rem;color:var(--muted);">اكتب تعليمات ثابتة يتذكرها VOID AI في كل محادثة (مثل: أجب باختصار، أو اشرح لي بلغة بسيطة).</p>
 <textarea class="field-box" id="customPromptInput" rows="4" placeholder="مثال: خاطبني دائماً بأسلوب تقني مختصر..."></textarea>
 <button class="btn-primary" id="saveCustomBtn">حفظ التخصيص</button>
 </div>
 </div>
 </div>
-<!-- Account / Settings & Custom Memory Modal -->
-<div class="modal" id="settingsModal">
+<div class="modal" id="memoryModal">
 <div class="modal-box small">
-<div class="modal-head"><span>الحساب والذاكرة المخصّصة</span><button class="icon-plain" id="closeSettings">✕</button></div>
+<div class="modal-head"><span>الذاكرة المخصّصة</span><button class="icon-plain" id="closeMemory">✕</button></div>
 <div class="modal-body">
-<div style="font-size:0.84rem;color:var(--muted);" id="settingsAccountInfo"></div>
-<div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:6px;">
-<strong style="font-size:0.88rem;color:#fff;">لون الواجهة (الستايل)</strong>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;" id="themePicker">
-<button type="button" class="code-btn theme-opt" data-t="crimson" style="padding:8px;border-color:#ef4444;">أحمر غامض</button>
-<button type="button" class="code-btn theme-opt" data-t="gold" style="padding:8px;border-color:#f59e0b;">ذهبي فخم</button>
-<button type="button" class="code-btn theme-opt" data-t="emerald" style="padding:8px;border-color:#10b981;">أخضر زمردي</button>
-<button type="button" class="code-btn theme-opt" data-t="ice" style="padding:8px;border-color:#38bdf8;">أزرق جليدي</button>
-</div>
-</div>
-<strong style="font-size:0.88rem;color:#fff;">الذاكرة المخصّصة</strong>
+<p style="font-size:0.82rem;color:var(--muted);">أضف معلوماتك واهتماماتك هنا ليتذكرك VOID AI دائماً في كل محادثة.</p>
 <textarea class="field-box" id="memAboutInput" rows="3" placeholder="معلومات عنك (اسمك، بلدك، اهتماماتك، فريقك المفضل...)"></textarea>
 <textarea class="field-box" id="memStyleInput" rows="2" placeholder="كيف تفضل أسلوب الرد؟ (مثال: مختصر ومباشر، بالعربية...)"></textarea>
 <div style="display:flex;gap:8px;">
 <button class="btn-primary" id="saveMemoryBtn" type="button" style="flex:1;">حفظ الذاكرة</button>
 <button class="code-btn" id="clearMemoryBtn" type="button" style="padding:0 12px;">مسح</button>
+</div>
+</div>
+</div>
+</div>
+<div class="modal" id="settingsModal">
+<div class="modal-box small">
+<div class="modal-head"><span>الحساب والستايل</span><button class="icon-plain" id="closeSettings">✕</button></div>
+<div class="modal-body">
+<div style="font-size:0.84rem;color:var(--muted);" id="settingsAccountInfo"></div>
+<div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+<strong style="font-size:0.88rem;color:#fff;">لون الواجهة (الستايل)</strong>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="themePicker">
+<button type="button" class="code-btn theme-opt" data-t="crimson" style="padding:10px;border-color:#ef4444;">أحمر غامض</button>
+<button type="button" class="code-btn theme-opt" data-t="gold" style="padding:10px;border-color:#f59e0b;">ذهبي فخم</button>
+<button type="button" class="code-btn theme-opt" data-t="emerald" style="padding:10px;border-color:#10b981;">أخضر زمردي</button>
+<button type="button" class="code-btn theme-opt" data-t="ice" style="padding:10px;border-color:#38bdf8;">أزرق جليدي</button>
 </div>
 </div>
 <a href="/privacy" target="_blank" style="color:var(--cyan);font-size:0.84rem;text-decoration:none;margin-top:4px;">عرض سياسة الخصوصية</a>
@@ -818,9 +808,22 @@ client_id: googleClientId,
 callback: handleGoogleCredential,
 auto_select: false,
 cancel_on_tap_outside: true,
-use_fedcm_for_prompt: true,
 itp_support: true
 });
+var host = document.getElementById('googleBtnHost');
+if (host) {
+host.innerHTML = '';
+google.accounts.id.renderButton(host, {
+type: 'standard',
+theme: 'outline',
+size: 'large',
+shape: 'pill',
+text: 'continue_with',
+locale: 'ar',
+width: 300
+});
+googleSignInBtn.style.display = 'none';
+}
 }
 return true;
 }
@@ -829,11 +832,20 @@ if (!googleClientId || !window.google || !google.accounts || !google.accounts.oa
 showAuthMsg('لتفعيل قائمة حسابات Google، أضف GOOGLE_CLIENT_ID في Render أولاً (أو اضغط الدخول كزائر للتجربة).');
 return;
 }
+var done = false;
+var guard = setTimeout(function () {
+if (!done) showAuthMsg('انتهت مهلة نافذة Google، جرّب مجدداً أو ادخل كزائر.');
+}, 12000);
 var tokenClient = google.accounts.oauth2.initTokenClient({
 client_id: googleClientId,
 scope: 'openid email profile',
 prompt: 'select_account',
+error_callback: function () {
+done = true; clearTimeout(guard);
+showAuthMsg('تم إلغاء أو حظر نافذة تسجيل الدخول.');
+},
 callback: async function (tokenResp) {
+done = true; clearTimeout(guard);
 if (!tokenResp || !tokenResp.access_token) return;
 try {
 var r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
@@ -851,14 +863,16 @@ tokenClient.requestAccessToken();
 }
 fetch('/api/auth-config').then(function (r) { return r.json(); }).then(function (cfg) {
 googleClientId = (cfg && cfg.googleClientId) || '';
-if (googleClientId && !currentUser) {
+if (googleClientId) {
 var tries = 0;
 var t = setInterval(function () {
 tries++;
 if (initGoogleOneTap()) {
 clearInterval(t);
+if (!currentUser) {
 try { google.accounts.id.prompt(); } catch (_) {}
-} else if (tries > 15) {
+}
+} else if (tries > 20) {
 clearInterval(t);
 }
 }, 300);
@@ -1090,16 +1104,23 @@ nbScreen.classList.remove('open');
 box.appendChild(card);
 });
 }
-document.getElementById('settingsBtn').addEventListener('click', function () {
+document.getElementById('memoryNavBtn').addEventListener('click', function () {
+closeDrawer();
 document.getElementById('memAboutInput').value = memAbout;
 document.getElementById('memStyleInput').value = memStyle;
+document.getElementById('memoryModal').classList.add('open');
+});
+document.getElementById('closeMemory').addEventListener('click', function () {
+document.getElementById('memoryModal').classList.remove('open');
+});
+document.getElementById('settingsBtn').addEventListener('click', function () {
 document.getElementById('settingsModal').classList.add('open');
 });
 document.getElementById('saveMemoryBtn').addEventListener('click', function () {
 memAbout = document.getElementById('memAboutInput').value.trim();
 memStyle = document.getElementById('memStyleInput').value.trim();
 try { localStorage.setItem(userKey('nexus_memory'), JSON.stringify({ about: memAbout, style: memStyle })); } catch (_) {}
-document.getElementById('settingsModal').classList.remove('open');
+document.getElementById('memoryModal').classList.remove('open');
 });
 document.getElementById('clearMemoryBtn').addEventListener('click', function () {
 memAbout = ''; memStyle = '';
@@ -1319,7 +1340,7 @@ body: JSON.stringify({ reason: selectedReportReason, details: note, snippet: pen
 }).catch(function () {});
 document.getElementById('reportNote').value = '';
 reportModal.classList.remove('open');
-alert('تم استلام بلاغك، شكراً لمساعدتنا في الحفاظ على أمان NEXUS AI.');
+alert('تم استلام بلاغك، شكراً لمساعدتنا في الحفاظ على أمان VOID AI.');
 });
 function saveChats() {
 try {
@@ -1384,7 +1405,7 @@ if (m.imageUrl || m.imageDataUrl) imgs.push(m.imageUrl || m.imageDataUrl);
 });
 });
 if (!imgs.length) {
-gList.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">لا توجد صور محفوظة بعد. اطلب من NEXUS AI رسم صورة!</div>';
+gList.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">لا توجد صور محفوظة بعد. اطلب من VOID AI رسم صورة!</div>';
 return;
 }
 var grid = document.createElement('div');
@@ -1392,7 +1413,7 @@ grid.className = 'gallery-grid';
 imgs.forEach(function (src) {
 var card = document.createElement('div');
 card.className = 'gallery-card';
-card.innerHTML = '<img src="' + src + '" alt="NEXUS Image" /><div style="padding:6px;text-align:center;"><a href="' + src + '" download="nexus-image.png" target="_blank" style="color:var(--cyan);font-size:0.78rem;text-decoration:none;">تنزيل</a></div>';
+card.innerHTML = '<img src="' + src + '" alt="VOID Image" /><div style="padding:6px;text-align:center;"><a href="' + src + '" download="void-image.png" target="_blank" style="color:var(--cyan);font-size:0.78rem;text-decoration:none;">تنزيل</a></div>';
 card.querySelector('img').addEventListener('click', function () {
 document.getElementById('zoomImg').src = src;
 document.getElementById('imgZoomModal').classList.add('open');
@@ -1440,7 +1461,7 @@ if (zp) zp.addEventListener('click', async function () {
 if (typeof JSZip === 'undefined') return;
 var zip = new JSZip(); zip.file('index.html', codeText);
 var blob = await zip.generateAsync({ type: 'blob' });
-var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nexus-project.zip'; a.click();
+var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'void-project.zip'; a.click();
 });
 });
 }
@@ -1453,15 +1474,14 @@ w.className = 'welcome';
 w.innerHTML =
 '<div class="orbit-wrap">' +
 '<svg class="orbit-svg" viewBox="0 0 120 120">' +
-'<defs><linearGradient id="orbG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--orbit-a)"/><stop offset="100%" stop-color="var(--orbit-b)"/></linearGradient></defs>' +
-'<ellipse class="orbit-ring-1" cx="60" cy="60" rx="50" ry="22" stroke="url(#orbG)" stroke-width="1.3" opacity="0.85" transform="rotate(25 60 60)"/>' +
-'<ellipse class="orbit-ring-2" cx="60" cy="60" rx="50" ry="22" stroke="url(#orbG)" stroke-width="1.3" opacity="0.7" transform="rotate(-35 60 60)"/>' +
-'<ellipse class="orbit-ring-3" cx="60" cy="60" rx="46" ry="18" stroke="url(#orbG)" stroke-width="1" opacity="0.55" transform="rotate(85 60 60)"/>' +
-'<circle cx="60" cy="60" r="7" fill="url(#orbG)" opacity="0.9"/>' +
+'<defs><linearGradient id="orbG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="var(--orbit-a)"/><stop offset="100%" stop-color="var(--orbit-b)"/></linearGradient></defs>' +
+'<ellipse class="orbit-ring-1" cx="60" cy="60" rx="52" ry="22" stroke="url(#orbG)" stroke-width="1.2" opacity="0.65" transform="rotate(25 60 60)"/>' +
+'<ellipse class="orbit-ring-2" cx="60" cy="60" rx="52" ry="22" stroke="url(#orbG)" stroke-width="1.2" opacity="0.5" transform="rotate(-35 60 60)"/>' +
+'<ellipse class="orbit-ring-3" cx="60" cy="60" rx="48" ry="18" stroke="url(#orbG)" stroke-width="0.9" opacity="0.4" transform="rotate(85 60 60)"/>' +
+'<circle cx="60" cy="60" r="28" fill="#000000" stroke="url(#orbG)" stroke-width="3.2"/>' +
 '</svg>' +
 '</div>' +
-'<h1>NEXUS AI</h1>' +
-'<div class="welcome-sub"><span class="welcome-dot"></span><span>جاهز لاستقبال طلبك...</span></div>';
+'<h1 style="margin-bottom:18px;">VOID AI</h1>';
 var grid = document.createElement('div');
 grid.className = 'sug-grid';
 var items = [
@@ -1530,7 +1550,7 @@ favB.innerHTML = SVG_DONE;
 actions.appendChild(favB);
 if (m.imageUrl) {
 var dl = document.createElement('a'); dl.className = 'act-icon'; dl.title = 'تنزيل';
-dl.href = m.imageUrl; dl.download = 'nexus-image.png';
+dl.href = m.imageUrl; dl.download = 'void-image.png';
 dl.target = '_blank'; dl.innerHTML = SVG_DL; actions.appendChild(dl);
 }
 var flagB = document.createElement('button'); flagB.className = 'act-icon report'; flagB.title = 'إبلاغ عن محتوى'; flagB.innerHTML = SVG_FLAG;
