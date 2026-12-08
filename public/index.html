@@ -580,6 +580,10 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 <div id="notebooksDrawerList"></div>
 <div class="d-sec-title"><span>المحادثات</span></div>
 <div id="historyList"></div>
+<button class="d-menu-item hidden" id="ownerPanelBtn" type="button" style="color:var(--cyan);font-weight:700;margin-top:8px;">
+<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+<span>لوحة المالك</span>
+</button>
 </div>
 <div class="drawer-foot">
 <div class="drawer-user">
@@ -764,8 +768,15 @@ netBanner.textContent = 'جاري تنشيط الخادم، يرجى الانت�
 netBanner.className = 'net-banner show warn';
 }
 }, 2500);
-fetch('/api/ping').then(function () {
+fetch('/api/app-config').then(function (r) { return r.json(); }).then(function (ac) {
 clearTimeout(pingTimer); updateOnlineState();
+if (ac && ac.banner && navigator.onLine) {
+netBanner.textContent = ac.banner;
+netBanner.className = 'net-banner show warn';
+}
+if (ac && ac.allowGuest === false && authGuestBtn) {
+authGuestBtn.style.display = 'none';
+}
 }).catch(function () { clearTimeout(pingTimer); });
 var googleClientId = '';
 var googleOneTapInited = false;
@@ -788,7 +799,7 @@ if (!r.ok || !info.email) {
 showAuthMsg(info.error || 'تعذر التحقق من حساب Google.');
 return;
 }
-enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google' });
+enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google', isOwner: !!info.isOwner, adminKey: info.adminKey || '' });
 } catch (err) {
 showAuthMsg('تعذر الاتصال بالخادم للتحقق من حساب Google.');
 }
@@ -849,12 +860,14 @@ callback: async function (tokenResp) {
 done = true; clearTimeout(guard);
 if (!tokenResp || !tokenResp.access_token) return;
 try {
-var r = await fetch('[https://www.googleapis.com/oauth2/v3/userinfo](https://www.googleapis.com/oauth2/v3/userinfo)', {
-headers: { 'Authorization': 'Bearer ' + tokenResp.access_token }
+var r = await fetch('/api/auth/google-token', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ access_token: tokenResp.access_token })
 });
 var info = await r.json();
 if (!r.ok || !info.email) return showAuthMsg('تعذر جلب بيانات حساب Google.');
-enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google' });
+enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google', isOwner: !!info.isOwner, adminKey: info.adminKey || '' });
 } catch (err) {
 showAuthMsg('تعذر الاتصال بحساب Google.');
 }
@@ -888,12 +901,14 @@ var tok = params.get('access_token');
 history.replaceState(null, '', window.location.pathname);
 if (tok) {
 try {
-var r = await fetch('[https://www.googleapis.com/oauth2/v3/userinfo](https://www.googleapis.com/oauth2/v3/userinfo)', {
-headers: { 'Authorization': 'Bearer ' + tok }
+var r = await fetch('/api/auth/google-token', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ access_token: tok })
 });
 var info = await r.json();
 if (r.ok && info.email) {
-enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google' });
+enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google', isOwner: !!info.isOwner, adminKey: info.adminKey || '' });
 }
 } catch (_) {}
 }
@@ -929,6 +944,11 @@ av.innerHTML = '<img src="' + currentUser.picture + '" alt="avatar" />';
 } else {
 av.textContent = name.charAt(0).toUpperCase();
 }
+var opb = document.getElementById('ownerPanelBtn');
+if (opb) {
+if (currentUser && currentUser.isOwner) opb.classList.remove('hidden');
+else opb.classList.add('hidden');
+}
 currentChatId = null;
 renderNotebooksDrawer();
 renderHistory();
@@ -936,7 +956,19 @@ renderMessages([]);
 }
 function enterApp(userObj) {
 currentUser = userObj;
-try { localStorage.setItem('nexus_user_v1', JSON.stringify(userObj)); } catch (e) {}
+try {
+localStorage.setItem('nexus_user_v1', JSON.stringify(userObj));
+if (userObj && userObj.isOwner && userObj.adminKey) {
+localStorage.setItem('void_admin_key', userObj.adminKey);
+} else {
+localStorage.removeItem('void_admin_key');
+}
+} catch (e) {}
+fetch('/api/track-login', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify(userObj)
+}).catch(function () {});
 authScreen.classList.add('hidden');
 loadUserData();
 }
@@ -968,6 +1000,9 @@ if (window.google && google.accounts && google.accounts.id) {
 try { google.accounts.id.disableAutoSelect(); } catch (_) {}
 }
 localStorage.removeItem('nexus_user_v1');
+localStorage.removeItem('void_admin_key');
+var opb = document.getElementById('ownerPanelBtn');
+if (opb) opb.classList.add('hidden');
 currentUser = null;
 document.getElementById('settingsModal').classList.remove('open');
 closeDrawer();
@@ -1014,6 +1049,7 @@ var SVG_CHECKLIST = '<svg class="thinking-checklist" viewBox="0 0 24 24"><polyli
 function openDrawer() { drawer.classList.add('open'); drawerBackdrop.classList.add('open'); }
 function closeDrawer() { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); }
 document.getElementById('historyBtn').addEventListener('click', openDrawer);
+document.getElementById('ownerPanelBtn').addEventListener('click', function () { window.location.href = '/admin'; });
 document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
 drawerBackdrop.addEventListener('click', closeDrawer);
 document.getElementById('drawerSearchToggle').addEventListener('click', function () {
