@@ -587,6 +587,14 @@
         <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.2 5.9V17a2 2 0 0 1-2 2h-3.6a2 2 0 0 1-2-2v-2.1C6.3 13.7 5 11.5 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="22" x2="15" y2="22"/></svg>
         <span>الذاكرة المخصّصة</span>
       </button>
+      <button class="d-menu-item" id="themeNavBtn" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        <span>الستايلات</span>
+      </button>
+      <button class="d-menu-item" id="langNavBtn" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>لغة التطبيق</span>
+      </button>
       <div class="d-sec-title"><span>دفاتر الملاحظات</span></div>
       <button class="d-menu-item" id="notesBtn" type="button">
         <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -749,29 +757,39 @@
       </div>
     </div>
   </div>
-  <!-- Account & Themes Modal -->
+  <!-- Themes Modal -->
+  <div class="modal" id="themeModal">
+    <div class="modal-box small">
+      <div class="modal-head"><span id="themeModalTitle">الستايلات والألوان</span><button class="icon-plain" id="closeTheme">✕</button></div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" id="themePicker">
+          <button type="button" class="code-btn theme-opt" data-t="crimson" style="padding:12px;border-color:#ef4444;">أحمر غامض</button>
+          <button type="button" class="code-btn theme-opt" data-t="gold" style="padding:12px;border-color:#f59e0b;">ذهبي فخم</button>
+          <button type="button" class="code-btn theme-opt" data-t="emerald" style="padding:12px;border-color:#10b981;">أخضر زمردي</button>
+          <button type="button" class="code-btn theme-opt" data-t="ice" style="padding:12px;border-color:#38bdf8;">أزرق جليدي</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- App Language Modal -->
+  <div class="modal" id="langModal">
+    <div class="modal-box small">
+      <div class="modal-head"><span id="langModalTitle">لغة التطبيق (الواجهة)</span><button class="icon-plain" id="closeLang">✕</button></div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;" id="langPicker">
+          <button type="button" class="code-btn lang-opt" data-lang="ar" style="padding:12px;">العربية</button>
+          <button type="button" class="code-btn lang-opt" data-lang="en" style="padding:12px;">English</button>
+          <button type="button" class="code-btn lang-opt" data-lang="fr" style="padding:12px;">Français</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Account Modal -->
   <div class="modal" id="settingsModal">
     <div class="modal-box small">
-      <div class="modal-head"><span>الحساب والستايل</span><button class="icon-plain" id="closeSettings">✕</button></div>
+      <div class="modal-head"><span>الحساب</span><button class="icon-plain" id="closeSettings">✕</button></div>
       <div class="modal-body">
         <div style="font-size:0.84rem;color:var(--muted);" id="settingsAccountInfo"></div>
-        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-          <strong id="langSectionTitle" style="font-size:0.88rem;color:#fff;">لغة التطبيق (الواجهة)</strong>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;" id="langPicker">
-            <button type="button" class="code-btn lang-opt" data-lang="ar" style="padding:9px;">العربية</button>
-            <button type="button" class="code-btn lang-opt" data-lang="en" style="padding:9px;">English</button>
-            <button type="button" class="code-btn lang-opt" data-lang="fr" style="padding:9px;">Français</button>
-          </div>
-        </div>
-        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-          <strong id="themeSectionTitle" style="font-size:0.88rem;color:#fff;">لون الواجهة (الستايل)</strong>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="themePicker">
-            <button type="button" class="code-btn theme-opt" data-t="crimson" style="padding:10px;border-color:#ef4444;">أحمر غامض</button>
-            <button type="button" class="code-btn theme-opt" data-t="gold" style="padding:10px;border-color:#f59e0b;">ذهبي فخم</button>
-            <button type="button" class="code-btn theme-opt" data-t="emerald" style="padding:10px;border-color:#10b981;">أخضر زمردي</button>
-            <button type="button" class="code-btn theme-opt" data-t="ice" style="padding:10px;border-color:#38bdf8;">أزرق جليدي</button>
-          </div>
-        </div>
         <a id="settingsPrivacyLink" href="/privacy" target="_blank" style="color:var(--cyan);font-size:0.84rem;text-decoration:none;margin-top:4px;">عرض سياسة الخصوصية</a>
         <button class="btn-danger" id="logoutBtn">تسجيل الخروج</button>
       </div>
@@ -1146,6 +1164,20 @@
       });
       document.getElementById('closeMemory').addEventListener('click', function () {
         document.getElementById('memoryModal').classList.remove('open');
+      });
+      document.getElementById('themeNavBtn').addEventListener('click', function () {
+        closeDrawer();
+        document.getElementById('themeModal').classList.add('open');
+      });
+      document.getElementById('closeTheme').addEventListener('click', function () {
+        document.getElementById('themeModal').classList.remove('open');
+      });
+      document.getElementById('langNavBtn').addEventListener('click', function () {
+        closeDrawer();
+        document.getElementById('langModal').classList.add('open');
+      });
+      document.getElementById('closeLang').addEventListener('click', function () {
+        document.getElementById('langModal').classList.remove('open');
       });
       document.getElementById('settingsBtn').addEventListener('click', function () {
         document.getElementById('settingsModal').classList.add('open');
@@ -1679,7 +1711,7 @@
           notebooksSec: 'دفاتر الملاحظات', newNb: 'دفتر ملاحظات جديد', chatsSec: 'المحادثات',
           msgPh: 'اسأل VOID AI...',
           chipProj: 'تحليل مشروع', chipChart: 'مخطط بياني', chipCode: 'فحص كود', chipWeb: 'بحث حي', chipImg: 'صورة',
-          settingsTitle: 'الحساب والستايل', langTitle: 'لغة التطبيق (الواجهة)', themeTitle: 'لون الواجهة (الستايل)',
+          settingsTitle: 'الحساب', langTitle: 'لغة التطبيق (الواجهة)', themeTitle: 'الستايلات والألوان', themeNav: 'الستايلات', langNav: 'لغة التطبيق',
           privacyLink: 'عرض سياسة الخصوصية', logout: 'تسجيل الخروج',
           tCrimson: 'أحمر غامض', tGold: 'ذهبي فخم', tEmerald: 'أخضر زمردي', tIce: 'أزرق جليدي',
           mDaily: 'الوضع الشامل', mDailySub: 'سريع، ذكي، ومباشر',
@@ -1703,7 +1735,7 @@
           notebooksSec: 'Notebooks', newNb: 'New Notebook', chatsSec: 'Chats',
           msgPh: 'Ask VOID AI...',
           chipProj: 'Project Analysis', chipChart: 'Chart', chipCode: 'Code Audit', chipWeb: 'Live Search', chipImg: 'Image',
-          settingsTitle: 'Account & Style', langTitle: 'App Language (Interface)', themeTitle: 'Interface Theme',
+          settingsTitle: 'Account', langTitle: 'App Language (Interface)', themeTitle: 'Themes & Colors', themeNav: 'Themes', langNav: 'App Language',
           privacyLink: 'View Privacy Policy', logout: 'Log Out',
           tCrimson: 'Crimson Dark', tGold: 'Luxury Gold', tEmerald: 'Emerald', tIce: 'Ice Blue',
           mDaily: 'All-in-One', mDailySub: 'Fast, smart, and direct',
@@ -1727,7 +1759,7 @@
           notebooksSec: 'Carnets', newNb: 'Nouveau carnet', chatsSec: 'Discussions',
           msgPh: 'Demander à VOID AI...',
           chipProj: 'Analyse projet', chipChart: 'Graphique', chipCode: 'Audit code', chipWeb: 'Recherche live', chipImg: 'Image',
-          settingsTitle: 'Compte & Style', langTitle: "Langue de l'application", themeTitle: "Thème d'interface",
+          settingsTitle: 'Compte', langTitle: "Langue de l'application", themeTitle: 'Thèmes & Couleurs', themeNav: 'Thèmes', langNav: "Langue de l'app",
           privacyLink: 'Politique de confidentialité', logout: 'Déconnexion',
           tCrimson: 'Rouge Sombre', tGold: 'Or Luxe', tEmerald: 'Émeraude', tIce: 'Bleu Glace',
           mDaily: 'Mode Complet', mDailySub: 'Rapide, intelligent et direct',
@@ -1768,8 +1800,10 @@
         if (chips[3]) chips[3].textContent = L.chipWeb;
         if (chips[4]) chips[4].textContent = L.chipImg;
         setTxt('#settingsModal .modal-head span', L.settingsTitle);
-        setTxt('#langSectionTitle', L.langTitle);
-        setTxt('#themeSectionTitle', L.themeTitle);
+        setTxt('#themeNavBtn span', L.themeNav);
+        setTxt('#langNavBtn span', L.langNav);
+        setTxt('#langModalTitle', L.langTitle);
+        setTxt('#themeModalTitle', L.themeTitle);
         setTxt('#settingsPrivacyLink', L.privacyLink);
         setTxt('#logoutBtn', L.logout);
         var topts = document.querySelectorAll('.theme-opt');
