@@ -227,46 +227,50 @@ color: #000; font-weight: 800; display: flex; align-items: center; justify-conte
 .user-name { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Main Chat Area */
 .main-view {
-flex: 1; overflow-y: auto; padding: 20px 14px 20px;
-scroll-padding-top: 20px;
-display: flex; flex-direction: column; gap: 18px;
+flex: 1; overflow-y: auto; padding: 12px 14px 12px;
+scroll-padding-top: 16px;
+display: flex; flex-direction: column; gap: 16px;
+background: radial-gradient(circle at 50% 24%, rgba(220, 38, 38, 0.12), transparent 58%);
 }
+[data-theme="gold"] .main-view { background: radial-gradient(circle at 50% 24%, rgba(217, 119, 6, 0.12), transparent 58%); }
+[data-theme="emerald"] .main-view { background: radial-gradient(circle at 50% 24%, rgba(16, 185, 129, 0.12), transparent 58%); }
+[data-theme="ice"] .main-view { background: radial-gradient(circle at 50% 24%, rgba(14, 165, 233, 0.12), transparent 58%); }
 .hidden { display: none !important; }
 .welcome {
-margin: auto; max-width: 460px; width: 100%; text-align: center;
-animation: msgFadeIn 0.35s ease; padding: 10px 4px;
-background: radial-gradient(circle at 50% 22%, var(--accent-glow), transparent 62%);
+margin: auto; max-width: 380px; width: 100%; text-align: center;
+animation: msgFadeIn 0.35s ease; padding: 6px 4px;
 }
 .orbit-wrap {
-width: 112px; height: 112px; margin: 0 auto 10px;
+width: 144px; height: 144px; margin: 4px auto 12px;
 position: relative; display: flex; align-items: center; justify-content: center;
 }
-.orbit-svg { width: 112px; height: 112px; overflow: visible; filter: drop-shadow(0 0 14px var(--accent-glow)); }
+.orbit-svg { width: 144px; height: 144px; overflow: visible; filter: drop-shadow(0 0 18px var(--accent-glow)); }
 .orbit-ring-1 { transform-origin: 50% 50%; animation: orbitSpin 12s linear infinite; }
 .orbit-ring-2 { transform-origin: 50% 50%; animation: orbitSpinRev 16s linear infinite; }
 .orbit-ring-3 { transform-origin: 50% 50%; animation: orbitSpin 20s linear infinite; }
 @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes orbitSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 .welcome h1 {
-font-size: 1.85rem; font-weight: 900; letter-spacing: 1px; margin-bottom: 6px;
+font-size: 1.7rem; font-weight: 900; letter-spacing: 1px; margin-bottom: 4px;
 color: #ffffff; text-shadow: 0 0 24px var(--accent-glow);
 }
 .welcome-sub {
 display: inline-flex; align-items: center; gap: 7px;
-font-size: 0.8rem; color: var(--muted); margin-bottom: 20px;
+font-size: 0.76rem; color: var(--muted); margin-bottom: 16px;
 }
 .welcome-dot {
-width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
 box-shadow: 0 0 10px var(--accent);
 }
-.sug-grid { display: flex; flex-direction: column; gap: 9px; text-align: right; }
+.sug-grid { display: flex; flex-direction: column; gap: 7px; text-align: right; max-width: 330px; margin: 0 auto; }
 .sug-card {
-background: rgba(15, 12, 14, 0.9); border: 1px solid var(--border);
-padding: 12px 16px; border-radius: 999px; font-size: 0.85rem; color: #e5e7eb;
-cursor: pointer; display: flex; align-items: center; gap: 11px;
+background: rgba(14, 11, 13, 0.88); border: 1px solid var(--border);
+padding: 9px 14px; border-radius: 999px; font-size: 0.79rem; color: #e5e7eb;
+cursor: pointer; display: flex; align-items: center; gap: 9px;
+white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 transition: transform 0.15s ease, border-color 0.2s, background 0.2s;
 }
-.sug-card svg { width: 17px; height: 17px; color: var(--cyan); flex-shrink: 0; }
+.sug-card svg { width: 15px; height: 15px; color: var(--cyan); flex-shrink: 0; }
 .sug-card:hover { background: var(--card); border-color: var(--cyan); transform: translateY(-1px); }
 @keyframes msgFadeIn {
 from { opacity: 0; transform: translateY(6px); }
@@ -358,22 +362,22 @@ color: #e2e8f0;
 /* Composer */
 .composer-wrap {
 flex-shrink: 0;
-padding: 6px 12px calc(10px + env(safe-area-inset-bottom));
+padding: 4px 12px calc(8px + env(safe-area-inset-bottom));
 background: var(--bg);
 }
 .quick-bar {
-max-width: 680px; margin: 0 auto 8px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+max-width: 680px; margin: 0 auto 6px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
 }
 .q-chip {
 white-space: nowrap; background: var(--panel); border: 1px solid var(--border);
-color: var(--muted); padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; cursor: pointer;
+color: var(--muted); padding: 4px 11px; border-radius: 999px; font-size: 0.73rem; cursor: pointer;
 }
 .q-chip:hover { color: #fff; border-color: rgba(255,255,255,0.25); }
 .composer {
 max-width: 680px; margin: 0 auto; background: var(--panel);
 border: 1px solid var(--border);
-border-radius: 26px; padding: 12px 14px 10px;
-display: flex; flex-direction: column; gap: 10px;
+border-radius: 24px; padding: 10px 14px 8px;
+display: flex; flex-direction: column; gap: 6px;
 box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
 }
 .preview-bar { display: none; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--cyan); }
@@ -1461,10 +1465,10 @@ w.innerHTML =
 var grid = document.createElement('div');
 grid.className = 'sug-grid';
 var items = [
-{ t: 'حلل لي فكرة متجر إلكتروني من 3 زوايا: الخبير، الناقد، والخطة', i: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>' },
-{ t: 'ارسم لي مخططاً بيانياً لتوزيع مصروف شهري: سكن 400، طعام 300، نقل 150، ادخار 250', i: '<svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>' },
-{ t: 'اكتب لي كود لعبة أو موقع أنيق بـ HTML وافحصه', i: '<svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>' },
-{ t: 'من هو ليونيل ميسي وما هي أبرز إنجازاته؟', i: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' }
+{ t: 'اشرح أو لخّص لي أي موضوع بوضوح', i: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>' },
+{ t: 'اكتب لي كوداً أو صحّح أخطاء برمجية', i: '<svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>' },
+{ t: 'ابحث عن آخر الأخبار والمعلومات الحية', i: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' },
+{ t: 'أنشئ صورة بالذكاء الاصطناعي أو مخططاً', i: '<svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>' }
 ];
 items.forEach(function (item) {
 var card = document.createElement('div');
