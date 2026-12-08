@@ -34,17 +34,17 @@
     }
     svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block; }
 
-    /* Auth / Login Screen (Google + Guest ONLY) */
+    /* Auth / Login Screen (Pure Black, Google + Guest ONLY) */
     .auth-screen {
       position: fixed; inset: 0; z-index: 100;
-      background: radial-gradient(circle at 50% 22%, rgba(96, 165, 250, 0.16), rgba(76, 63, 196, 0.14) 38%, #000 72%);
+      background: #000000;
       display: flex; align-items: center; justify-content: center;
       padding: calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
     }
     .auth-screen.hidden { display: none !important; }
     .auth-card {
       width: 100%; max-width: 380px;
-      background: rgba(19, 20, 24, 0.94);
+      background: #0d0e12;
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 28px; padding: 32px 24px;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
@@ -78,7 +78,7 @@
       font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.18s;
     }
     .auth-guest:hover { background: var(--card); }
-    .auth-foot { font-size: 0.74rem; color: var(--muted); margin-top: 6px; }
+    .auth-foot { font-size: 0.74rem; color: var(--muted); margin-top: 6px; line-height: 1.6; }
     .auth-foot a { color: var(--cyan); text-decoration: none; }
 
     /* Topbar */
@@ -461,7 +461,8 @@
       </button>
 
       <button class="auth-guest" id="authGuestBtn" type="button">الدخول كزائر</button>
-      <div class="auth-foot">بالمتابعة أنت توافق على <a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
+      <div id="authMsg" style="display:none;font-size:0.78rem;color:#fca5a5;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);padding:8px 10px;border-radius:12px;line-height:1.5;"></div>
+      <div class="auth-foot">الزائر: 5 رسائل وصورة واحدة • المسجّل: غير محدود<br><a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
     </div>
   </div>
 
@@ -835,7 +836,9 @@
           });
           tokenClient.requestAccessToken();
         } else {
-          alert('لتفعيل نافذة اختيار حسابات Google مثل الصورة، أضف متغير GOOGLE_CLIENT_ID في Render (من Google Cloud Console). يمكنك الدخول كزائر الآن للتجربة.');
+          var am = document.getElementById('authMsg');
+          am.style.display = 'block';
+          am.textContent = 'لتفعيل قائمة حسابات Google، أضف GOOGLE_CLIENT_ID في Render أولاً (أو اضغط الدخول كزائر للتجربة).';
         }
       });
 
@@ -1512,6 +1515,13 @@
         }
       }
 
+      function getGuestUsage() {
+        try { return JSON.parse(localStorage.getItem('nexus_guest_usage') || '{"msgs":0,"imgs":0}'); } catch (_) { return { msgs: 0, imgs: 0 }; }
+      }
+      function saveGuestUsage(u) {
+        try { localStorage.setItem('nexus_guest_usage', JSON.stringify(u)); } catch (_) {}
+      }
+
       async function sendMessage() {
         if (!navigator.onLine) {
           alert('لا يوجد اتصال بالإنترنت حالياً.');
@@ -1519,6 +1529,27 @@
         }
         var text = (msgInput.value.trim() + attachedText).trim();
         if (!text && !attachedFile) return;
+
+        var isGuest = !currentUser || currentUser.provider === 'guest';
+        var isImgReq = /^(ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(text);
+        if (isGuest) {
+          var usage = getGuestUsage();
+          if (usage.msgs >= 5) {
+            if (confirm('وصلت إلى الحد المجاني للزائر (5 رسائل). سجّل دخولك بحساب Google للحصول على عدد غير محدود!')) {
+              authScreen.classList.remove('hidden');
+            }
+            return;
+          }
+          if (isImgReq && usage.imgs >= 1) {
+            if (confirm('الزائر مسموح له بصورة واحدة فقط. سجّل دخولك بحساب Google لتوليد صور غير محدودة!')) {
+              authScreen.classList.remove('hidden');
+            }
+            return;
+          }
+          usage.msgs += 1;
+          if (isImgReq) usage.imgs += 1;
+          saveGuestUsage(usage);
+        }
         if (!currentChatId) {
           currentChatId = Date.now().toString();
           chats.unshift({ id: currentChatId, title: msgInput.value.trim() || 'ملف مرفق', messages: [] });
