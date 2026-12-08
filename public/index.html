@@ -495,15 +495,14 @@
         </svg>
       </div>
       <div class="auth-title">VOID AI</div>
-      <p class="auth-sub">مساعدك الذكي المتكامل للتحليل، البرمجة، المخططات البيانية، وتوليد الصور</p>
-      <div id="googleBtnHost" style="display:flex;justify-content:center;min-height:44px;"></div>
+      <p class="auth-sub">Your all-in-one AI assistant for analysis, coding, charts, and image generation</p>
       <button class="sso-google" id="googleSignInBtn" type="button">
         <svg viewBox="0 0 48 48" style="stroke:none;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-        <span>المتابعة باستخدام Google</span>
+        <span>Continue with Google</span>
       </button>
-      <button class="auth-guest" id="authGuestBtn" type="button">الدخول كزائر</button>
+      <button class="auth-guest" id="authGuestBtn" type="button">Continue as Guest</button>
       <div id="authMsg" style="display:none;font-size:0.78rem;color:#fca5a5;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);padding:8px 10px;border-radius:12px;line-height:1.5;"></div>
-      <div class="auth-foot">دخول سريع ومجاني بالكامل<br><a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
+      <div class="auth-foot"><a href="/privacy" target="_blank">Privacy Policy</a></div>
     </div>
   </div>
   <header class="topbar">
@@ -598,7 +597,7 @@
       <div id="historyList"></div>
       <button class="d-menu-item hidden" id="ownerPanelBtn" type="button" style="color:var(--cyan);font-weight:700;margin-top:8px;">
         <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span>لوحة المالك</span>
+        <span>VOID Console</span>
       </button>
     </div>
     <div class="drawer-foot">
@@ -757,7 +756,15 @@
       <div class="modal-body">
         <div style="font-size:0.84rem;color:var(--muted);" id="settingsAccountInfo"></div>
         <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:0.88rem;color:#fff;">لون الواجهة (الستايل)</strong>
+          <strong id="langSectionTitle" style="font-size:0.88rem;color:#fff;">لغة التطبيق (الواجهة)</strong>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;" id="langPicker">
+            <button type="button" class="code-btn lang-opt" data-lang="ar" style="padding:9px;">العربية</button>
+            <button type="button" class="code-btn lang-opt" data-lang="en" style="padding:9px;">English</button>
+            <button type="button" class="code-btn lang-opt" data-lang="fr" style="padding:9px;">Français</button>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <strong id="themeSectionTitle" style="font-size:0.88rem;color:#fff;">لون الواجهة (الستايل)</strong>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="themePicker">
             <button type="button" class="code-btn theme-opt" data-t="crimson" style="padding:10px;border-color:#ef4444;">أحمر غامض</button>
             <button type="button" class="code-btn theme-opt" data-t="gold" style="padding:10px;border-color:#f59e0b;">ذهبي فخم</button>
@@ -765,7 +772,7 @@
             <button type="button" class="code-btn theme-opt" data-t="ice" style="padding:10px;border-color:#38bdf8;">أزرق جليدي</button>
           </div>
         </div>
-        <a href="/privacy" target="_blank" style="color:var(--cyan);font-size:0.84rem;text-decoration:none;margin-top:4px;">عرض سياسة الخصوصية</a>
+        <a id="settingsPrivacyLink" href="/privacy" target="_blank" style="color:var(--cyan);font-size:0.84rem;text-decoration:none;margin-top:4px;">عرض سياسة الخصوصية</a>
         <button class="btn-danger" id="logoutBtn">تسجيل الخروج</button>
       </div>
     </div>
@@ -821,111 +828,35 @@
           });
           var info = await r.json();
           if (!r.ok || !info.email) {
-            showAuthMsg(info.error || 'تعذر التحقق من حساب Google.');
+            showAuthMsg(info.error || 'Unable to verify Google account.');
             return;
           }
           enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google', isOwner: !!info.isOwner, adminKey: info.adminKey || '' });
         } catch (err) {
-          showAuthMsg('تعذر الاتصال بالخادم للتحقق من حساب Google.');
+          showAuthMsg('Unable to reach server to verify Google account.');
         }
       }
       function redirectGoogleOAuth() {
         if (!googleClientId) {
-          showAuthMsg('لتفعيل دخول Google، أضف GOOGLE_CLIENT_ID في Render (أو ادخل كزائر).');
+          showAuthMsg('Google Sign-In is not configured (missing GOOGLE_CLIENT_ID). Use Continue as Guest.');
           return;
         }
-        var redir = window.location.origin + '/';
+        var redir = window.location.origin;
         var url = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=' + encodeURIComponent(googleClientId) +
           '&redirect_uri=' + encodeURIComponent(redir) +
-          '&response_type=token&scope=' + encodeURIComponent('openid email profile') + '&prompt=select_account';
+          '&response_type=token&scope=' + encodeURIComponent('openid email profile') +
+          '&prompt=select_account';
         window.location.href = url;
-      }
-      function initGoogleOneTap() {
-        if (!googleClientId || !window.google || !google.accounts || !google.accounts.id) return false;
-        if (!googleOneTapInited) {
-          googleOneTapInited = true;
-          google.accounts.id.initialize({
-            client_id: googleClientId,
-            callback: handleGoogleCredential,
-            auto_select: false,
-            cancel_on_tap_outside: true,
-            itp_support: true
-          });
-          var host = document.getElementById('googleBtnHost');
-          if (host && !authScreen.classList.contains('hidden')) {
-            try {
-              host.innerHTML = '';
-              google.accounts.id.renderButton(host, {
-                type: 'standard',
-                theme: 'outline',
-                size: 'large',
-                shape: 'pill',
-                text: 'continue_with',
-                locale: 'ar',
-                width: 280
-              });
-            } catch (_) {}
-          }
-        }
-        return true;
       }
       function openGoogleOAuthFallback() {
         if (!googleClientId) {
-          showAuthMsg('لتفعيل دخول Google، أضف GOOGLE_CLIENT_ID في Render (أو ادخل كزائر).');
+          showAuthMsg('Google Sign-In is not configured (missing GOOGLE_CLIENT_ID). Use Continue as Guest.');
           return;
         }
-        var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-        if (isMobile || !window.google || !google.accounts || !google.accounts.oauth2) {
-          redirectGoogleOAuth();
-          return;
-        }
-        var done = false;
-        var guard = setTimeout(function () {
-          if (!done) redirectGoogleOAuth();
-        }, 6000);
-        var tokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: googleClientId,
-          scope: 'openid email profile',
-          prompt: 'select_account',
-          error_callback: function () {
-            done = true; clearTimeout(guard);
-            redirectGoogleOAuth();
-          },
-          callback: async function (tokenResp) {
-            done = true; clearTimeout(guard);
-            if (!tokenResp || !tokenResp.access_token) return redirectGoogleOAuth();
-            try {
-              var r = await fetch('/api/auth/google-token', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ access_token: tokenResp.access_token })
-              });
-              var info = await r.json();
-              if (!r.ok || !info.email) return showAuthMsg(info.error || 'تعذر جلب بيانات حساب Google.');
-              enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google', isOwner: !!info.isOwner, adminKey: info.adminKey || '' });
-            } catch (err) {
-              showAuthMsg('تعذر الاتصال بحساب Google.');
-            }
-          }
-        });
-        tokenClient.requestAccessToken();
+        redirectGoogleOAuth();
       }
       fetch('/api/auth-config').then(function (r) { return r.json(); }).then(function (cfg) {
         googleClientId = (cfg && cfg.googleClientId) || '';
-        if (googleClientId) {
-          var tries = 0;
-          var t = setInterval(function () {
-            tries++;
-            if (initGoogleOneTap()) {
-              clearInterval(t);
-              if (!currentUser) {
-                try { google.accounts.id.prompt(); } catch (_) {}
-              }
-            } else if (tries > 20) {
-              clearInterval(t);
-            }
-          }, 300);
-        }
       }).catch(function () {});
       var currentUser = null;
       try { currentUser = JSON.parse(localStorage.getItem('nexus_user_v1') || 'null'); } catch (e) { currentUser = null; }
@@ -936,11 +867,11 @@
           var err = params.get('error');
           history.replaceState(null, '', window.location.pathname);
           if (err) {
-            showAuthMsg('تعذر الدخول عبر Google: ' + err);
+            showAuthMsg('Google Sign-In failed: ' + err);
             return;
           }
           if (tok) {
-            showAuthMsg('جاري تسجيل الدخول...');
+            showAuthMsg('Signing in with Google...');
             try {
               var r = await fetch('/api/auth/google-token', {
                 method: 'POST',
@@ -951,10 +882,10 @@
               if (r.ok && info.email) {
                 enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google', isOwner: !!info.isOwner, adminKey: info.adminKey || '' });
               } else {
-                showAuthMsg(info.error || 'تعذر التحقق من حساب Google.');
+                showAuthMsg(info.error || 'Unable to verify Google account.');
               }
             } catch (_) {
-              showAuthMsg('تعذر الاتصال بالخادم للتحقق من حساب Google.');
+              showAuthMsg('Unable to reach server to verify Google account.');
             }
           }
         }
@@ -1031,7 +962,7 @@
       }
       googleSignInBtn.addEventListener('click', function () {
         if (!googleClientId) {
-          showAuthMsg('لتفعيل دخول Google، أضف GOOGLE_CLIENT_ID في Render (أو ادخل كزائر).');
+          showAuthMsg('Google Sign-In is not configured (missing GOOGLE_CLIENT_ID).');
           return;
         }
         openGoogleOAuthFallback();
@@ -1587,11 +1518,12 @@
             '<h1 style="margin-bottom:18px;">VOID AI</h1>';
           var grid = document.createElement('div');
           grid.className = 'sug-grid';
+          var curL = (UI_I18N[document.documentElement.lang] || UI_I18N.ar);
           var items = [
-            { t: 'اشرح أو لخّص لي أي موضوع بوضوح', i: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>' },
-            { t: 'اكتب لي كوداً أو صحّح أخطاء برمجية', i: '<svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>' },
-            { t: 'ابحث عن آخر الأخبار والمعلومات الحية', i: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' },
-            { t: 'أنشئ صورة بالذكاء الاصطناعي أو مخططاً', i: '<svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>' }
+            { t: curL.sug1, i: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>' },
+            { t: curL.sug2, i: '<svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>' },
+            { t: curL.sug3, i: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' },
+            { t: curL.sug4, i: '<svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>' }
           ];
           items.forEach(function (item) {
             var card = document.createElement('div');
@@ -1738,6 +1670,142 @@
           sendBtn.disabled = false; saveChats(); renderMessages(chat.messages, true, false, false);
         }
       }
+      var UI_I18N = {
+        ar: {
+          dir: 'rtl',
+          searchPh: 'ابحث في المحادثات...',
+          newChat: 'محادثة جديدة', library: 'المكتبة', gallery: 'الصور',
+          custom: 'تخصيص', memory: 'الذاكرة المخصّصة',
+          notebooksSec: 'دفاتر الملاحظات', newNb: 'دفتر ملاحظات جديد', chatsSec: 'المحادثات',
+          msgPh: 'اسأل VOID AI...',
+          chipProj: 'تحليل مشروع', chipChart: 'مخطط بياني', chipCode: 'فحص كود', chipWeb: 'بحث حي', chipImg: 'صورة',
+          settingsTitle: 'الحساب والستايل', langTitle: 'لغة التطبيق (الواجهة)', themeTitle: 'لون الواجهة (الستايل)',
+          privacyLink: 'عرض سياسة الخصوصية', logout: 'تسجيل الخروج',
+          tCrimson: 'أحمر غامض', tGold: 'ذهبي فخم', tEmerald: 'أخضر زمردي', tIce: 'أزرق جليدي',
+          mDaily: 'الوضع الشامل', mDailySub: 'سريع، ذكي، ومباشر',
+          mMulti: 'العقول المتعددة', mMultiSub: 'رأي الخبير + الناقد + الخطة',
+          mDeep: 'تحليل أعمق', mDeepSub: 'تفكير منطقي وتحليل مفصل',
+          mCode: 'خبير برمجة', mCodeSub: 'بناء، فحص ثغرات، وتشغيل',
+          customTitle: 'تخصيص VOID AI', saveCustom: 'حفظ التخصيص',
+          memTitle: 'الذاكرة المخصّصة', saveMem: 'حفظ الذاكرة', clearMem: 'مسح',
+          libTitle: 'المكتبة (الردود المحفوظة)', galTitle: 'معرض الصور',
+          repTitle: 'الإبلاغ عن محتوى غير لائق', repSend: 'إرسال البلاغ',
+          sug1: 'اشرح أو لخّص لي أي موضوع بوضوح',
+          sug2: 'اكتب لي كوداً أو صحّح أخطاء برمجية',
+          sug3: 'ابحث عن آخر الأخبار والمعلومات الحية',
+          sug4: 'أنشئ صورة بالذكاء الاصطناعي أو مخططاً'
+        },
+        en: {
+          dir: 'ltr',
+          searchPh: 'Search chats...',
+          newChat: 'New Chat', library: 'Library', gallery: 'Images',
+          custom: 'Customize', memory: 'Custom Memory',
+          notebooksSec: 'Notebooks', newNb: 'New Notebook', chatsSec: 'Chats',
+          msgPh: 'Ask VOID AI...',
+          chipProj: 'Project Analysis', chipChart: 'Chart', chipCode: 'Code Audit', chipWeb: 'Live Search', chipImg: 'Image',
+          settingsTitle: 'Account & Style', langTitle: 'App Language (Interface)', themeTitle: 'Interface Theme',
+          privacyLink: 'View Privacy Policy', logout: 'Log Out',
+          tCrimson: 'Crimson Dark', tGold: 'Luxury Gold', tEmerald: 'Emerald', tIce: 'Ice Blue',
+          mDaily: 'All-in-One', mDailySub: 'Fast, smart, and direct',
+          mMulti: 'Multi-Mind', mMultiSub: 'Expert + Critic + Final Plan',
+          mDeep: 'Deep Analysis', mDeepSub: 'Step-by-step reasoning',
+          mCode: 'Code Expert', mCodeSub: 'Build, audit, and run',
+          customTitle: 'Customize VOID AI', saveCustom: 'Save Instructions',
+          memTitle: 'Custom Memory', saveMem: 'Save Memory', clearMem: 'Clear',
+          libTitle: 'Library (Saved Replies)', galTitle: 'Image Gallery',
+          repTitle: 'Report Inappropriate Content', repSend: 'Submit Report',
+          sug1: 'Explain or summarize any topic clearly',
+          sug2: 'Write code or fix programming bugs',
+          sug3: 'Search latest news and live info',
+          sug4: 'Generate an AI image or chart'
+        },
+        fr: {
+          dir: 'ltr',
+          searchPh: 'Rechercher...',
+          newChat: 'Nouveau chat', library: 'Bibliothèque', gallery: 'Images',
+          custom: 'Personnaliser', memory: 'Mémoire perso',
+          notebooksSec: 'Carnets', newNb: 'Nouveau carnet', chatsSec: 'Discussions',
+          msgPh: 'Demander à VOID AI...',
+          chipProj: 'Analyse projet', chipChart: 'Graphique', chipCode: 'Audit code', chipWeb: 'Recherche live', chipImg: 'Image',
+          settingsTitle: 'Compte & Style', langTitle: "Langue de l'application", themeTitle: "Thème d'interface",
+          privacyLink: 'Politique de confidentialité', logout: 'Déconnexion',
+          tCrimson: 'Rouge Sombre', tGold: 'Or Luxe', tEmerald: 'Émeraude', tIce: 'Bleu Glace',
+          mDaily: 'Mode Complet', mDailySub: 'Rapide, intelligent et direct',
+          mMulti: 'Multi-Esprits', mMultiSub: 'Expert + Critique + Plan',
+          mDeep: 'Analyse Profonde', mDeepSub: 'Raisonnement étape par étape',
+          mCode: 'Expert Code', mCodeSub: 'Créer, auditer et exécuter',
+          customTitle: 'Personnaliser VOID AI', saveCustom: 'Enregistrer',
+          memTitle: 'Mémoire personnalisée', saveMem: 'Enregistrer', clearMem: 'Effacer',
+          libTitle: 'Bibliothèque (Favoris)', galTitle: "Galerie d'images",
+          repTitle: 'Signaler un contenu', repSend: 'Envoyer le signalement',
+          sug1: 'Expliquer ou résumer un sujet clairement',
+          sug2: 'Écrire du code ou corriger des bugs',
+          sug3: 'Rechercher les dernières actualités',
+          sug4: 'Créer une image IA ou un graphique'
+        }
+      };
+      function applyAppLang(lang) {
+        var L = UI_I18N[lang] || UI_I18N.ar;
+        document.documentElement.lang = lang || 'ar';
+        document.documentElement.dir = L.dir;
+        try { localStorage.setItem('void_app_lang_v1', lang || 'ar'); } catch (_) {}
+        var setTxt = function (sel, txt) { var el = document.querySelector(sel); if (el) el.textContent = txt; };
+        document.getElementById('drawerSearchInput').placeholder = L.searchPh;
+        setTxt('#newChatBtn span', L.newChat);
+        setTxt('#libraryBtn span', L.library);
+        setTxt('#galleryBtn span', L.gallery);
+        setTxt('#customBtn span', L.custom);
+        setTxt('#memoryNavBtn span', L.memory);
+        var secs = document.querySelectorAll('.d-sec-title span');
+        if (secs[0]) secs[0].textContent = L.notebooksSec;
+        if (secs[1]) secs[1].textContent = L.chatsSec;
+        setTxt('#notesBtn span', L.newNb);
+        msgInput.placeholder = L.msgPh;
+        var chips = document.querySelectorAll('.q-chip');
+        if (chips[0]) chips[0].textContent = L.chipProj;
+        if (chips[1]) chips[1].textContent = L.chipChart;
+        if (chips[2]) chips[2].textContent = L.chipCode;
+        if (chips[3]) chips[3].textContent = L.chipWeb;
+        if (chips[4]) chips[4].textContent = L.chipImg;
+        setTxt('#settingsModal .modal-head span', L.settingsTitle);
+        setTxt('#langSectionTitle', L.langTitle);
+        setTxt('#themeSectionTitle', L.themeTitle);
+        setTxt('#settingsPrivacyLink', L.privacyLink);
+        setTxt('#logoutBtn', L.logout);
+        var topts = document.querySelectorAll('.theme-opt');
+        if (topts[0]) topts[0].textContent = L.tCrimson;
+        if (topts[1]) topts[1].textContent = L.tGold;
+        if (topts[2]) topts[2].textContent = L.tEmerald;
+        if (topts[3]) topts[3].textContent = L.tIce;
+        var mopts = document.querySelectorAll('.mode-opt');
+        if (mopts[0]) { mopts[0].querySelector('.mode-opt-title').textContent = L.mDaily; mopts[0].querySelector('.mode-opt-sub').textContent = L.mDailySub; }
+        if (mopts[1]) { mopts[1].querySelector('.mode-opt-title').textContent = L.mMulti; mopts[1].querySelector('.mode-opt-sub').textContent = L.mMultiSub; }
+        if (mopts[2]) { mopts[2].querySelector('.mode-opt-title').textContent = L.mDeep; mopts[2].querySelector('.mode-opt-sub').textContent = L.mDeepSub; }
+        if (mopts[3]) { mopts[3].querySelector('.mode-opt-title').textContent = L.mCode; mopts[3].querySelector('.mode-opt-sub').textContent = L.mCodeSub; }
+        setTxt('#customModal .modal-head span', L.customTitle);
+        setTxt('#saveCustomBtn', L.saveCustom);
+        setTxt('#memoryModal .modal-head span', L.memTitle);
+        setTxt('#saveMemoryBtn', L.saveMem);
+        setTxt('#clearMemoryBtn', L.clearMem);
+        setTxt('#libraryModal .modal-head span', L.libTitle);
+        setTxt('#galleryModal .modal-head span', L.galTitle);
+        setTxt('#reportModal .modal-head span', L.repTitle);
+        setTxt('#submitReportBtn', L.repSend);
+        document.querySelectorAll('.lang-opt').forEach(function (b) {
+          b.style.borderColor = (b.getAttribute('data-lang') === (lang || 'ar')) ? 'var(--cyan)' : 'rgba(255,255,255,0.1)';
+        });
+        if (!currentChatId && chatView && chatView.querySelector('.welcome')) {
+          var sugs = chatView.querySelectorAll('.sug-card span');
+          if (sugs[0]) sugs[0].textContent = L.sug1;
+          if (sugs[1]) sugs[1].textContent = L.sug2;
+          if (sugs[2]) sugs[2].textContent = L.sug3;
+          if (sugs[3]) sugs[3].textContent = L.sug4;
+        }
+      }
+      document.querySelectorAll('.lang-opt').forEach(function (b) {
+        b.addEventListener('click', function () { applyAppLang(b.getAttribute('data-lang')); });
+      });
+      try { applyAppLang(localStorage.getItem('void_app_lang_v1') || 'ar'); } catch (_) {}
       function applyTheme(t) {
         if (!t || t === 'crimson') document.documentElement.removeAttribute('data-theme');
         else document.documentElement.setAttribute('data-theme', t);
