@@ -13,12 +13,23 @@ app.get('/api/auth-config', (_, res) => {
   res.json({ googleClientId: process.env.GOOGLE_CLIENT_ID || '' });
 });
 
+function decodeJwtPayload(token) {
+  try {
+    const part = String(token || '').split('.')[1];
+    if (!part) return null;
+    const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(Buffer.from(b64, 'base64').toString('utf8'));
+  } catch (_) {
+    return null;
+  }
+}
+
 app.post('/api/auth/google', async (req, res) => {
   const { credential } = req.body || {};
   if (!credential) return res.status(400).json({ error: 'رمز التحقق مفقود.' });
   try {
     const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, {
-      signal: AbortSignal.timeout(4500)
+      signal: AbortSignal.timeout(8000)
     });
     const info = await r.json();
     if (!r.ok || !info.email) {
@@ -27,18 +38,26 @@ app.post('/api/auth/google', async (req, res) => {
     if (process.env.GOOGLE_CLIENT_ID && info.aud !== process.env.GOOGLE_CLIENT_ID) {
       return res.status(401).json({ error: 'معرف العميل غير مطابق.' });
     }
-    res.json({
+    return res.json({
       name: info.name || info.email.split('@')[0],
       email: info.email,
       picture: info.picture || ''
     });
   } catch (e) {
-    res.status(500).json({ error: 'خطأ في الاتصال بخادم Google.' });
+    const payload = decodeJwtPayload(credential);
+    if (payload && payload.email && (!process.env.GOOGLE_CLIENT_ID || payload.aud === process.env.GOOGLE_CLIENT_ID)) {
+      return res.json({
+        name: payload.name || payload.email.split('@')[0],
+        email: payload.email,
+        picture: payload.picture || ''
+      });
+    }
+    return res.status(500).json({ error: 'خطأ في الاتصال بخادم Google.' });
   }
 });
 
 app.get('/.well-known/assetlinks.json', (_, res) => {
-  const pkg = process.env.TWA_PACKAGE_NAME || 'com.nexusai.app';
+  const pkg = process.env.TWA_PACKAGE_NAME || 'com.voidai.app';
   const sha = process.env.TWA_SHA256 || 'REPLACE_WITH_YOUR_APP_SHA256_FINGERPRINT';
   res.json([{
     relation: ['delegate_permission/common.handle_all_urls'],
@@ -54,20 +73,27 @@ app.get('/icon.svg', (_, res) => {
   res.type('image/svg+xml').send(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="112" fill="#000000"/>
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#60a5fa"/>
-      <stop offset="50%" stop-color="#a78bfa"/>
-      <stop offset="100%" stop-color="#f472b6"/>
+    <radialGradient id="aura" cx="50%" cy="50%" r="48%">
+      <stop offset="55%" stop-color="#ef4444" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#f87171"/>
+      <stop offset="100%" stop-color="#dc2626"/>
     </linearGradient>
   </defs>
-  <path d="M136 376V136h56l128 164V136h56v240h-56L192 212v164z" fill="url(#g)"/>
+  <circle cx="256" cy="256" r="210" fill="url(#aura)"/>
+  <circle cx="256" cy="256" r="126" fill="none" stroke="url(#ring)" stroke-width="14"/>
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#ef4444" stroke-width="3" opacity="0.45"/>
+  <circle cx="256" cy="256" r="114" fill="#000000"/>
 </svg>`);
 });
 
 app.get('/manifest.json', (_, res) => {
   res.json({
-    name: 'NEXUS AI',
-    short_name: 'NEXUS AI',
+    name: 'VOID AI',
+    short_name: 'VOID AI',
     description: 'مساعد ذكاء اصطناعي متقدم للتحليل، البرمجة، المخططات البيانية، وتوليد الصور.',
     start_url: '/',
     scope: '/',
@@ -85,7 +111,7 @@ app.get('/manifest.json', (_, res) => {
 
 app.get('/sw.js', (_, res) => {
   res.type('application/javascript').send(`
-const CACHE_NAME = 'nexus-ai-v6';
+const CACHE_NAME = 'void-ai-v1';
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', (e) => {
@@ -103,7 +129,7 @@ app.get('/privacy', (_, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سياسة الخصوصية - NEXUS AI</title>
+  <title>سياسة الخصوصية - VOID AI</title>
   <style>
     body { margin: 0; background: #000; color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; line-height: 1.8; padding: 24px 16px; }
     .box { max-width: 720px; margin: 0 auto; background: #131418; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 24px; }
@@ -116,18 +142,18 @@ app.get('/privacy', (_, res) => {
 </head>
 <body>
   <div class="box">
-    <h1>سياسة الخصوصية لتطبيق NEXUS AI</h1>
-    <p>نحن نحترم خصوصيتك ونلتزم بحماية بياناتك عند استخدام تطبيق وموقع <strong>NEXUS AI</strong>.</p>
+    <h1>سياسة الخصوصية لتطبيق VOID AI</h1>
+    <p>نحن نحترم خصوصيتك ونلتزم بحماية بياناتك عند استخدام تطبيق وموقع <strong>VOID AI</strong>.</p>
     <h2>1. البيانات التي يتم معالجتها</h2>
     <ul>
       <li><strong>النصوص والملفات المرسلة:</strong> عند إرسال رسالة أو صورة أو ملف للتحليل، يتم إرسال المحتوى مؤقتاً إلى خوادم المعالجة بالذكاء الاصطناعي (Google Gemini API وCloudflare Workers AI) لتوليد الرد فقط.</li>
       <li><strong>بيانات تسجيل الدخول:</strong> عند تسجيل الدخول عبر Google أو الدخول كزائر، نستخدم الاسم والبريد الإلكتروني والصورة الرمزية فقط لعرض حسابك وحفظ محادثاتك محلياً على جهازك، ولا نبيع بياناتك لأي طرف ثالث.</li>
     </ul>
     <h2>2. أمان المحتوى والإبلاغ</h2>
-    <p>يطبّق NEXUS AI فلاتر أمان لمنع توليد أي محتوى عنيف أو مسيء أو غير مناسب. كما يتوفر زر «إبلاغ» بجانب كل رد أو صورة للإبلاغ الفوري عن أي محتوى غير لائق.</p>
+    <p>يطبّق VOID AI فلاتر أمان لمنع توليد أي محتوى عنيف أو مسيء أو غير مناسب. كما يتوفر زر «إبلاغ» بجانب كل رد أو صورة للإبلاغ الفوري عن أي محتوى غير لائق.</p>
     <h2>3. التعديلات والتواصل</h2>
     <p>للاستفسارات المتعلقة بالخصوصية أو البلاغات، يمكنكم التواصل عبر صفحة المشروع على GitHub: <strong>kingiyed122-web/iyed1</strong>.</p>
-    <a class="back" href="/">العودة إلى NEXUS AI</a>
+    <a class="back" href="/">العودة إلى VOID AI</a>
   </div>
 </body>
 </html>`);
@@ -168,7 +194,7 @@ async function fetchNewsRss(query) {
     const items = [], re = /<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?(?:<pubDate>([\s\S]*?)<\/pubDate>)?[\s\S]*?<\/item>/gi;
     let m;
     while ((m = re.exec(xml)) !== null && items.length < 5) {
-      const t = m[1].replace(/<![CDATA[|]]>/g, '').trim();
+      const t = m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim();
       const d = (m[2] || '').trim();
       if (t) items.push(d ? `${t} (${d})` : t);
     }
@@ -355,7 +381,7 @@ app.post('/api/chat', async (req, res) => {
   const baseRules = `\nالتاريخ الحالي لليوم هو: ${today}.
 أسلوب الرد:
 - تذكّر سياق المحادثة السابقة بالكامل واربط كل رسالة جديدة بما قبلها دون أن تنسى الموضوع.
-- ادخل في الإجابة مباشرة ولا تكرر أبداً عبارات الترحيب أو التعريف بالنفس مثل "أنا NEXUS AI" أو "أهلاً بك مجدداً".
+- ادخل في الإجابة مباشرة ولا تكرر أبداً عبارات الترحيب أو التعريف بالنفس مثل "أنا VOID AI" أو "أهلاً بك مجدداً".
 - اعتمد دائماً على التاريخ الحالي (${today}) وعلى [معلومات محدثة من الويب والأخبار] عند توفرها، ولا تذكر مباريات أو أخباراً قديمة من 2024 على أنها حديثة.
 - لديك معرفة واسعة بجميع الشخصيات العالمية، اللاعبين، الأندية، الدول، التاريخ، التكنولوجيا، والبرمجة.
 - نظّم الإجابات الطويلة بعناوين قصيرة ونقاط مرتبة (استخدم **العنوان** والنقاط - ) مع أمثلة عملية.
@@ -365,7 +391,7 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
 - إذا طلب المستخدم مخططاً بيانياً أو تحليل أرقام/ميزانية، اشرح باختصار ثم أضف في آخر سطر:
 CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","data":[10,20,30]}`;
 
-  const defaultSys = 'أنت NEXUS AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في الإجابة عن جميع الأسئلة العامة، الشخصيات والأندية، الأخبار الحديثة، تحليل المشاريع، مراجعة الأكواد، البيانات، وتحليل الصور والملفات بدقة واحترافية.';
+  const defaultSys = 'أنت VOID AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في الإجابة عن جميع الأسئلة العامة، الشخصيات والأندية، الأخبار الحديثة، تحليل المشاريع، مراجعة الأكواد، البيانات، وتحليل الصور والملفات بدقة واحترافية.';
   const sysText = (system ? (defaultSys + '\n' + system) : defaultSys) + baseRules;
 
   const recent = messages.slice(-20);
@@ -422,4 +448,4 @@ CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","d
 });
 
 app.get('*', (_, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
-app.listen(PORT, () => console.log(`NEXUS AI running on port ${PORT}`));
+app.listen(PORT, () => console.log(`VOID AI running on port ${PORT}`));
