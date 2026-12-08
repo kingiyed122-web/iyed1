@@ -7,10 +7,10 @@
 <title>VOID AI</title>
 <link rel="manifest" href="/manifest.json" />
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://js.puter.com/v2/"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="[https://accounts.google.com/gsi/client](https://accounts.google.com/gsi/client)" async defer></script>
+<script src="[https://js.puter.com/v2/](https://js.puter.com/v2/)"></script>
+<script src="[https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js](https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js)"></script>
+<script src="[https://cdn.jsdelivr.net/npm/chart.js](https://cdn.jsdelivr.net/npm/chart.js)"></script>
 <style>
 :root {
 --bg: #000000;
@@ -348,7 +348,7 @@ color: #e2e8f0;
 /* Composer */
 .composer-wrap {
 flex-shrink: 0;
-padding: 4px 12px calc(8px + env(safe-area-inset-bottom));
+padding: 4px 12px calc(10px + env(safe-area-inset-bottom));
 background: var(--bg);
 }
 .quick-bar {
@@ -390,11 +390,6 @@ display: flex; align-items: center; justify-content: center; transition: transfo
 }
 .send-circle:active { transform: scale(0.94); }
 .send-circle:disabled { opacity: 0.45; cursor: not-allowed; }
-.ai-disclaimer {
-max-width: 680px; margin: 7px auto 0; text-align: center;
-font-size: 0.7rem; color: var(--muted); line-height: 1.4;
-}
-.ai-disclaimer a { color: var(--cyan); text-decoration: none; }
 /* Notebooks Full-Screen Overlay */
 .nb-screen {
 position: fixed; inset: 0; z-index: 70; background: #000000;
@@ -492,7 +487,7 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 </button>
 <button class="auth-guest" id="authGuestBtn" type="button">الدخول كزائر</button>
 <div id="authMsg" style="display:none;font-size:0.78rem;color:#fca5a5;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);padding:8px 10px;border-radius:12px;line-height:1.5;"></div>
-<div class="auth-foot">الزائر: 5 رسائل وصورة واحدة • المسجّل: غير محدود<br><a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
+<div class="auth-foot">دخول سريع ومجاني بالكامل<br><a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
 </div>
 </div>
 <header class="topbar">
@@ -627,7 +622,6 @@ padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
 </div>
 </div>
 </div>
-<div class="ai-disclaimer">قد يعرض VOID AI معلومات غير دقيقة، بما في ذلك حول الأشخاص، لذلك يُرجى التحقق من صحة ردوده • <a href="/privacy" target="_blank">سياسة الخصوصية</a></div>
 </div>
 <div class="nb-screen" id="nbScreen">
 <div class="nb-topbar">
@@ -828,8 +822,15 @@ googleSignInBtn.style.display = 'none';
 return true;
 }
 function openGoogleOAuthFallback() {
-if (!googleClientId || !window.google || !google.accounts || !google.accounts.oauth2) {
+if (!googleClientId) {
 showAuthMsg('لتفعيل قائمة حسابات Google، أضف GOOGLE_CLIENT_ID في Render أولاً (أو اضغط الدخول كزائر للتجربة).');
+return;
+}
+if (!window.google || !google.accounts || !google.accounts.oauth2) {
+var url = '[https://accounts.google.com/o/oauth2/v2/auth?client_id=](https://accounts.google.com/o/oauth2/v2/auth?client_id=)' + encodeURIComponent(googleClientId) +
+'&redirect_uri=' + encodeURIComponent(window.location.origin) +
+'&response_type=token&scope=' + encodeURIComponent('openid email profile') + '&prompt=select_account';
+window.location.href = url;
 return;
 }
 var done = false;
@@ -848,7 +849,7 @@ callback: async function (tokenResp) {
 done = true; clearTimeout(guard);
 if (!tokenResp || !tokenResp.access_token) return;
 try {
-var r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+var r = await fetch('[https://www.googleapis.com/oauth2/v3/userinfo](https://www.googleapis.com/oauth2/v3/userinfo)', {
 headers: { 'Authorization': 'Bearer ' + tokenResp.access_token }
 });
 var info = await r.json();
@@ -880,6 +881,24 @@ clearInterval(t);
 }).catch(function () {});
 var currentUser = null;
 try { currentUser = JSON.parse(localStorage.getItem('nexus_user_v1') || 'null'); } catch (e) { currentUser = null; }
+(async function checkHashToken() {
+if (window.location.hash && window.location.hash.indexOf('access_token=') !== -1) {
+var params = new URLSearchParams(window.location.hash.slice(1));
+var tok = params.get('access_token');
+history.replaceState(null, '', window.location.pathname);
+if (tok) {
+try {
+var r = await fetch('[https://www.googleapis.com/oauth2/v3/userinfo](https://www.googleapis.com/oauth2/v3/userinfo)', {
+headers: { 'Authorization': 'Bearer ' + tok }
+});
+var info = await r.json();
+if (r.ok && info.email) {
+enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google' });
+}
+} catch (_) {}
+}
+}
+})();
 var chats = [];
 var favs = [];
 var notebooks = [];
@@ -1573,12 +1592,6 @@ if (scrollBottom) {
 chatView.scrollTop = chatView.scrollHeight;
 }
 }
-function getGuestUsage() {
-try { return JSON.parse(localStorage.getItem('nexus_guest_usage') || '{"msgs":0,"imgs":0}'); } catch (_) { return { msgs: 0, imgs: 0 }; }
-}
-function saveGuestUsage(u) {
-try { localStorage.setItem('nexus_guest_usage', JSON.stringify(u)); } catch (_) {}
-}
 async function sendMessage() {
 if (!navigator.onLine) {
 alert('لا يوجد اتصال بالإنترنت حالياً.');
@@ -1586,26 +1599,6 @@ return;
 }
 var text = (msgInput.value.trim() + attachedText).trim();
 if (!text && !attachedFile) return;
-var isGuest = !currentUser || currentUser.provider === 'guest';
-var isImgReq = /^(ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(text);
-if (isGuest) {
-var usage = getGuestUsage();
-if (usage.msgs >= 5) {
-if (confirm('وصلت إلى الحد المجاني للزائر (5 رسائل). سجّل دخولك بحساب Google للحصول على عدد غير محدود!')) {
-authScreen.classList.remove('hidden');
-}
-return;
-}
-if (isImgReq && usage.imgs >= 1) {
-if (confirm('الزائر مسموح له بصورة واحدة فقط. سجّل دخولك بحساب Google لتوليد صور غير محدودة!')) {
-authScreen.classList.remove('hidden');
-}
-return;
-}
-usage.msgs += 1;
-if (isImgReq) usage.imgs += 1;
-saveGuestUsage(usage);
-}
 if (!currentChatId) {
 currentChatId = Date.now().toString();
 chats.unshift({ id: currentChatId, title: msgInput.value.trim() || 'ملف مرفق', messages: [] });
