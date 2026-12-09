@@ -552,6 +552,7 @@ async function callGemini(key, contents, sysText, mode, rawMessages) {
   return { error: lastErr };
 }
 
+
 function buildContextContents(messages, extraContext) {
   const older = messages.length > 16 ? messages.slice(0, -16) : [];
   let olderSummary = '';
@@ -599,17 +600,21 @@ app.post('/api/chat-stream', async (req, res) => {
     return res.json({ text: 'ميزة توليد الفيديو معطلة مؤقتاً في الإصدار الأول (v1.0) لضمان أعلى استقرار وسرعة. يمكنك استخدام توليد الصور، المخططات البيانية، أو فحص الأكواد.' });
   }
 
-  const isExplicitDraw = /^(ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(userText);
+  const prevModelMsg = messages.slice(0, -1).reverse().find(m => m.role === 'model');
+  const prevWasImage = Boolean(prevModelMsg && (prevModelMsg.imageUrl || (prevModelMsg.text || '').includes('إليك الصورة')));
+  const isImageVerb = /(ارسم|رسم|انش[ئء]\s*صور|صورة|صور[ةه]\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور|اعمل\s*صور|سوي\s*صور|توليد\s*صور|draw\s|generate\s+an?\s+image|create\s+an?\s+image)/i.test(userText);
+  const isFollowUpImage = prevWasImage && /(سوي|اعمل|خليه|غير|بدل|ارسم|عدل|واقعي|جود[ةه]|صورة|مش\s)/i.test(userText);
+  const isExplicitDraw = isImageVerb || isFollowUpImage;
   if (isExplicitDraw) {
     if (!adminState.allowImages) return res.json({ text: 'ميزة توليد الصور متوقفة مؤقتاً من قِبل المالك.' });
     adminState.stats.images += 1;
     const tr = await callGemini(
       key,
-      [{ role: 'user', parts: [{ text: `Translate and expand this image request into a vivid, safe, pure English image generation prompt (1-2 sentences, NO Arabic text, describe visual details clearly): ${userText}` }] }],
-      'Output ONLY the pure English image prompt. Never include Arabic characters.',
+      [{ role: 'user', parts: [{ text: `Extract ONLY what the user wants to see in the new image (ignore any complaints about previous results or "not X") and translate it into a vivid, safe, pure English image generation prompt (1-2 sentences, NO Arabic characters): ${userText}` }] }],
+      'Output ONLY the pure English image prompt describing the desired subject. Never include Arabic characters.',
       'daily'
     );
-    const engPrompt = (tr.text && !/[\u0600-\u06FF]/.test(tr.text)) ? tr.text.trim() : 'cinematic detailed digital illustration, high quality';
+    const engPrompt = (tr.text && !/[\u0600-\u06FF]/.test(tr.text)) ? tr.text.trim() : 'cinematic detailed realistic photograph, high quality';
     if (isUnsafePrompt(engPrompt)) return res.json({ text: 'عذراً، لا يمكن توليد هذه الصورة التزاماً بسياسات الأمان.' });
     try {
       const cfUrl = await generateCloudflareImage(engPrompt);
@@ -646,6 +651,8 @@ app.post('/api/chat-stream', async (req, res) => {
 - اعتمد دائماً على التاريخ الحالي (${today}) وعلى [معلومات محدثة من الويب والأخبار] عند توفرها.
 - نظّم الإجابات الطويلة بعناوين قصيرة ونقاط مرتبة مع أمثلة عملية.
 - التزم دائماً بسياسات الأمان.
+- لديك قدرة كاملة ومباشرة على توليد الصور؛ إذا طلب المستخدم رسم أو إنشاء أو تصميم أو تعديل صورة (بأي صيغة)، لا تقل أبداً أنك نموذج نصي لا يملك قدرة توليد الصور، بل ترجم المطلوب فوراً إلى وصف إنجليزي بصري دقيق (بدون أي حروف عربية إطلاقاً) ورد فقط في سطر واحد:
+GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
 - إذا طلب المستخدم مخططاً بيانياً، أضف في آخر سطر: CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","data":[10,20,30]}`;
   const defaultSys = 'أنت VOID AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في الإجابة عن جميع الأسئلة العامة، الأخبار الحديثة، تحليل المشاريع، مراجعة الأكواد، البيانات، وتحليل الصور والملفات بدقة واحترافية.';
   const ownerRule = adminState.extraRule ? ('\nتعليمات المالك الإضافية: ' + adminState.extraRule) : '';
@@ -680,6 +687,9 @@ app.post('/api/chat-stream', async (req, res) => {
       const reader = r.body.getReader();
       const dec = new TextDecoder();
       let buf = '';
+      let headBuf = '';
+      let headDecided = false;
+      let isGenImgStream = false;
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -695,9 +705,58 @@ app.post('/api/chat-stream', async (req, res) => {
             const chunk = obj?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (chunk) {
               streamed = true;
-              res.write(JSON.stringify({ chunk }) + '\n');
+              if (!headDecided) {
+                headBuf += chunk;
+                const trimmed = headBuf.trimStart();
+                if (trimmed.length >= 16 || trimmed.includes('\n')) {
+                  headDecided = true;
+                  if (/^GENERATE(?:_IMAGE)?\b/i.test(trimmed)) {
+                    isGenImgStream = true;
+                  } else {
+                    res.write(JSON.stringify({ chunk: headBuf }) + '\n');
+                    headBuf = '';
+                  }
+                }
+              } else if (isGenImgStream) {
+                headBuf += chunk;
+              } else {
+                res.write(JSON.stringify({ chunk }) + '\n');
+              }
             }
           } catch (_) {}
+        }
+      }
+      if (streamed && !headDecided && headBuf) {
+        if (/^GENERATE(?:_IMAGE)?\b/i.test(headBuf.trimStart())) {
+          isGenImgStream = true;
+        } else {
+          res.write(JSON.stringify({ chunk: headBuf }) + '\n');
+          headBuf = '';
+        }
+      }
+      if (streamed && isGenImgStream) {
+        if (!adminState.allowImages) {
+          res.write(JSON.stringify({ chunk: 'ميزة توليد الصور متوقفة مؤقتاً من قِبل المالك.' }) + '\n');
+        } else {
+          adminState.stats.images += 1;
+          let engPrompt = headBuf.trim().replace(/^GENERATE(?:_IMAGE)?\s*[:\-]?\s*/i, '').trim();
+          if (engPrompt.length < 8 || /[\u0600-\u06FF]/.test(engPrompt)) {
+            engPrompt = engPrompt.replace(/[\u0600-\u06FF]+/g, '').trim() || 'cinematic detailed realistic photograph, high quality';
+          }
+          if (isUnsafePrompt(engPrompt)) {
+            res.write(JSON.stringify({ chunk: 'عذراً، لا يمكن توليد هذه الصورة التزاماً بسياسات الأمان.' }) + '\n');
+          } else {
+            let cfUrl = null;
+            try { cfUrl = await generateCloudflareImage(engPrompt); } catch (_) {}
+            if (cfUrl) {
+              res.write(JSON.stringify({ text: 'إليك الصورة:', imageUrl: cfUrl, done: true }) + '\n');
+            } else {
+              res.write(JSON.stringify({ text: 'إليك الصورة:', imagePrompt: engPrompt, done: true }) + '\n');
+            }
+            adminState.stats.messages += 1;
+            res.end();
+            return;
+          }
         }
       }
       if (streamed) break;
@@ -749,7 +808,7 @@ app.post('/api/chat', async (req, res) => {
     } else {
       const prevUser = messages.slice(0, -1).reverse().find(m => m.role === 'user' && m.text);
       const searchQ = (q.length < 40 && prevUser) ? `${prevUser.text} ${q}` : q;
-      const isDraw = /^(ارسم|رسم |انش[ئء]\s*صور|صورة\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور)/i.test(q);
+      const isDraw = /(ارسم|رسم|انش[ئء]\s*صور|صورة|صور[ةه]\s|اصنع\s*صور|صمم\s*صور|تخيل\s*صور|اعمل\s*صور|سوي\s*صور|توليد\s*صور|draw\s|generate\s+an?\s+image|create\s+an?\s+image)/i.test(q);
       const needsLive = !isDraw && /(ابحث|بحث حي|أخبار|اخبار|اليوم|الآن|حاليا|حالياً|سعر|أسعار|اسعار|نتيجة|نتائج|مباراة|مباريات|ترتيب|طقس|حالة الطقس|من هو|من هي|متى|تاريخ|2025|2026|news|price|weather|score|today|latest)/i.test(q) && !q.includes('\x60\x60\x60');
       if (needsLive) {
         const searchRes = await fetchWebSearch(searchQ.replace(/^(ابحث في الويب عن:|بحث حي:)/i, '').trim());
