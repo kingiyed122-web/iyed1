@@ -1,6 +1,6 @@
 {
-  "name": "iyed1-website",
-  "version": "2.0.0",
+  "name": "apex-ai-quantum",
+  "version": "3.0.0",
   "main": "server.js",
   "engines": {
     "node": ">=20 <21"
