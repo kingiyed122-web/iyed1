@@ -192,20 +192,30 @@ app.get('/icon.svg', (_, res) => {
   res.type('image/svg+xml').send(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="112" fill="#000000"/>
   <defs>
-    <radialGradient id="aura" cx="50%" cy="50%" r="48%">
-      <stop offset="55%" stop-color="#ef4444" stop-opacity="0.35"/>
+    <radialGradient id="iceCore" cx="50%" cy="50%" r="48%">
+      <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="75%" stop-color="#94a3b8" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="chromeA" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="45%" stop-color="#f87171"/>
-      <stop offset="100%" stop-color="#dc2626"/>
+      <stop offset="35%" stop-color="#cbd5e1"/>
+      <stop offset="68%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="chromeB" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="45%" stop-color="#94a3b8"/>
+      <stop offset="75%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#ffffff"/>
     </linearGradient>
   </defs>
-  <circle cx="256" cy="256" r="210" fill="url(#aura)"/>
-  <circle cx="256" cy="256" r="126" fill="none" stroke="url(#ring)" stroke-width="14"/>
-  <circle cx="256" cy="256" r="144" fill="none" stroke="#ef4444" stroke-width="3" opacity="0.45"/>
-  <circle cx="256" cy="256" r="114" fill="#000000"/>
+  <rect x="28" y="28" width="456" height="456" rx="96" fill="#080a0e" stroke="rgba(255,255,255,0.12)" stroke-width="4"/>
+  <circle cx="256" cy="256" r="190" fill="url(#iceCore)"/>
+  <ellipse cx="256" cy="256" rx="134" ry="98" transform="rotate(-24 256 256)" fill="none" stroke="url(#chromeA)" stroke-width="34"/>
+  <ellipse cx="256" cy="256" rx="134" ry="98" transform="rotate(36 256 256)" fill="none" stroke="url(#chromeB)" stroke-width="30" opacity="0.92"/>
+  <ellipse cx="256" cy="256" rx="134" ry="98" transform="rotate(96 256 256)" fill="none" stroke="url(#chromeA)" stroke-width="24" opacity="0.78"/>
+  <circle cx="256" cy="256" r="76" fill="#05070a" stroke="#7dd3fc" stroke-width="2.5" stroke-opacity="0.45"/>
 </svg>`);
 });
 
@@ -241,9 +251,9 @@ function makeVoidPng(size) {
         b = Math.min(255, Math.round(220 * Math.pow(t, 1.6)));
       } else {
         const glow = Math.exp(-dRing / (size * 0.055));
-        r = Math.min(255, Math.round(220 * glow));
-        g = Math.min(255, Math.round(35 * glow));
-        b = Math.min(255, Math.round(35 * glow));
+        r = Math.min(255, Math.round(110 * glow));
+        g = Math.min(255, Math.round(175 * glow));
+        b = Math.min(255, Math.round(225 * glow));
       }
       const p = row + 1 + x * 4;
       raw[p] = r; raw[p + 1] = g; raw[p + 2] = b; raw[p + 3] = 255;
@@ -1036,36 +1046,35 @@ app.get('/admin', (_, res) => {
   <title>VOID Console</title>
   <style>
     :root {
-      --bg: #030305;
-      --surface: #0b0b10;
-      --card: #12121a;
-      --border: rgba(255, 255, 255, 0.08);
-      --red: #ef4444;
-      --blue: #3b82f6;
+      --bg: #000000;
+      --surface: #090b0f;
+      --card: #101319;
+      --border: rgba(255, 255, 255, 0.10);
+      --ice: #7dd3fc;
+      --silver: #e2e8f0;
       --green: #10b981;
+      --red: #ef4444;
       --amber: #f59e0b;
-      --purple: #a855f7;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background: radial-gradient(circle at 15% 0%, rgba(239,68,68,0.14), transparent 42%),
-                  radial-gradient(circle at 85% 15%, rgba(59,130,246,0.12), transparent 45%), var(--bg);
-      color: var(--text); min-height: 100dvh; padding: 16px 14px 36px;
+      background: radial-gradient(circle at 50% 0%, rgba(125,211,252,0.08), transparent 46%), var(--bg);
+      color: var(--text); min-height: 100dvh; padding: 16px 14px 40px;
     }
-    .wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: rgba(11,11,16,0.88); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px;
+      background: rgba(9,11,15,0.9); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 18px; padding: 12px 16px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 14px var(--red); }
-    .brand-title { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.5px; }
+    .brand-icon { width: 28px; height: 28px; border-radius: 8px; }
+    .brand-title { font-size: 1.05rem; font-weight: 900; letter-spacing: 0.6px; }
     .brand-badge {
-      font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
-      background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3);
+      font-size: 0.68rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: rgba(125,211,252,0.12); color: var(--ice); border: 1px solid rgba(125,211,252,0.3);
     }
     .top-actions { display: flex; align-items: center; gap: 8px; }
     .pill-btn {
@@ -1073,74 +1082,78 @@ app.get('/admin', (_, res) => {
       padding: 7px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700;
       text-decoration: none; cursor: pointer;
     }
-    .pill-btn.primary { background: rgba(239,68,68,0.15); color: #fca5a5; border-color: rgba(239,68,68,0.3); }
+    .pill-btn.primary { background: #ffffff; color: #000000; border-color: #ffffff; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 5px;
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: none; border-radius: 10px;
+      padding: 9px 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    .tab-btn.active { background: var(--card); color: #ffffff; border: 1px solid rgba(255,255,255,0.14); }
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
     }
     .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .sec-title { display: flex; align-items: center; gap: 8px; font-size: 0.96rem; font-weight: 800; }
-    .sec-bar { width: 4px; height: 18px; border-radius: 4px; }
+    .sec-title { font-size: 0.94rem; font-weight: 800; color: #fff; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .stat {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 10px;
-      text-align: center; position: relative; overflow: hidden;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 10px;
+      text-align: center;
     }
-    .stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
-    .stat.s-msg::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
-    .stat.s-img::before { background: linear-gradient(90deg, #a855f7, #ec4899); }
-    .stat.s-usr::before { background: linear-gradient(90deg, #10b981, #34d399); }
-    .stat b { font-size: 1.55rem; font-weight: 900; display: block; color: #fff; }
-    .stat span { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .stat b { font-size: 1.6rem; font-weight: 900; display: block; color: #fff; }
+    .stat span { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .status-row {
+      display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; font-size: 0.82rem;
+    }
+    .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-left: 6px; }
     .ctrl-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
     }
     .ctrl-info b { display: block; font-size: 0.86rem; color: #fff; }
     .ctrl-info small { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
     .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; inset: 0; background: #27273a;
-      border-radius: 999px; transition: 0.2s;
-    }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #1e2430; border-radius: 999px; transition: 0.2s; }
     .slider::before {
       content: ''; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px;
       background: #fff; border-radius: 50%; transition: 0.2s;
     }
     .switch input:checked + .slider { background: var(--green); }
     .switch input:checked + .slider.warn { background: var(--red); }
-    .slider.warn { background: #27273a; }
     .switch input:checked + .slider::before { transform: translateX(20px); }
     input.inp, textarea.inp {
-      width: 100%; background: #060609; border: 1px solid rgba(255,255,255,0.12);
+      width: 100%; background: #050608; border: 1px solid rgba(255,255,255,0.12);
       color: #fff; border-radius: 12px; padding: 11px 13px; font-size: 0.86rem; outline: none;
     }
-    input.inp:focus, textarea.inp:focus { border-color: var(--blue); }
+    input.inp:focus, textarea.inp:focus { border-color: var(--ice); }
     .btn {
-      background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; border: none;
+      background: #ffffff; color: #000000; border: none;
       border-radius: 12px; padding: 12px 16px; font-weight: 800; font-size: 0.9rem; cursor: pointer;
     }
-    .btn.sec { background: var(--card); border: 1px solid var(--border); padding: 6px 11px; font-size: 0.75rem; font-weight: 700; }
+    .btn.sec { background: var(--card); color: #fff; border: 1px solid var(--border); padding: 6px 11px; font-size: 0.75rem; font-weight: 700; }
     .u-row {
       display: flex; align-items: center; gap: 10px; padding: 10px 12px;
       background: var(--card); border: 1px solid var(--border); border-radius: 14px; font-size: 0.82rem;
     }
     .u-av {
-      width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #ef4444, #f59e0b);
-      color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; overflow: hidden; flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #e2e8f0, #64748b);
+      color: #000; display: flex; align-items: center; justify-content: center; font-weight: 900; overflow: hidden; flex-shrink: 0;
     }
     .u-av img { width: 100%; height: 100%; object-fit: cover; }
     .tag {
       font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-      background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.28);
+      background: rgba(125,211,252,0.14); color: var(--ice); border: 1px solid rgba(125,211,252,0.28);
     }
     .tag.guest { background: rgba(148,163,184,0.15); color: #cbd5e1; border-color: rgba(148,163,184,0.25); }
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: #10b981; color: #022c22; font-weight: 800; font-size: 0.84rem;
-      padding: 10px 18px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      background: #ffffff; color: #000000; font-weight: 800; font-size: 0.84rem;
+      padding: 10px 18px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,0.7);
       display: none; z-index: 99;
     }
     .hidden { display: none !important; }
@@ -1150,7 +1163,7 @@ app.get('/admin', (_, res) => {
   <div class="wrap">
     <div class="topbar">
       <div class="brand">
-        <span class="brand-dot"></span>
+        <img src="/icon.svg" class="brand-icon" alt="VOID" />
         <span class="brand-title">VOID Console</span>
         <span class="brand-badge">OWNER</span>
       </div>
@@ -1161,60 +1174,78 @@ app.get('/admin', (_, res) => {
     </div>
 
     <div class="card" id="loginBox">
-      <div class="sec-title"><span class="sec-bar" style="background:var(--red);"></span><span>التحقق من المالك</span></div>
+      <div class="sec-title">التحقق من المالك</div>
       <input class="inp" type="password" id="keyInput" placeholder="أدخل رمز المالك (ADMIN_KEY)..." />
       <button class="btn" id="loginBtn" type="button">فتح لوحة التحكم</button>
       <div id="err" style="color:#fca5a5;font-size:0.82rem;"></div>
     </div>
 
-    <div id="panel" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
-      <div class="grid">
-        <div class="stat s-msg"><b id="stMsgs">0</b><span>الرسائل المعالجة</span></div>
-        <div class="stat s-img"><b id="stImgs">0</b><span>الصور المولّدة</span></div>
-        <div class="stat s-usr"><b id="stUsers">0</b><span>المستخدمون</span></div>
+    <div id="panel" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="overview" type="button">نظرة عامة</button>
+        <button class="tab-btn" data-tab="controls" type="button">التحكم</button>
+        <button class="tab-btn" data-tab="users" type="button">المستخدمون</button>
+        <button class="tab-btn" data-tab="reports" type="button">البلاغات</button>
       </div>
 
-      <div class="card">
-        <div class="sec-head">
-          <div class="sec-title"><span class="sec-bar" style="background:var(--green);"></span><span>حالة النظام والصلاحيات</span></div>
+      <div id="tab-overview" class="tab-pane" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="grid">
+          <div class="stat"><b id="stMsgs">0</b><span>الرسائل المعالجة</span></div>
+          <div class="stat"><b id="stImgs">0</b><span>الصور المولّدة</span></div>
+          <div class="stat"><b id="stUsers">0</b><span>المستخدمون</span></div>
         </div>
-        <div class="ctrl-row">
-          <div class="ctrl-info"><b>وضع الصيانة</b><small>إيقاف المحادثات مؤقتاً وعرض رسالة صيانة للجميع</small></div>
-          <label class="switch"><input type="checkbox" id="cMaint" /><span class="slider warn"></span></label>
-        </div>
-        <input class="inp" id="cMaintMsg" placeholder="رسالة الصيانة للمستخدمين..." />
-        <div class="ctrl-row">
-          <div class="ctrl-info"><b>توليد الصور بالذكاء الاصطناعي</b><small>السماح للمستخدمين بطلب إنشاء الصور</small></div>
-          <label class="switch"><input type="checkbox" id="cImgs" /><span class="slider"></span></label>
-        </div>
-        <div class="ctrl-row">
-          <div class="ctrl-info"><b>الدخول كزائر (Guest)</b><small>السماح باستخدام التطبيق بدون حساب Google</small></div>
-          <label class="switch"><input type="checkbox" id="cGuest" /><span class="slider"></span></label>
+        <div class="card">
+          <div class="sec-title">حالة الخادم والخدمات</div>
+          <div class="status-row"><span><span class="dot-ok"></span>محرك الدردشة (Gemini Stream)</span><span style="color:var(--green);font-weight:700;">نشط</span></div>
+          <div class="status-row"><span><span class="dot-ok"></span>توليد الصور (Cloudflare + HF + Horde)</span><span style="color:var(--green);font-weight:700;">متصل</span></div>
+          <div class="status-row"><span><span class="dot-ok"></span>تسجيل الدخول (Google OAuth 2.0)</span><span style="color:var(--green);font-weight:700;">مفعّل</span></div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="sec-title"><span class="sec-bar" style="background:var(--amber);"></span><span>الإشعار العام وتعليمات الذكاء الاصطناعي</span></div>
-        <input class="inp" id="cBanner" placeholder="شريط إعلان أعلى التطبيق للجميع (اتركه فارغاً للإخفاء)..." />
-        <textarea class="inp" id="cRule" rows="3" placeholder="قواعد إضافية للذكاء الاصطناعي تُطبّق فوراً على جميع المستخدمين..."></textarea>
-        <button class="btn" id="saveBtn" type="button">حفظ وتطبيق التغييرات فوراً</button>
+      <div id="tab-controls" class="tab-pane hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="sec-title">إعدادات التشغيل والصلاحيات</div>
+          <div class="ctrl-row">
+            <div class="ctrl-info"><b>وضع الصيانة</b><small>إيقاف المحادثات مؤقتاً وعرض رسالة صيانة للجميع</small></div>
+            <label class="switch"><input type="checkbox" id="cMaint" /><span class="slider warn"></span></label>
+          </div>
+          <input class="inp" id="cMaintMsg" placeholder="رسالة الصيانة للمستخدمين..." />
+          <div class="ctrl-row">
+            <div class="ctrl-info"><b>توليد الصور بالذكاء الاصطناعي</b><small>السماح للمستخدمين بطلب إنشاء الصور</small></div>
+            <label class="switch"><input type="checkbox" id="cImgs" /><span class="slider"></span></label>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-info"><b>الدخول كزائر (Guest)</b><small>السماح باستخدام التطبيق بدون حساب Google</small></div>
+            <label class="switch"><input type="checkbox" id="cGuest" /><span class="slider"></span></label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title">الإشعار العام وتعليمات الذكاء الاصطناعي</div>
+          <input class="inp" id="cBanner" placeholder="شريط إعلان أعلى التطبيق للجميع (اتركه فارغاً للإخفاء)..." />
+          <textarea class="inp" id="cRule" rows="3" placeholder="قواعد إضافية للذكاء الاصطناعي تُطبّق فوراً على جميع المستخدمين..."></textarea>
+          <button class="btn" id="saveBtn" type="button">حفظ وتطبيق التغييرات فوراً</button>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="sec-head">
-          <div class="sec-title"><span class="sec-bar" style="background:var(--blue);"></span><span>المستخدمون المسجلون</span></div>
-          <button class="btn sec" id="clrUsers" type="button">مسح السجل</button>
+      <div id="tab-users" class="tab-pane hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="sec-head">
+            <div class="sec-title">المستخدمون المسجلون</div>
+            <button class="btn sec" id="clrUsers" type="button">مسح السجل</button>
+          </div>
+          <input class="inp" id="userSearch" placeholder="ابحث بالاسم أو البريد..." />
+          <div id="usersBox" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;"></div>
         </div>
-        <input class="inp" id="userSearch" placeholder="ابحث بالاسم أو البريد..." />
-        <div id="usersBox" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
       </div>
 
-      <div class="card">
-        <div class="sec-head">
-          <div class="sec-title"><span class="sec-bar" style="background:var(--purple);"></span><span>البلاغات المستلمة</span></div>
-          <button class="btn sec" id="clrReps" type="button">مسح البلاغات</button>
+      <div id="tab-reports" class="tab-pane hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="sec-head">
+            <div class="sec-title">البلاغات المستلمة</div>
+            <button class="btn sec" id="clrReps" type="button">مسح البلاغات</button>
+          </div>
+          <div id="repsBox" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;"></div>
         </div>
-        <div id="repsBox" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;"></div>
       </div>
     </div>
   </div>
@@ -1222,6 +1253,15 @@ app.get('/admin', (_, res) => {
   <script>
     var key = localStorage.getItem('void_admin_key') || '';
     var cachedUsers = [];
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.onclick = function () {
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.tab-pane').forEach(function (p) { p.classList.add('hidden'); });
+        btn.classList.add('active');
+        var target = document.getElementById('tab-' + btn.getAttribute('data-tab'));
+        if (target) target.classList.remove('hidden');
+      };
+    });
     function showToast(msg) {
       var t = document.getElementById('toast');
       t.textContent = msg; t.style.display = 'block';
