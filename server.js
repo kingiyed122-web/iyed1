@@ -437,6 +437,115 @@ async function fetchWebSearch(query) {
   return results.join('\n- ');
 }
 
+async function generateHuggingFaceImage(prompt) {
+  const hf = process.env.HF_TOKEN;
+  if (!hf) return null;
+  try {
+    const cleanEng = prompt.replace(/[\u0600-\u06FF]/g, '').trim() || 'modern futuristic digital art';
+    const safePrompt = `${cleanEng}, ultra detailed, sharp focus, natural lighting, photorealistic`;
+    const r = await fetch('https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${hf}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ inputs: safePrompt }),
+      signal: AbortSignal.timeout(30000)
+    });
+    const ct = r.headers.get('content-type') || '';
+    if (r.ok && ct.startsWith('image/')) {
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (buf.length > 5000) return `data:${ct};base64,${buf.toString('base64')}`;
+    }
+  } catch (_) {}
+  return null;
+}
+
+async function generatePollinationsImage(prompt) {
+  try {
+    const cleanEng = prompt.replace(/[\u0600-\u06FF]/g, '').trim() || 'modern futuristic digital art';
+    const safePrompt = `${cleanEng}, ultra detailed, sharp focus, natural lighting, photorealistic`;
+    const seed = Math.floor(Math.random() * 1000000);
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(safePrompt)}?model=flux&width=1024&height=1024&nologo=true&seed=${seed}`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+    const ct = r.headers.get('content-type') || '';
+    if (r.ok && ct.startsWith('image/')) {
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (buf.length > 5000) return `data:${ct};base64,${buf.toString('base64')}`;
+    }
+  } catch (_) {}
+  return null;
+}
+
+async function generateAiHordeImage(prompt) {
+  try {
+    const cleanEng = prompt.replace(/[\u0600-\u06FF]/g, '').trim() || 'modern futuristic digital art';
+    const safePrompt = `${cleanEng}, ultra detailed, sharp focus, natural lighting, photorealistic ### blurry, low quality, deformed, watermark`;
+    const headers = {
+      'Content-Type': 'application/json',
+      'apikey': '0000000000',
+      'Client-Agent': 'VOIDAI:1.0:voidai'
+    };
+    const startRes = await fetch('https://aihorde.net/api/v2/generate/async', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        prompt: safePrompt,
+        params: { width: 512, height: 512, steps: 25, n: 1, karras: true, sampler_name: 'k_euler' },
+        nsfw: false,
+        censor_nsfw: true,
+        r2: true
+      }),
+      signal: AbortSignal.timeout(10000)
+    });
+    const startData = await startRes.json();
+    if (!startRes.ok || !startData.id) return null;
+    for (let i = 0; i < 16; i++) {
+      await new Promise(r => setTimeout(r, 2500));
+      const chkRes = await fetch(`https://aihorde.net/api/v2/generate/check/${startData.id}`, {
+        headers: { 'Client-Agent': 'VOIDAI:1.0:voidai' },
+        signal: AbortSignal.timeout(6000)
+      });
+      const chk = await chkRes.json();
+      if (chk.faulted || chk.is_possible === false) return null;
+      if (chk.done) {
+        const stRes = await fetch(`https://aihorde.net/api/v2/generate/status/${startData.id}`, {
+          headers: { 'Client-Agent': 'VOIDAI:1.0:voidai' },
+          signal: AbortSignal.timeout(8000)
+        });
+        const st = await stRes.json();
+        const img = st?.generations?.[0]?.img;
+        if (!img) return null;
+        if (img.startsWith('http')) {
+          const imgR = await fetch(img, { signal: AbortSignal.timeout(10000) });
+          if (imgR.ok) {
+            const ct = imgR.headers.get('content-type') || 'image/webp';
+            const buf = Buffer.from(await imgR.arrayBuffer());
+            return `data:${ct};base64,${buf.toString('base64')}`;
+          }
+          return img;
+        }
+        return `data:image/webp;base64,${img}`;
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+async function generateFreeServerImage(prompt) {
+  try {
+    const cf = await generateCloudflareImage(prompt);
+    if (cf) return cf;
+  } catch (_) {}
+  const hf = await generateHuggingFaceImage(prompt);
+  if (hf) return hf;
+  const pol = await generatePollinationsImage(prompt);
+  if (pol) return pol;
+  const horde = await generateAiHordeImage(prompt);
+  if (horde) return horde;
+  return null;
+}
+
 async function generateCloudflareImage(prompt) {
   const acc = process.env.CF_ACCOUNT_ID;
   const tok = process.env.CF_API_TOKEN;
@@ -636,7 +745,7 @@ app.post('/api/chat-stream', async (req, res) => {
     const engPrompt = await buildImagePromptWithContext(key, messages, userText);
     if (isUnsafePrompt(engPrompt)) return res.json({ text: 'عذراً، لا يمكن توليد هذه الصورة التزاماً بسياسات الأمان.' });
     try {
-      const cfUrl = await generateCloudflareImage(engPrompt);
+      const cfUrl = await generateFreeServerImage(engPrompt);
       if (cfUrl) return res.json({ text: 'إليك الصورة:', imageUrl: cfUrl, imagePrompt: engPrompt });
     } catch (e) {
       return res.status(500).json({ error: e.message });
@@ -766,7 +875,7 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
             res.write(JSON.stringify({ chunk: 'عذراً، لا يمكن توليد هذه الصورة التزاماً بسياسات الأمان.' }) + '\n');
           } else {
             let cfUrl = null;
-            try { cfUrl = await generateCloudflareImage(engPrompt); } catch (_) {}
+            try { cfUrl = await generateFreeServerImage(engPrompt); } catch (_) {}
             if (cfUrl) {
               res.write(JSON.stringify({ text: 'إليك الصورة:', imageUrl: cfUrl, imagePrompt: engPrompt, done: true }) + '\n');
             } else {
@@ -891,7 +1000,7 @@ CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","d
       return res.json({ text: 'عذراً، لا يمكن توليد هذه الصورة التزاماً بسياسات الأمان.' });
     }
     try {
-      const cfUrl = await generateCloudflareImage(engPrompt);
+      const cfUrl = await generateFreeServerImage(engPrompt);
       if (cfUrl) return res.json({ text: 'إليك الصورة:', imageUrl: cfUrl, imagePrompt: engPrompt });
     } catch (e) {
       return res.status(500).json({ error: e.message });
