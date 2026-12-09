@@ -1,3 +1,4 @@
+```javascript
 const express = require('express');
 const path = require('path');
 const zlib = require('zlib');
@@ -276,8 +277,8 @@ app.get('/icon-192.png', (_, res) => res.type('image/png').send(ICON_192));
 app.get('/manifest.json', (_, res) => {
   res.json({
     id: '/',
-    name: 'VOID AI',
-    short_name: 'VOID AI',
+    name: 'APEX AI',
+    short_name: 'APEX AI',
     description: 'مساعد ذكاء اصطناعي متقدم للتحليل، البرمجة، المخططات البيانية، وتوليد الصور.',
     start_url: '/',
     scope: '/',
@@ -315,7 +316,7 @@ app.get('/privacy', (_, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سياسة الخصوصية - VOID AI</title>
+  <title>سياسة الخصوصية - APEX AI</title>
   <style>
     body { margin: 0; background: #000; color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; line-height: 1.85; padding: 24px 16px; }
     .box { max-width: 780px; margin: 0 auto; background: #0d0c0f; border: 1px solid rgba(239,68,68,0.22); border-radius: 20px; padding: 26px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); }
@@ -331,9 +332,9 @@ app.get('/privacy', (_, res) => {
 </head>
 <body>
   <div class="box">
-    <h1>سياسة الخصوصية لتطبيق VOID AI</h1>
-    <div class="meta">آخر تحديث: ديسمبر 2026 • المالك والمطوّر: VOID AI (kingiyed122-web/iyed1)</div>
-    <p>نحن نحترم خصوصيتك ونلتزم بحماية بياناتك الشخصية عند استخدام تطبيق الويب أو تطبيق الأندرويد (APK) الخاص بـ <strong>VOID AI</strong>. توضح هذه السياسة كيفية جمع البيانات واستخدامها وحمايتها.</p>
+    <h1>سياسة الخصوصية لتطبيق APEX AI</h1>
+    <div class="meta">آخر تحديث: ديسمبر 2026 • المالك والمطوّر: APEX AI (kingiyed122-web/iyed1)</div>
+    <p>نحن نحترم خصوصيتك ونلتزم بحماية بياناتك الشخصية عند استخدام تطبيق الويب أو تطبيق الأندرويد (APK) الخاص بـ <strong>APEX AI</strong>. توضح هذه السياسة كيفية جمع البيانات واستخدامها وحمايتها.</p>
 
     <h2>1. تسجيل الدخول عبر Google واختيار الحسابات</h2>
     <ul>
@@ -357,7 +358,7 @@ app.get('/privacy', (_, res) => {
     </ul>
 
     <h2>4. أمان المحتوى والإبلاغ</h2>
-    <p>يطبّق VOID AI فلاتر أمان صارمة لمنع توليد أو معالجة أي محتوى عنيف، إباحي، ضار، أو غير قانوني. كما يتوفر زر <strong>«إبلاغ»</strong> بجانب كل رد لإرسال بلاغ فوري لمراجعة المحتوى غير اللائق.</p>
+    <p>يطبّق APEX AI فلاتر أمان صارمة لمنع توليد أو معالجة أي محتوى عنيف، إباحي، ضار، أو غير قانوني. كما يتوفر زر <strong>«إبلاغ»</strong> بجانب كل رد لإرسال بلاغ فوري لمراجعة المحتوى غير اللائق.</p>
 
     <h2>5. الأذونات على جهاز الأندرويد (APK)</h2>
     <ul>
@@ -371,7 +372,7 @@ app.get('/privacy', (_, res) => {
     <h2>7. خصوصية الأطفال والتواصل</h2>
     <p>التطبيق غير موجّه للأطفال دون سن 13 عاماً. لأي استفسارات أو طلبات متعلقة بالخصوصية، تواصل معنا عبر البريد الإلكتروني: <strong>iyedxsonic1@gmail.com</strong> أو عبر GitHub: <strong>kingiyed122-web/iyed1</strong>.</p>
 
-    <a class="back" href="/">العودة إلى VOID AI</a>
+    <a class="back" href="/">العودة إلى APEX AI</a>
   </div>
 </body>
 </html>`);
@@ -791,7 +792,7 @@ app.post('/api/chat-stream', async (req, res) => {
 - لديك قدرة كاملة ومباشرة على توليد الصور؛ إذا طلب المستخدم رسم أو إنشاء أو تصميم أو تعديل صورة (بأي صيغة)، لا تقل أبداً أنك نموذج نصي لا يملك قدرة توليد الصور، بل ترجم المطلوب فوراً إلى وصف إنجليزي بصري دقيق (بدون أي حروف عربية إطلاقاً) ورد فقط في سطر واحد:
 GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
 - إذا طلب المستخدم مخططاً بيانياً، أضف في آخر سطر: CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","data":[10,20,30]}`;
-  const defaultSys = 'أنت VOID AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في الإجابة عن جميع الأسئلة العامة، الأخبار الحديثة، تحليل المشاريع، مراجعة الأكواد، البيانات، وتحليل الصور والملفات بدقة واحترافية.';
+  const defaultSys = 'أنت APEX AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في الإجابة عن جميع الأسئلة العامة، الأخبار الحديثة، تحليل المشاريع، مراجعة الأكواد، البيانات، وتحليل الصور والملفات بدقة واحترافية.';
   const ownerRule = adminState.extraRule ? ('\nتعليمات المالك الإضافية: ' + adminState.extraRule) : '';
   const sysText = (system ? (defaultSys + '\n' + system) : defaultSys) + olderSummary + baseRules + ownerRule;
 
@@ -974,7 +975,7 @@ app.post('/api/chat', async (req, res) => {
   const baseRules = `\nالتاريخ الحالي لليوم هو: ${today}.
 أسلوب الرد:
 - اقرأ جميع الرسائل السابقة في المحادثة بدقة والتزم بسياقها بالكامل؛ إذا أشار المستخدم بضمير أو تعديل (مثل: خليه، غيره، نفسه، كمل، ليه؟) فالمقصود هو نفس الموضوع المذكور في الرسائل السابقة.
-- ادخل في الإجابة مباشرة ولا تكرر أبداً عبارات الترحيب أو التعريف بالنفس مثل "أنا VOID AI" أو "أهلاً بك مجدداً".
+- ادخل في الإجابة مباشرة ولا تكرر أبداً عبارات الترحيب أو التعريف بالنفس مثل "أنا APEX AI" أو "أهلاً بك مجدداً".
 - اعتمد دائماً على التاريخ الحالي (${today}) وعلى [معلومات محدثة من الويب والأخبار] عند توفرها، ولا تذكر مباريات أو أخباراً قديمة من 2024 على أنها حديثة.
 - لديك معرفة واسعة بجميع الشخصيات العالمية، اللاعبين، الأندية، الدول، التاريخ، التكنولوجيا، والبرمجة.
 - نظّم الإجابات الطويلة بعناوين قصيرة ونقاط مرتبة (استخدم **العنوان** والنقاط - ) مع أمثلة عملية.
@@ -984,7 +985,7 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
 - إذا طلب المستخدم مخططاً بيانياً أو تحليل أرقام/ميزانية، اشرح باختصار ثم أضف في آخر سطر:
 CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","data":[10,20,30]}`;
 
-  const defaultSys = 'أنت VOID AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في الإجابة عن جميع الأسئلة العامة، الشخصيات والأندية، الأخبار الحديثة، تحليل المشاريع، مراجعة الأكواد، البيانات، وتحليل الصور والملفات بدقة واحترافية.';
+  const defaultSys = 'أنت APEX AI، مساعد ذكاء اصطناعي متقدم وعملي تساعد في الإجابة عن جميع الأسئلة العامة، الشخصيات والأندية، الأخبار الحديثة، تحليل المشاريع، مراجعة الأكواد، البيانات، وتحليل الصور والملفات بدقة واحترافية.';
   const ownerRule = adminState.extraRule ? ('\nتعليمات المالك الإضافية: ' + adminState.extraRule) : '';
   const sysText = (system ? (defaultSys + '\n' + system) : defaultSys) + baseRules + ownerRule;
 
@@ -1042,7 +1043,7 @@ app.get('/admin', (_, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VOID Console</title>
+  <title>APEX Console</title>
   <style>
     :root {
       --bg: #030407;
@@ -1174,7 +1175,7 @@ app.get('/admin', (_, res) => {
     <div class="topbar">
       <div class="brand">
         <img src="/icon.svg" class="brand-icon" alt="VOID" />
-        <span class="brand-title">VOID Console</span>
+        <span class="brand-title">APEX Console</span>
         <span class="brand-badge">OWNER // v3.0</span>
       </div>
       <div class="top-actions">
@@ -1370,4 +1371,4 @@ app.get('/admin', (_, res) => {
 });
 
 app.get('*', (_, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
-app.listen(PORT, () => console.log(`VOID AI running on port ${PORT}`));
+app.listen(PORT, () => console.log(`APEX AI running on port ${PORT}`));
