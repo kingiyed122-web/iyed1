@@ -1870,7 +1870,7 @@
             var errMsg = 'خطأ: ' + (d2.error || 'حاول مجدداً');
             if (replaceLast) chat.messages[chat.messages.length - 1] = { role: 'model', text: errMsg };
             else chat.messages.push({ role: 'model', text: errMsg });
-          } else if (d2.imagePrompt) {
+          } else if (d2.imagePrompt && !d2.imageUrl) {
             renderMessages(chat.messages, false, true, false);
             var imgUrl2 = await generateSmartImage(d2.imagePrompt);
             if (replaceLast) chat.messages[chat.messages.length - 1] = { role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl2, imagePrompt: d2.imagePrompt };
@@ -1892,7 +1892,7 @@
             var data = await res.json();
             if (!res.ok) {
               await fallbackNormalChat(false);
-            } else if (data.imagePrompt) {
+            } else if (data.imagePrompt && !data.imageUrl) {
               renderMessages(chat.messages, false, true, false);
               var imgUrl = await generateSmartImage(data.imagePrompt);
               chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl, imagePrompt: data.imagePrompt });
@@ -1921,7 +1921,7 @@
                   modelMsg.imageUrl = pkt.imageUrl;
                   if (pkt.imagePrompt) modelMsg.imagePrompt = pkt.imagePrompt;
                 }
-                if (pkt.imagePrompt) {
+                if (pkt.imagePrompt && !pkt.imageUrl) {
                   pendingImgPrompt = pkt.imagePrompt;
                 }
                 if (pkt.chunk) {
