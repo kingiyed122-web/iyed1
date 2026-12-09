@@ -443,7 +443,7 @@ async function generateCloudflareImage(prompt) {
   if (!acc || !tok) return null;
 
   const cleanEng = prompt.replace(/[\u0600-\u06FF]/g, '').trim() || 'modern futuristic digital art';
-  const safePrompt = `${cleanEng}, safe for work, clean, high quality, detailed`;
+  const safePrompt = `${cleanEng}, ultra detailed, sharp focus, natural lighting, high resolution, photorealistic, masterpiece, safe for work`;
   const r = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${acc}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
     {
@@ -452,7 +452,7 @@ async function generateCloudflareImage(prompt) {
         'Authorization': `Bearer ${tok}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ prompt: safePrompt, steps: 4 }),
+      body: JSON.stringify({ prompt: safePrompt, steps: 8 }),
       signal: AbortSignal.timeout(55000)
     }
   );
@@ -562,7 +562,8 @@ function buildContextContents(messages, extraContext) {
       return `- ${who}: ${String(m.text || '').replace(/\s+/g, ' ').slice(0, 140)}`;
     }).join('\n');
   }
-  const recent = messages.slice(-16);
+  const cleanMsgs = messages.filter(m => !m.text || !/^(خطأ:|تعذر إتمام الطلب)/.test(m.text.trim()));
+  const recent = (cleanMsgs.length ? cleanMsgs : messages).slice(-16);
   const contents = [];
   recent.forEach((m, idx) => {
     const parts = [];
@@ -577,7 +578,31 @@ function buildContextContents(messages, extraContext) {
       contents.push({ role, parts: parts.length ? parts : [{ text: '...' }] });
     }
   });
+  if (contents.length && contents[0].role === 'model') contents.shift();
   return { contents, recent, olderSummary };
+}
+
+async function buildImagePromptWithContext(key, messages, userText) {
+  const ctxLines = messages.slice(-8).map(m => {
+    const who = m.role === 'model' ? 'Assistant' : 'User';
+    const extra = m.imagePrompt ? ` [Previous Image Prompt: ${m.imagePrompt}]` : '';
+    return `${who}: ${(m.text || '').slice(0, 220)}${extra}`;
+  }).join('\n');
+  const tr = await callGemini(
+    key,
+    [{
+      role: 'user',
+      parts: [{
+        text: `Conversation history:\n${ctxLines}\n\nLatest user request: "${userText}"\n\nTask: Write ONE vivid, ultra-detailed, pure English image generation prompt (2-3 sentences, NO Arabic characters).\nRules:\n- Keep the subject/context from previous messages if the user is modifying, correcting, or referring to it (e.g. "make it realistic", "put glasses on it", "change background").\n- Ignore complaints like "I told you not X" and focus strictly on what the final image MUST show.\n- Include realistic lighting, textures, camera framing, and high-detail visual descriptors.`
+      }]
+    }],
+    'Output ONLY the pure English image prompt. Never include Arabic characters or explanations.',
+    'daily'
+  );
+  if (tr.text && !/[\u0600-\u06FF]/.test(tr.text)) {
+    return tr.text.trim();
+  }
+  return 'photorealistic ultra-detailed scene, natural lighting, sharp focus, 8k resolution';
 }
 
 app.post('/api/chat-stream', async (req, res) => {
@@ -608,17 +633,11 @@ app.post('/api/chat-stream', async (req, res) => {
   if (isExplicitDraw) {
     if (!adminState.allowImages) return res.json({ text: 'ميزة توليد الصور متوقفة مؤقتاً من قِبل المالك.' });
     adminState.stats.images += 1;
-    const tr = await callGemini(
-      key,
-      [{ role: 'user', parts: [{ text: `Extract ONLY what the user wants to see in the new image (ignore any complaints about previous results or "not X") and translate it into a vivid, safe, pure English image generation prompt (1-2 sentences, NO Arabic characters): ${userText}` }] }],
-      'Output ONLY the pure English image prompt describing the desired subject. Never include Arabic characters.',
-      'daily'
-    );
-    const engPrompt = (tr.text && !/[\u0600-\u06FF]/.test(tr.text)) ? tr.text.trim() : 'cinematic detailed realistic photograph, high quality';
+    const engPrompt = await buildImagePromptWithContext(key, messages, userText);
     if (isUnsafePrompt(engPrompt)) return res.json({ text: 'عذراً، لا يمكن توليد هذه الصورة التزاماً بسياسات الأمان.' });
     try {
       const cfUrl = await generateCloudflareImage(engPrompt);
-      if (cfUrl) return res.json({ text: 'إليك الصورة:', imageUrl: cfUrl });
+      if (cfUrl) return res.json({ text: 'إليك الصورة:', imageUrl: cfUrl, imagePrompt: engPrompt });
     } catch (e) {
       return res.status(500).json({ error: e.message });
     }
@@ -646,7 +665,7 @@ app.post('/api/chat-stream', async (req, res) => {
   const { contents, recent, olderSummary } = buildContextContents(messages, extraContext);
   const baseRules = `\nالتاريخ الحالي لليوم هو: ${today}.
 أسلوب الرد:
-- تذكّر سياق المحادثة السابقة بالكامل واربط كل رسالة جديدة بما قبلها دون أن تنسى الموضوع.
+- اقرأ جميع الرسائل السابقة في المحادثة بدقة والتزم بسياقها بالكامل؛ إذا أشار المستخدم بضمير أو تعديل (مثل: خليه، غيره، نفسه، كمل، ليه؟) فالمقصود هو نفس الموضوع المذكور في الرسائل السابقة.
 - ادخل في الإجابة مباشرة ولا تكرر أبداً عبارات الترحيب أو التعريف بالنفس.
 - اعتمد دائماً على التاريخ الحالي (${today}) وعلى [معلومات محدثة من الويب والأخبار] عند توفرها.
 - نظّم الإجابات الطويلة بعناوين قصيرة ونقاط مرتبة مع أمثلة عملية.
@@ -749,7 +768,7 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
             let cfUrl = null;
             try { cfUrl = await generateCloudflareImage(engPrompt); } catch (_) {}
             if (cfUrl) {
-              res.write(JSON.stringify({ text: 'إليك الصورة:', imageUrl: cfUrl, done: true }) + '\n');
+              res.write(JSON.stringify({ text: 'إليك الصورة:', imageUrl: cfUrl, imagePrompt: engPrompt, done: true }) + '\n');
             } else {
               res.write(JSON.stringify({ text: 'إليك الصورة:', imagePrompt: engPrompt, done: true }) + '\n');
             }
@@ -820,7 +839,7 @@ app.post('/api/chat', async (req, res) => {
   const today = new Date().toISOString().slice(0, 10);
   const baseRules = `\nالتاريخ الحالي لليوم هو: ${today}.
 أسلوب الرد:
-- تذكّر سياق المحادثة السابقة بالكامل واربط كل رسالة جديدة بما قبلها دون أن تنسى الموضوع.
+- اقرأ جميع الرسائل السابقة في المحادثة بدقة والتزم بسياقها بالكامل؛ إذا أشار المستخدم بضمير أو تعديل (مثل: خليه، غيره، نفسه، كمل، ليه؟) فالمقصود هو نفس الموضوع المذكور في الرسائل السابقة.
 - ادخل في الإجابة مباشرة ولا تكرر أبداً عبارات الترحيب أو التعريف بالنفس مثل "أنا VOID AI" أو "أهلاً بك مجدداً".
 - اعتمد دائماً على التاريخ الحالي (${today}) وعلى [معلومات محدثة من الويب والأخبار] عند توفرها، ولا تذكر مباريات أو أخباراً قديمة من 2024 على أنها حديثة.
 - لديك معرفة واسعة بجميع الشخصيات العالمية، اللاعبين، الأندية، الدول، التاريخ، التكنولوجيا، والبرمجة.
@@ -866,24 +885,14 @@ CHART_JSON: {"type":"bar","labels":["ع1","ع2","ع3"],"label":"القيمة","d
     let engPrompt = reply.replace(/^GENERATE(?:_IMAGE)?\s*[:\-]?\s*/i, '').trim();
     const hasArabic = /[\u0600-\u06FF]/.test(engPrompt);
     if (engPrompt.length < 8 || hasArabic) {
-      const tr = await callGemini(
-        key,
-        [{ role: 'user', parts: [{ text: `Translate and expand this image request into a vivid, safe, pure English image generation prompt (1-2 sentences, NO Arabic text, describe visual details clearly): ${userText}` }] }],
-        'Output ONLY the pure English image prompt. Never include Arabic characters.',
-        'daily'
-      );
-      if (tr.text && !/[\u0600-\u06FF]/.test(tr.text)) {
-        engPrompt = tr.text.trim();
-      } else {
-        engPrompt = engPrompt.replace(/[\u0600-\u06FF]+/g, '').trim() || 'cinematic detailed digital illustration, high quality';
-      }
+      engPrompt = await buildImagePromptWithContext(key, messages, userText);
     }
     if (isUnsafePrompt(engPrompt)) {
       return res.json({ text: 'عذراً، لا يمكن توليد هذه الصورة التزاماً بسياسات الأمان.' });
     }
     try {
       const cfUrl = await generateCloudflareImage(engPrompt);
-      if (cfUrl) return res.json({ text: 'إليك الصورة:', imageUrl: cfUrl });
+      if (cfUrl) return res.json({ text: 'إليك الصورة:', imageUrl: cfUrl, imagePrompt: engPrompt });
     } catch (e) {
       return res.status(500).json({ error: e.message });
     }
