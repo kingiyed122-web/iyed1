@@ -796,6 +796,7 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
     : ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
 
   let streamed = false;
+  let streamFinished = false;
   for (const model of models) {
     try {
       const r = await fetch(
@@ -806,9 +807,9 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
           body: JSON.stringify({
             contents,
             systemInstruction: { parts: [{ text: sysText }] },
-            generationConfig: { temperature: mode === 'creative' ? 0.9 : 0.7, maxOutputTokens: 4096 }
+            generationConfig: { temperature: mode === 'creative' ? 0.9 : 0.7, maxOutputTokens: 8192 }
           }),
-          signal: AbortSignal.timeout(45000)
+          signal: AbortSignal.timeout(60000)
         }
       );
       if (!r.ok || !r.body) continue;
@@ -818,41 +819,51 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
       let headBuf = '';
       let headDecided = false;
       let isGenImgStream = false;
+      function processSseLine(rawLine) {
+        const line = rawLine.trim();
+        if (!line.startsWith('data:')) return;
+        const jsonStr = line.slice(5).trim();
+        if (!jsonStr || jsonStr === '[DONE]') return;
+        try {
+          const obj = JSON.parse(jsonStr);
+          const cand = obj?.candidates?.[0];
+          if (cand?.finishReason) streamFinished = true;
+          const chunk = cand?.content?.parts?.[0]?.text;
+          if (chunk) {
+            streamed = true;
+            if (!headDecided) {
+              headBuf += chunk;
+              const trimmed = headBuf.trimStart();
+              if (trimmed.length >= 16 || trimmed.includes('\n')) {
+                headDecided = true;
+                if (/^GENERATE(?:_IMAGE)?\b/i.test(trimmed)) {
+                  isGenImgStream = true;
+                } else {
+                  res.write(JSON.stringify({ chunk: headBuf }) + '\n');
+                  headBuf = '';
+                }
+              }
+            } else if (isGenImgStream) {
+              headBuf += chunk;
+            } else {
+              res.write(JSON.stringify({ chunk }) + '\n');
+            }
+          }
+        } catch (_) {}
+      }
       while (true) {
         const { value, done } = await reader.read();
-        if (done) break;
+        if (done) {
+          buf += dec.decode();
+          break;
+        }
         buf += dec.decode(value, { stream: true });
         const lines = buf.split('\n');
         buf = lines.pop() || '';
-        for (const line of lines) {
-          if (!line.startsWith('data:')) continue;
-          const jsonStr = line.slice(5).trim();
-          if (!jsonStr || jsonStr === '[DONE]') continue;
-          try {
-            const obj = JSON.parse(jsonStr);
-            const chunk = obj?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (chunk) {
-              streamed = true;
-              if (!headDecided) {
-                headBuf += chunk;
-                const trimmed = headBuf.trimStart();
-                if (trimmed.length >= 16 || trimmed.includes('\n')) {
-                  headDecided = true;
-                  if (/^GENERATE(?:_IMAGE)?\b/i.test(trimmed)) {
-                    isGenImgStream = true;
-                  } else {
-                    res.write(JSON.stringify({ chunk: headBuf }) + '\n');
-                    headBuf = '';
-                  }
-                }
-              } else if (isGenImgStream) {
-                headBuf += chunk;
-              } else {
-                res.write(JSON.stringify({ chunk }) + '\n');
-              }
-            }
-          } catch (_) {}
-        }
+        for (const line of lines) processSseLine(line);
+      }
+      if (buf.trim()) {
+        for (const rem of buf.split('\n')) processSseLine(rem);
       }
       if (streamed && !headDecided && headBuf) {
         if (/^GENERATE(?:_IMAGE)?\b/i.test(headBuf.trimStart())) {
@@ -865,6 +876,7 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
       if (streamed && isGenImgStream) {
         if (!adminState.allowImages) {
           res.write(JSON.stringify({ chunk: 'ميزة توليد الصور متوقفة مؤقتاً من قِبل المالك.' }) + '\n');
+          streamFinished = true;
         } else {
           adminState.stats.images += 1;
           let engPrompt = headBuf.trim().replace(/^GENERATE(?:_IMAGE)?\s*[:\-]?\s*/i, '').trim();
@@ -873,6 +885,7 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
           }
           if (isUnsafePrompt(engPrompt)) {
             res.write(JSON.stringify({ chunk: 'عذراً، لا يمكن توليد هذه الصورة التزاماً بسياسات الأمان.' }) + '\n');
+            streamFinished = true;
           } else {
             let cfUrl = null;
             try { cfUrl = await generateFreeServerImage(engPrompt); } catch (_) {}
@@ -888,7 +901,9 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
         }
       }
       if (streamed) break;
-    } catch (_) {}
+    } catch (_) {
+      if (streamed) break;
+    }
   }
 
   if (!streamed) {
@@ -899,9 +914,10 @@ GENERATE_IMAGE: <pure English visual prompt only, zero Arabic characters>
     } else {
       res.write(JSON.stringify({ chunk: out.text }) + '\n');
     }
+    streamFinished = true;
   }
   adminState.stats.messages += 1;
-  res.write(JSON.stringify({ done: true }) + '\n');
+  if (streamFinished) res.write(JSON.stringify({ done: true }) + '\n');
   res.end();
 });
 
