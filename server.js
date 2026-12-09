@@ -1,4 +1,3 @@
-
 const express = require('express');
 const path = require('path');
 const zlib = require('zlib');
@@ -193,29 +192,19 @@ app.get('/icon.svg', (_, res) => {
   res.type('image/svg+xml').send(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="112" fill="#030407"/>
   <defs>
-    <radialGradient id="spAura" cx="50%" cy="50%" r="50%">
-      <stop offset="30%" stop-color="#38bdf8" stop-opacity="0.34"/>
-      <stop offset="68%" stop-color="#6366f1" stop-opacity="0.14"/>
+    <radialGradient id="ecAura" cx="46%" cy="52%" r="48%">
+      <stop offset="25%" stop-color="#38bdf8" stop-opacity="0.32"/>
       <stop offset="100%" stop-color="#030407" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="spChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="ecSilver" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="38%" stop-color="#38bdf8"/>
-      <stop offset="72%" stop-color="#818cf8"/>
-      <stop offset="100%" stop-color="#e2e8f0"/>
-    </linearGradient>
-    <linearGradient id="spRing2" x1="100%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.95"/>
-      <stop offset="50%" stop-color="#64748b" stop-opacity="0.5"/>
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
     </linearGradient>
   </defs>
-  <rect x="24" y="24" width="464" height="464" rx="98" fill="#07090e" stroke="rgba(255,255,255,0.12)" stroke-width="3"/>
-  <circle cx="256" cy="256" r="205" fill="url(#spAura)"/>
-  <ellipse cx="256" cy="256" rx="146" ry="104" transform="rotate(-22 256 256)" fill="none" stroke="url(#spChrome)" stroke-width="26"/>
-  <ellipse cx="256" cy="256" rx="146" ry="104" transform="rotate(38 256 256)" fill="none" stroke="url(#spRing2)" stroke-width="20"/>
-  <circle cx="256" cy="256" r="88" fill="#030407" stroke="url(#spChrome)" stroke-width="4" stroke-opacity="0.75"/>
-  <circle cx="256" cy="256" r="14" fill="#e2e8f0"/>
+  <circle cx="256" cy="256" r="200" fill="url(#ecAura)"/>
+  <path d="M350 112 A156 156 0 1 0 398 342 A128 128 0 1 1 350 112 Z" fill="url(#ecSilver)"/>
+  <circle cx="268" cy="256" r="102" fill="#030407" stroke="#38bdf8" stroke-width="3" stroke-opacity="0.45"/>
 </svg>`);
 });
 
@@ -271,8 +260,17 @@ function makeVoidPng(size) {
 }
 const ICON_512 = makeVoidPng(512);
 const ICON_192 = makeVoidPng(192);
-app.get('/icon-512.png', (_, res) => res.type('image/png').send(ICON_512));
-app.get('/icon-192.png', (_, res) => res.type('image/png').send(ICON_192));
+const fs = require('fs');
+app.get('/icon-512.png', (_, res) => {
+  const custom = path.join(__dirname, 'public', 'apex-logo-512.png');
+  if (fs.existsSync(custom)) return res.sendFile(custom);
+  res.type('image/png').send(ICON_512);
+});
+app.get('/icon-192.png', (_, res) => {
+  const custom = path.join(__dirname, 'public', 'apex-logo-512.png');
+  if (fs.existsSync(custom)) return res.sendFile(custom);
+  res.type('image/png').send(ICON_192);
+});
 
 app.get('/manifest.json', (_, res) => {
   res.json({
