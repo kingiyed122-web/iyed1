@@ -1,12 +1,18 @@
 {
   "name": "iyed1-website",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "main": "server.js",
+  "engines": {
+    "node": ">=20 <21"
+  },
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
-    "@huggingface/inference": "latest",
-    "express": "^4.18.2"
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2"
   }
 }
