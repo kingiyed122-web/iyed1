@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1074,6 +1075,7 @@
         closeDrawer();
         authScreen.classList.remove('hidden');
       });
+
       var currentChatId = null;
       var currentMode = 'daily';
       var currentSys = '';
@@ -1719,6 +1721,7 @@
         }
 
         messages.forEach(function (m, idx) {
+          if (m.role === 'model' && !m.text && !m.imageUrl && !m.imageDataUrl) return;
           var row = document.createElement('div');
           row.className = 'msg-row ' + (m.role === 'user' ? 'user' : 'model');
           var bubble = document.createElement('div');
@@ -1901,11 +1904,17 @@
             }
           } else {
             didStream = true;
-            var modelMsg = { role: 'model', text: '' };
-            chat.messages.push(modelMsg);
-            renderMessages(chat.messages, false, false, true);
-            var bubbles = chatView.querySelectorAll('.msg-row.model .bubble');
-            var liveBubble = bubbles[bubbles.length - 1];
+            var modelMsg = null;
+            var liveBubble = null;
+            function ensureModelRow() {
+              if (!modelMsg) {
+                modelMsg = { role: 'model', text: '' };
+                chat.messages.push(modelMsg);
+                renderMessages(chat.messages, false, false, true);
+                var bubbles = chatView.querySelectorAll('.msg-row.model .bubble');
+                liveBubble = bubbles[bubbles.length - 1];
+              }
+            }
             var reader = res.body.getReader();
             var dec = new TextDecoder();
             var sBuf = '';
@@ -1915,8 +1924,13 @@
               if (!ln || !ln.trim()) return;
               try {
                 var pkt = JSON.parse(ln);
-                if (pkt.error && !modelMsg.text) { modelMsg.text = 'خطأ: ' + pkt.error; }
+                if (pkt.error && (!modelMsg || !modelMsg.text)) {
+                  ensureModelRow();
+                  modelMsg.text = 'خطأ: ' + pkt.error;
+                  if (liveBubble) liveBubble.innerHTML = formatText(modelMsg.text);
+                }
                 if (pkt.imageUrl) {
+                  ensureModelRow();
                   modelMsg.text = pkt.text || 'إليك الصورة:';
                   modelMsg.imageUrl = pkt.imageUrl;
                   if (pkt.imagePrompt) modelMsg.imagePrompt = pkt.imagePrompt;
@@ -1925,8 +1939,10 @@
                   pendingImgPrompt = pkt.imagePrompt;
                 }
                 if (pkt.chunk) {
+                  ensureModelRow();
                   modelMsg.text += pkt.chunk;
                   if (liveBubble) liveBubble.innerHTML = formatText(modelMsg.text);
+                  chatView.scrollTop = chatView.scrollHeight;
                 }
                 if (pkt.done) gotDone = true;
               } catch (_) {}
@@ -1944,19 +1960,21 @@
               didStream = false;
               renderMessages(chat.messages, false, true, false);
               var imgUrlS = await generateSmartImage(pendingImgPrompt);
-              chat.messages[chat.messages.length - 1] = { role: 'model', text: 'إليك الصورة:', imageUrl: imgUrlS, imagePrompt: pendingImgPrompt };
-            } else if ((!modelMsg.text.trim() && !modelMsg.imageUrl) || !gotDone) {
+              var imgObjS = { role: 'model', text: 'إليك الصورة:', imageUrl: imgUrlS, imagePrompt: pendingImgPrompt };
+              if (modelMsg) chat.messages[chat.messages.length - 1] = imgObjS;
+              else chat.messages.push(imgObjS);
+            } else if (!modelMsg || (!modelMsg.text.trim() && !modelMsg.imageUrl) || !gotDone) {
               didStream = false;
-              await fallbackNormalChat(true);
+              await fallbackNormalChat(Boolean(modelMsg));
             }
           }
         } catch (e) {
           try {
-            await fallbackNormalChat(didStream);
+            await fallbackNormalChat(Boolean(modelMsg));
             didStream = false;
           } catch (e2) {
             var failObj = { role: 'model', text: 'تعذر إتمام الطلب، حاول مجدداً بعد لحظات.' };
-            if (didStream) chat.messages[chat.messages.length - 1] = failObj;
+            if (modelMsg) chat.messages[chat.messages.length - 1] = failObj;
             else chat.messages.push(failObj);
             didStream = false;
           }
@@ -2140,3 +2158,4 @@
   </script>
 </body>
 </html>
+```
