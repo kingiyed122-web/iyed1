@@ -1631,12 +1631,18 @@
       }
 
       async function generateSmartImage(prompt) {
+        var richPrompt = prompt + ', ultra detailed, sharp focus, photorealistic, high quality, natural lighting';
         try {
-          var el = await puter.ai.txt2img(prompt, { model: 'black-forest-labs/FLUX.1-schnell' });
+          var el = await puter.ai.txt2img(richPrompt, { model: 'black-forest-labs/FLUX.1-schnell' });
           return el.src;
         } catch (_) {
-          var el2 = await puter.ai.txt2img(prompt, { quality: 'low' });
-          return el2.src;
+          try {
+            var el2 = await puter.ai.txt2img(richPrompt, { model: 'dall-e-3' });
+            return el2.src;
+          } catch (_2) {
+            var el3 = await puter.ai.txt2img(richPrompt);
+            return el3.src;
+          }
         }
       }
 
@@ -1839,10 +1845,18 @@
         var combinedSys = [currentSys, customInstruction, memSys, nbSys].filter(Boolean).join('\n');
 
         var didStream = false;
+        var totalMsgs = chat.messages.length;
         var payloadObj = {
           mode: currentMode, system: combinedSys || undefined,
-          messages: chat.messages.map(function (m) {
-            return { role: m.role, text: m.text, imageBase64: m.imageBase64, imageMime: m.imageMime };
+          messages: chat.messages.map(function (m, idx) {
+            var keepMedia = idx >= totalMsgs - 2;
+            return {
+              role: m.role,
+              text: m.text,
+              imagePrompt: m.imagePrompt || undefined,
+              imageBase64: keepMedia ? m.imageBase64 : null,
+              imageMime: keepMedia ? m.imageMime : null
+            };
           })
         };
         async function fallbackNormalChat(replaceLast) {
@@ -1859,10 +1873,10 @@
           } else if (d2.imagePrompt) {
             renderMessages(chat.messages, false, true, false);
             var imgUrl2 = await generateSmartImage(d2.imagePrompt);
-            if (replaceLast) chat.messages[chat.messages.length - 1] = { role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl2 };
-            else chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl2 });
+            if (replaceLast) chat.messages[chat.messages.length - 1] = { role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl2, imagePrompt: d2.imagePrompt };
+            else chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl2, imagePrompt: d2.imagePrompt });
           } else {
-            var okObj = { role: 'model', text: d2.text || '', imageUrl: d2.imageUrl || null };
+            var okObj = { role: 'model', text: d2.text || '', imageUrl: d2.imageUrl || null, imagePrompt: d2.imagePrompt || undefined };
             if (replaceLast) chat.messages[chat.messages.length - 1] = okObj;
             else chat.messages.push(okObj);
           }
@@ -1881,9 +1895,9 @@
             } else if (data.imagePrompt) {
               renderMessages(chat.messages, false, true, false);
               var imgUrl = await generateSmartImage(data.imagePrompt);
-              chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl });
+              chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl, imagePrompt: data.imagePrompt });
             } else {
-              chat.messages.push({ role: 'model', text: data.text || '', imageUrl: data.imageUrl || null });
+              chat.messages.push({ role: 'model', text: data.text || '', imageUrl: data.imageUrl || null, imagePrompt: data.imagePrompt || undefined });
             }
           } else {
             didStream = true;
@@ -1905,6 +1919,7 @@
                 if (pkt.imageUrl) {
                   modelMsg.text = pkt.text || 'إليك الصورة:';
                   modelMsg.imageUrl = pkt.imageUrl;
+                  if (pkt.imagePrompt) modelMsg.imagePrompt = pkt.imagePrompt;
                 }
                 if (pkt.imagePrompt) {
                   pendingImgPrompt = pkt.imagePrompt;
@@ -1929,7 +1944,7 @@
               didStream = false;
               renderMessages(chat.messages, false, true, false);
               var imgUrlS = await generateSmartImage(pendingImgPrompt);
-              chat.messages[chat.messages.length - 1] = { role: 'model', text: 'إليك الصورة:', imageUrl: imgUrlS };
+              chat.messages[chat.messages.length - 1] = { role: 'model', text: 'إليك الصورة:', imageUrl: imgUrlS, imagePrompt: pendingImgPrompt };
             } else if ((!modelMsg.text.trim() && !modelMsg.imageUrl) || !gotDone) {
               didStream = false;
               await fallbackNormalChat(true);
