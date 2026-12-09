@@ -190,32 +190,31 @@ app.get('/.well-known/assetlinks.json', (_, res) => {
 
 app.get('/icon.svg', (_, res) => {
   res.type('image/svg+xml').send(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#000000"/>
+  <rect width="512" height="512" rx="112" fill="#030407"/>
   <defs>
-    <radialGradient id="iceCore" cx="50%" cy="50%" r="48%">
-      <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.28"/>
-      <stop offset="75%" stop-color="#94a3b8" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    <radialGradient id="spAura" cx="50%" cy="50%" r="50%">
+      <stop offset="30%" stop-color="#38bdf8" stop-opacity="0.34"/>
+      <stop offset="68%" stop-color="#6366f1" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#030407" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="chromeA" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="spChrome" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="35%" stop-color="#cbd5e1"/>
-      <stop offset="68%" stop-color="#475569"/>
+      <stop offset="38%" stop-color="#38bdf8"/>
+      <stop offset="72%" stop-color="#818cf8"/>
       <stop offset="100%" stop-color="#e2e8f0"/>
     </linearGradient>
-    <linearGradient id="chromeB" x1="100%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#e2e8f0"/>
-      <stop offset="45%" stop-color="#94a3b8"/>
-      <stop offset="75%" stop-color="#334155"/>
-      <stop offset="100%" stop-color="#ffffff"/>
+    <linearGradient id="spRing2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#64748b" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.9"/>
     </linearGradient>
   </defs>
-  <rect x="28" y="28" width="456" height="456" rx="96" fill="#080a0e" stroke="rgba(255,255,255,0.12)" stroke-width="4"/>
-  <circle cx="256" cy="256" r="190" fill="url(#iceCore)"/>
-  <ellipse cx="256" cy="256" rx="134" ry="98" transform="rotate(-24 256 256)" fill="none" stroke="url(#chromeA)" stroke-width="34"/>
-  <ellipse cx="256" cy="256" rx="134" ry="98" transform="rotate(36 256 256)" fill="none" stroke="url(#chromeB)" stroke-width="30" opacity="0.92"/>
-  <ellipse cx="256" cy="256" rx="134" ry="98" transform="rotate(96 256 256)" fill="none" stroke="url(#chromeA)" stroke-width="24" opacity="0.78"/>
-  <circle cx="256" cy="256" r="76" fill="#05070a" stroke="#7dd3fc" stroke-width="2.5" stroke-opacity="0.45"/>
+  <rect x="24" y="24" width="464" height="464" rx="98" fill="#07090e" stroke="rgba(255,255,255,0.12)" stroke-width="3"/>
+  <circle cx="256" cy="256" r="205" fill="url(#spAura)"/>
+  <ellipse cx="256" cy="256" rx="146" ry="104" transform="rotate(-22 256 256)" fill="none" stroke="url(#spChrome)" stroke-width="26"/>
+  <ellipse cx="256" cy="256" rx="146" ry="104" transform="rotate(38 256 256)" fill="none" stroke="url(#spRing2)" stroke-width="20"/>
+  <circle cx="256" cy="256" r="88" fill="#030407" stroke="url(#spChrome)" stroke-width="4" stroke-opacity="0.75"/>
+  <circle cx="256" cy="256" r="14" fill="#e2e8f0"/>
 </svg>`);
 });
 
@@ -1046,94 +1045,105 @@ app.get('/admin', (_, res) => {
   <title>VOID Console</title>
   <style>
     :root {
-      --bg: #000000;
-      --surface: #090b0f;
-      --card: #101319;
+      --bg: #030407;
+      --surface: rgba(11, 14, 22, 0.86);
+      --card: rgba(17, 22, 34, 0.85);
       --border: rgba(255, 255, 255, 0.10);
-      --ice: #7dd3fc;
-      --silver: #e2e8f0;
+      --ice: #38bdf8;
+      --indigo: #818cf8;
       --green: #10b981;
       --red: #ef4444;
-      --amber: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background: radial-gradient(circle at 50% 0%, rgba(125,211,252,0.08), transparent 46%), var(--bg);
+      background:
+        radial-gradient(circle at 18% 0%, rgba(56,189,248,0.14), transparent 44%),
+        radial-gradient(circle at 85% 15%, rgba(99,102,241,0.12), transparent 46%),
+        var(--bg);
       color: var(--text); min-height: 100dvh; padding: 16px 14px 40px;
     }
-    .wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: rgba(9,11,15,0.9); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 18px; padding: 12px 16px;
+      background: var(--surface); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 20px; padding: 12px 16px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon { width: 28px; height: 28px; border-radius: 8px; }
-    .brand-title { font-size: 1.05rem; font-weight: 900; letter-spacing: 0.6px; }
+    .brand-icon { width: 30px; height: 30px; border-radius: 9px; }
+    .brand-title { font-size: 1.08rem; font-weight: 900; letter-spacing: 0.6px; }
     .brand-badge {
       font-size: 0.68rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
-      background: rgba(125,211,252,0.12); color: var(--ice); border: 1px solid rgba(125,211,252,0.3);
+      background: rgba(56,189,248,0.14); color: var(--ice); border: 1px solid rgba(56,189,248,0.32);
     }
     .top-actions { display: flex; align-items: center; gap: 8px; }
     .pill-btn {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 7px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700;
+      padding: 7px 13px; border-radius: 12px; font-size: 0.78rem; font-weight: 700;
       text-decoration: none; cursor: pointer;
     }
-    .pill-btn.primary { background: #ffffff; color: #000000; border-color: #ffffff; }
+    .pill-btn.primary { background: linear-gradient(135deg, #38bdf8, #818cf8); color: #030407; border: none; font-weight: 800; }
     .tabs {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 5px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 5px;
     }
     .tab-btn {
-      background: transparent; color: var(--muted); border: none; border-radius: 10px;
-      padding: 9px 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: 0.15s;
+      background: transparent; color: var(--muted); border: none; border-radius: 11px;
+      padding: 9px 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: 0.18s;
     }
-    .tab-btn.active { background: var(--card); color: #ffffff; border: 1px solid rgba(255,255,255,0.14); }
+    .tab-btn.active {
+      background: rgba(56,189,248,0.14); color: #ffffff;
+      border: 1px solid rgba(56,189,248,0.32);
+    }
     .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      background: var(--surface); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 22px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
     }
     .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .sec-title { font-size: 0.94rem; font-weight: 800; color: #fff; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .stat {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 10px;
-      text-align: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px 10px;
+      text-align: center; position: relative; overflow: hidden;
     }
-    .stat b { font-size: 1.6rem; font-weight: 900; display: block; color: #fff; }
+    .stat::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--ice), var(--indigo));
+    }
+    .stat b { font-size: 1.65rem; font-weight: 900; display: block; color: #fff; }
     .stat span { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
     .status-row {
-      display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; font-size: 0.82rem;
+      display: flex; align-items: center; justify-content: space-between; padding: 11px 13px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px; font-size: 0.82rem;
     }
-    .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-left: 6px; }
+    .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-left: 7px; box-shadow: 0 0 8px var(--green); }
     .ctrl-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 12px 14px;
     }
     .ctrl-info b { display: block; font-size: 0.86rem; color: #fff; }
     .ctrl-info small { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
     .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; inset: 0; background: #1e2430; border-radius: 999px; transition: 0.2s; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #1e2433; border-radius: 999px; transition: 0.2s; }
     .slider::before {
       content: ''; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px;
       background: #fff; border-radius: 50%; transition: 0.2s;
     }
-    .switch input:checked + .slider { background: var(--green); }
+    .switch input:checked + .slider { background: var(--ice); }
     .switch input:checked + .slider.warn { background: var(--red); }
     .switch input:checked + .slider::before { transform: translateX(20px); }
     input.inp, textarea.inp {
-      width: 100%; background: #050608; border: 1px solid rgba(255,255,255,0.12);
-      color: #fff; border-radius: 12px; padding: 11px 13px; font-size: 0.86rem; outline: none;
+      width: 100%; background: rgba(3,4,7,0.85); border: 1px solid rgba(255,255,255,0.12);
+      color: #fff; border-radius: 13px; padding: 11px 13px; font-size: 0.86rem; outline: none;
     }
     input.inp:focus, textarea.inp:focus { border-color: var(--ice); }
     .btn {
-      background: #ffffff; color: #000000; border: none;
-      border-radius: 12px; padding: 12px 16px; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+      background: linear-gradient(135deg, #38bdf8, #818cf8); color: #030407; border: none;
+      border-radius: 13px; padding: 12px 16px; font-weight: 800; font-size: 0.9rem; cursor: pointer;
     }
     .btn.sec { background: var(--card); color: #fff; border: 1px solid var(--border); padding: 6px 11px; font-size: 0.75rem; font-weight: 700; }
     .u-row {
@@ -1141,18 +1151,18 @@ app.get('/admin', (_, res) => {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px; font-size: 0.82rem;
     }
     .u-av {
-      width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #e2e8f0, #64748b);
-      color: #000; display: flex; align-items: center; justify-content: center; font-weight: 900; overflow: hidden; flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #030407; display: flex; align-items: center; justify-content: center; font-weight: 900; overflow: hidden; flex-shrink: 0;
     }
     .u-av img { width: 100%; height: 100%; object-fit: cover; }
     .tag {
       font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-      background: rgba(125,211,252,0.14); color: var(--ice); border: 1px solid rgba(125,211,252,0.28);
+      background: rgba(56,189,248,0.14); color: var(--ice); border: 1px solid rgba(56,189,248,0.28);
     }
     .tag.guest { background: rgba(148,163,184,0.15); color: #cbd5e1; border-color: rgba(148,163,184,0.25); }
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: #ffffff; color: #000000; font-weight: 800; font-size: 0.84rem;
+      background: linear-gradient(135deg, #38bdf8, #818cf8); color: #030407; font-weight: 800; font-size: 0.84rem;
       padding: 10px 18px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,0.7);
       display: none; z-index: 99;
     }
@@ -1165,11 +1175,11 @@ app.get('/admin', (_, res) => {
       <div class="brand">
         <img src="/icon.svg" class="brand-icon" alt="VOID" />
         <span class="brand-title">VOID Console</span>
-        <span class="brand-badge">OWNER</span>
+        <span class="brand-badge">OWNER // v3.0</span>
       </div>
       <div class="top-actions">
         <button class="pill-btn" id="refreshBtn" type="button">تحديث</button>
-        <a class="pill-btn primary" href="/">العودة للتطبيق</a>
+        <a class="pill-btn primary" href="/">فتح التطبيق</a>
       </div>
     </div>
 
