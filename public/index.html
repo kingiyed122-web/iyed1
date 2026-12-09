@@ -3,2332 +3,523 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
-  <title>APEX AI</title>
+  <meta name="theme-color" content="#040814" />
+  <title>APEX AI - Quantum</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://js.puter.com/v2/"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
-      --bg: #030407;
-      --panel: rgba(10, 13, 21, 0.90);
-      --card: rgba(16, 21, 32, 0.86);
-      --border: rgba(255, 255, 255, 0.10);
+      --bg: #040814; 
+      --panel: rgba(10, 18, 35, 0.65);
+      --card: rgba(16, 28, 54, 0.55);
+      --border: rgba(56, 189, 248, 0.25);
       --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.25);
+      --accent-glow: rgba(56, 189, 248, 0.4);
       --blue: #38bdf8;
-      --cyan: #38bdf8;
-      --orbit-a: #38bdf8;
-      --orbit-b: #818cf8;
+      --cyan: #818cf8;
       --text: #f8fafc;
       --muted: #94a3b8;
-    }
-    [data-theme="indigo"] {
-      --bg: #06070c; --panel: rgba(13, 15, 26, 0.90); --card: rgba(20, 23, 38, 0.86);
-      --border: rgba(129, 140, 248, 0.22); --accent: #818cf8; --accent-glow: rgba(129, 140, 248, 0.30);
-      --blue: #818cf8; --cyan: #a5b4fc; --orbit-a: #818cf8; --orbit-b: #c084fc;
-    }
-    [data-theme="warm"] {
-      --bg: #0d0c0a; --panel: rgba(22, 20, 17, 0.92); --card: rgba(31, 28, 24, 0.88);
-      --border: rgba(251, 146, 60, 0.22); --accent: #fb923c; --accent-glow: rgba(251, 146, 60, 0.26);
-      --blue: #f97316; --cyan: #fdba74; --orbit-a: #fb923c; --orbit-b: #fbbf24;
-    }
-    [data-theme="emerald"] {
-      --bg: #040806; --panel: rgba(9, 16, 13, 0.90); --card: rgba(14, 24, 19, 0.86);
-      --border: rgba(16, 185, 129, 0.24); --accent: #10b981; --accent-glow: rgba(16, 185, 129, 0.30);
-      --blue: #10b981; --cyan: #34d399; --orbit-a: #10b981; --orbit-b: #6ee7b7;
-    }
-    [data-theme="gold"] {
-      --bg: #070604; --panel: rgba(16, 14, 10, 0.92); --card: rgba(25, 21, 14, 0.88);
-      --border: rgba(245, 158, 11, 0.25); --accent: #f59e0b; --accent-glow: rgba(245, 158, 11, 0.30);
-      --blue: #f59e0b; --cyan: #fcd34d; --orbit-a: #fbbf24; --orbit-b: #f59e0b;
-    }
-    [data-theme="oled"] {
-      --bg: #000000; --panel: rgba(10, 10, 12, 0.94); --card: rgba(18, 18, 22, 0.90);
-      --border: rgba(255, 255, 255, 0.12); --accent: #ffffff; --accent-glow: rgba(255, 255, 255, 0.16);
-      --blue: #ffffff; --cyan: #e2e8f0; --orbit-a: #ffffff; --orbit-b: #94a3b8;
+      --glass-blur: blur(16px);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
       height: 100dvh; background: var(--bg); color: var(--text);
       display: flex; flex-direction: column; overflow: hidden;
+      background-image: radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.08), transparent 25%), radial-gradient(circle at 85% 30%, rgba(129, 140, 248, 0.08), transparent 25%);
     }
-    svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; display: block; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+    
+    .glass { background: var(--card); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--border); box-shadow: 0 8px 32px 0 rgba(0,0,0,0.3); }
+    
+    /* Header */
+    header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--panel); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-bottom: 1px solid var(--border); z-index: 10; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.1rem; color: #fff; }
+    .brand img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .menu-btn { background: none; border: none; color: var(--text); cursor: pointer; padding: 8px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .menu-btn:active { background: rgba(255,255,255,0.1); }
+    .menu-btn svg { width: 24px; height: 24px; }
 
-    /* Auth / Login Screen */
-    .auth-screen {
-      position: fixed; inset: 0; z-index: 100;
-      background:
-        radial-gradient(circle at 50% 18%, var(--accent-glow), transparent 52%),
-        radial-gradient(circle at 80% 85%, rgba(99, 102, 241, 0.12), transparent 50%),
-        var(--bg);
-      display: flex; align-items: center; justify-content: center;
-      padding: calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
-    }
-    .auth-screen.hidden { display: none !important; }
-    .auth-card {
-      width: 100%; max-width: 380px;
-      background: var(--panel); backdrop-filter: blur(22px);
-      border: 1px solid var(--border);
-      border-radius: 28px; padding: 30px 22px 24px;
-      box-shadow: 0 28px 80px rgba(0,0,0,0.92);
-      display: flex; flex-direction: column; gap: 12px; text-align: center;
-      animation: msgFadeIn 0.28s ease;
-    }
-    .auth-logo { width: 92px; height: 92px; margin: 0 auto 4px; display: flex; align-items: center; justify-content: center; }
-    .auth-title { font-size: 1.85rem; font-weight: 900; letter-spacing: 1.6px; color: #ffffff; }
-    .auth-sub { font-size: 0.85rem; color: var(--muted); line-height: 1.55; margin-bottom: 4px; }
-    .sso-google {
-      width: 100%; padding: 13px 16px; border-radius: 999px;
-      background: #ffffff; color: #090b0f; border: none;
-      font-size: 0.92rem; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      transition: transform 0.15s;
-    }
-    .sso-google:active { transform: scale(0.98); }
-    .sso-google svg { width: 20px; height: 20px; }
-    .auth-guest {
-      width: 100%; padding: 12px 16px; border-radius: 999px;
-      background: rgba(255,255,255,0.04); color: var(--text); border: 1px solid var(--border);
-      font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.18s;
-    }
-    .auth-guest:hover { background: var(--card); }
-    .saved-acc-box { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; text-align: right; }
-    .saved-acc-btn {
-      display: flex; align-items: center; gap: 10px; width: 100%;
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-      border-radius: 14px; padding: 8px 11px; color: var(--text); cursor: pointer; font-size: 0.82rem;
-    }
-    .saved-acc-btn img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
-    .auth-foot { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
-    .auth-foot a { color: var(--cyan); text-decoration: none; }
-
-    /* Topbar */
-    .topbar {
-      flex-shrink: 0;
-      min-height: calc(54px + env(safe-area-inset-top));
-      padding: env(safe-area-inset-top) 14px 0;
-      display: flex; align-items: center; justify-content: space-between;
-      position: relative; background: var(--panel); backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border); z-index: 30;
-    }
-    .icon-plain {
-      background: transparent; border: none; color: var(--text);
-      width: 38px; height: 38px; border-radius: 12px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; transition: background 0.18s;
-    }
-    .icon-plain:hover { background: var(--card); }
-    .top-spacer { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; }
-    .mode-trigger {
-      display: flex; align-items: center; gap: 7px;
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 14px; border-radius: 999px; font-size: 0.88rem;
-      font-weight: 800; letter-spacing: 0.5px; cursor: pointer;
-    }
-    .mode-menu {
-      position: absolute; top: calc(54px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-      width: 272px; background: var(--panel); backdrop-filter: blur(20px);
-      border: 1px solid var(--border); border-radius: 18px;
-      padding: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.92);
-      display: none; flex-direction: column; gap: 4px; z-index: 50;
-    }
-    .mode-menu.open { display: flex; animation: msgFadeIn 0.16s ease; }
-    .mode-opt {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px; border-radius: 12px; border: none; background: transparent;
-      color: var(--text); text-align: right; cursor: pointer; width: 100%;
-    }
-    .mode-opt:hover, .mode-opt.active { background: rgba(255, 255, 255, 0.07); }
-    .mode-opt-title { font-size: 0.87rem; font-weight: 700; display: block; }
-    .mode-opt-sub { font-size: 0.73rem; color: var(--muted); display: block; margin-top: 2px; }
-    .mode-check { color: var(--cyan); font-weight: 900; font-size: 0.9rem; }
-
-    .net-banner {
-      display: none; text-align: center; font-size: 0.78rem; padding: 6px 12px;
-      background: rgba(239, 68, 68, 0.16); color: #fca5a5;
-      border-bottom: 1px solid rgba(239, 68, 68, 0.25); flex-shrink: 0;
-    }
-    .net-banner.show { display: block; }
-    .net-banner.warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.25); }
-
-    .nb-active-bar {
-      display: none; align-items: center; justify-content: space-between;
-      padding: 6px 14px; background: rgba(56, 189, 248, 0.10);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.24);
-      font-size: 0.78rem; color: var(--cyan); flex-shrink: 0;
-    }
-    .nb-active-bar.show { display: flex; }
-    .nb-exit { background: transparent; border: none; color: #fca5a5; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
-
-    /* Quantum Sidebar Drawer */
-    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(5px); z-index: 44; display: none; }
-    .drawer-backdrop.open { display: block; }
-    .drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; width: 306px; max-width: 86vw;
-      background: var(--panel); backdrop-filter: blur(22px);
-      border-left: 1px solid var(--border);
-      padding: calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
-      transform: translateX(100%); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 45; display: flex; flex-direction: column; gap: 8px;
-    }
-    .drawer.open { transform: translateX(0); }
-    .drawer-top { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 6px; flex-shrink: 0; }
-    .drawer-brand-wrap { display: flex; align-items: center; gap: 9px; }
-    .drawer-brand { font-size: 1.1rem; font-weight: 900; color: #fff; letter-spacing: 0.8px; }
-    .drawer-top-btns { display: flex; align-items: center; gap: 2px; }
-
-    .drawer-profile-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 10px 12px; flex-shrink: 0; cursor: pointer;
-    }
-    .drawer-user { display: flex; align-items: center; gap: 10px; overflow: hidden; }
-    .user-avatar {
-      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
-      background: linear-gradient(135deg, var(--orbit-a), var(--orbit-b));
-      color: #030407; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 0.92rem;
-    }
-    .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .user-meta { overflow: hidden; }
-    .user-name { font-size: 0.86rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .user-status { font-size: 0.68rem; font-weight: 700; color: var(--cyan); letter-spacing: 0.5px; margin-top: 2px; }
-
-    .new-chat-glow {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; padding: 10px 14px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid var(--accent);
-      box-shadow: 0 0 18px var(--accent-glow);
-      color: #ffffff; font-size: 0.88rem; font-weight: 800;
-      cursor: pointer; flex-shrink: 0; transition: all 0.18s;
-    }
-    .new-chat-glow svg { width: 17px; height: 17px; color: var(--cyan); }
-
-    .drawer-search-box { display: none; flex-shrink: 0; }
-    .drawer-search-box.open { display: block; }
-    .drawer-search-input {
-      width: 100%; background: rgba(0,0,0,0.45); border: 1px solid var(--border);
-      color: var(--text); padding: 9px 12px; border-radius: 12px; font-size: 0.84rem; outline: none;
-    }
-    .drawer-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; scrollbar-width: none; }
-    .d-menu-item {
-      display: flex; align-items: center; gap: 12px;
-      width: 100%; background: transparent; border: none; color: #e2e8f0;
-      padding: 9px 10px; border-radius: 12px; font-size: 0.87rem; font-weight: 600;
-      cursor: pointer; text-align: right; transition: background 0.15s;
-    }
-    .d-menu-item:hover { background: rgba(255,255,255,0.06); }
-    .d-menu-item svg { width: 18px; height: 18px; color: var(--muted); flex-shrink: 0; }
-    .d-sec-title {
-      font-size: 0.72rem; color: var(--muted); font-weight: 800; letter-spacing: 0.6px;
-      padding: 12px 10px 4px; display: flex; align-items: center; justify-content: space-between;
-    }
-    .hist-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 9px 12px; border-radius: 12px; background: transparent;
-      font-size: 0.84rem; cursor: pointer; color: #cbd5e1; transition: background 0.15s;
-    }
-    .hist-item:hover { background: rgba(255, 255, 255, 0.05); }
-    .hist-item.active { background: var(--card); color: #fff; font-weight: 700; border: 1px solid var(--border); }
-    .hist-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 195px; }
-    .hist-del { color: var(--muted); font-size: 0.8rem; padding: 2px 6px; border-radius: 50%; }
-    .hist-del:hover { color: #f87171; background: rgba(248, 113, 113, 0.15); }
-    .drawer-foot {
-      flex-shrink: 0; padding-top: 10px; margin-top: 2px;
-      border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-    }
-    .foot-btn {
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      background: var(--card); border: 1px solid var(--border);
-      color: #e2e8f0; padding: 8px 10px; border-radius: 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-    }
-    .foot-btn.logout {
-      grid-column: 1 / -1; background: rgba(239, 68, 68, 0.09);
-      border-color: rgba(239, 68, 68, 0.25); color: #fca5a5;
-    }
-
-    /* Main Chat Area */
-    .main-view {
-      flex: 1; overflow-y: auto; padding: 14px 14px 14px;
-      scroll-padding-top: 16px; display: flex; flex-direction: column; gap: 16px;
-      background: radial-gradient(circle at 50% 15%, var(--accent-glow), transparent 48%), var(--bg);
-    }
-    .hidden { display: none !important; }
-    .welcome { margin: auto; max-width: 400px; width: 100%; text-align: center; animation: msgFadeIn 0.3s ease; padding: 6px 4px; }
-    .orbit-wrap { width: 116px; height: 116px; margin: 4px auto 10px; position: relative; display: flex; align-items: center; justify-content: center; }
-    .orbit-svg { width: 116px; height: 116px; overflow: visible; filter: drop-shadow(0 0 22px var(--accent-glow)); }
-    .orbit-ring-1 { transform-origin: 50% 50%; animation: orbitSpin 16s linear infinite; }
-    .orbit-ring-2 { transform-origin: 50% 50%; animation: orbitSpinRev 22s linear infinite; }
-    @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes orbitSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-    .welcome h1 { font-size: 1.75rem; font-weight: 900; letter-spacing: 1.4px; margin-bottom: 4px; color: #ffffff; }
-    .welcome-ver { font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, monospace; letter-spacing: 1px; margin-bottom: 8px; }
-    .status-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.8px;
-      padding: 3px 10px; border-radius: 999px; margin-bottom: 18px;
-      background: var(--card); border: 1px solid var(--border); color: #e2e8f0;
-    }
-    .status-pill i { width: 6px; height: 6px; border-radius: 50%; background: #10b981; display: inline-block; box-shadow: 0 0 8px #10b981; }
-    .sug-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; text-align: right; }
-    .sug-card {
-      background: var(--card); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 18px;
-      padding: 13px 12px; font-size: 0.82rem; color: #e2e8f0;
-      cursor: pointer; display: flex; flex-direction: column; gap: 7px; transition: border-color 0.18s;
-    }
-    .sug-card:hover { border-color: var(--accent); }
-    .sug-card svg { color: var(--cyan); width: 17px; height: 17px; }
-
-    /* Chat Bubbles */
-    @keyframes msgFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .msg-row { display: flex; flex-direction: column; gap: 6px; animation: msgFadeIn 0.2s ease; }
-    .msg-row.user { align-items: flex-start; }
-    .msg-row.model { align-items: stretch; }
-    .bubble { padding: 12px 16px; border-radius: 18px; line-height: 1.8; font-size: 0.94rem; max-width: 90%; word-wrap: break-word; }
-    .bubble h3 { font-size: 1.02rem; margin: 12px 0 5px; color: #ffffff; font-weight: 700; }
-    .bubble strong { color: #ffffff; font-weight: 700; }
-    .bubble .bullet-line { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
-    .bubble .bullet-dot { color: var(--cyan); font-weight: 900; flex-shrink: 0; }
-    .bubble code.inline-code {
-      background: rgba(0,0,0,0.45); border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px;
-      font-size: 0.84rem; direction: ltr; unicode-bidi: embed; color: var(--cyan);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .msg-row.user .bubble {
-      background: var(--card); border: 1px solid var(--border);
-      border-bottom-right-radius: 6px; color: #f8fafc;
-    }
-    .msg-row.model .bubble {
-      background: rgba(11, 14, 22, 0.72); border: 1px solid var(--border);
-      padding: 14px 16px; max-width: 100%; border-radius: 18px;
-    }
-
-    .msg-media {
-      max-width: 340px; width: 100%; border-radius: 16px; margin-top: 10px;
-      display: block; border: 1px solid var(--border); cursor: zoom-in;
-    }
-    .chart-wrap {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; margin-top: 10px; max-width: 440px;
-    }
-
-    .thinking-wrap { display: flex; align-items: center; gap: 14px; padding: 8px 4px; }
-    .thinking-checklist { width: 22px; height: 22px; color: var(--cyan); flex-shrink: 0; }
-    .typing-dots { display: inline-flex; align-items: center; gap: 6px; height: 20px; }
-    .typing-dots span {
-      width: 6px; height: 6px; border-radius: 50%; background: var(--cyan);
-      animation: nexusBounce 1.25s infinite ease-in-out both;
-    }
-    .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
-    .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
-    .typing-dots span:nth-child(3) { animation-delay: 0s; }
-    @keyframes nexusBounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; } 40% { transform: scale(1.15); opacity: 1; } }
-
-    .msg-actions { display: flex; align-items: center; gap: 6px; padding: 2px 4px; }
-    .act-icon {
-      background: transparent; border: none; color: var(--muted);
-      width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center;
-      text-decoration: none; transition: background 0.15s, color 0.15s;
-    }
-    .act-icon:hover { background: var(--card); color: var(--text); }
-    .act-icon.report:hover { color: #f87171; }
-    .act-icon svg { width: 16px; height: 16px; }
-
-    .code-block {
-      margin: 10px 0; border-radius: 14px; overflow: hidden;
-      background: #040508; border: 1px solid var(--border); direction: ltr; text-align: left;
-    }
-    .code-head {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 10px; background: var(--card); font-size: 0.74rem; color: var(--muted);
-    }
-    .code-btns { display: flex; gap: 6px; }
-    .code-btn {
-      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text);
-      padding: 3px 9px; border-radius: 7px; font-size: 0.72rem; cursor: pointer;
-    }
-    .code-block pre { padding: 12px; overflow-x: auto; font-size: 0.82rem; color: #e2e8f0; }
-
-    /* Floating Capsule Input Dock */
-    .composer-wrap {
-      flex-shrink: 0; background: transparent;
-      padding: 6px 12px calc(10px + env(safe-area-inset-bottom));
-      display: flex; flex-direction: column; gap: 7px;
-    }
-    .quick-bar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-    .q-chip {
-      background: var(--card); border: 1px solid var(--border); color: #cbd5e1;
-      padding: 5px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
-      white-space: nowrap; cursor: pointer; flex-shrink: 0;
-    }
-    .q-chip:hover { border-color: var(--accent); color: #fff; }
-    .composer {
-      background: var(--panel); backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 26px; padding: 9px 12px 9px 10px;
-      display: flex; flex-direction: column; gap: 6px;
-      box-shadow: 0 10px 34px rgba(0,0,0,0.72);
-    }
-    .preview-bar { display: none; align-items: center; gap: 10px; padding: 6px 8px; background: rgba(255,255,255,0.04); border-radius: 12px; font-size: 0.78rem; }
-    .preview-bar.show { display: flex; }
-    .preview-img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
-    .remove-img { margin-right: auto; background: transparent; border: none; color: #f87171; cursor: pointer; font-size: 0.76rem; }
-    .msg-input {
-      width: 100%; background: transparent; border: none; color: var(--text);
-      font-size: 0.96rem; resize: none; outline: none; max-height: 110px; line-height: 1.5; padding: 2px 4px;
-    }
-    .composer-bottom { display: flex; align-items: center; justify-content: space-between; }
-    .composer-left { display: flex; align-items: center; gap: 6px; }
-    .mic-btn {
-      width: 36px; height: 36px; border-radius: 50%; border: none;
-      background: transparent; color: var(--muted);
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .mic-btn.recording { color: #f87171; background: rgba(248, 113, 113, 0.14); }
-    .send-circle {
-      width: 36px; height: 36px; border-radius: 50%; border: none;
-      background: linear-gradient(135deg, var(--orbit-a), var(--orbit-b)); color: #030407;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-      transition: opacity 0.2s, transform 0.15s;
-    }
-    .send-circle:active { transform: scale(0.94); }
-    .send-circle:disabled { opacity: 0.4; cursor: wait; }
-    .ai-disclaimer { font-size: 0.68rem; color: var(--muted); text-align: center; }
-    .ai-disclaimer a { color: var(--cyan); text-decoration: none; }
-
-    /* Futuristic Quantum Notebooks Overlay */
-    .nb-screen {
-      position: fixed; inset: 0; z-index: 70;
-      background: radial-gradient(circle at 50% 10%, var(--accent-glow), transparent 50%), var(--bg);
-      display: none; flex-direction: column;
-      padding: calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
-      overflow-y: auto;
-    }
-    .nb-screen.open { display: flex; animation: msgFadeIn 0.2s ease; }
-    .nb-topbar { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
-    .nb-intro {
-      margin: auto; max-width: 420px; width: 100%; text-align: center;
-      display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 0;
-    }
-    .nb-intro-icon { width: 52px; height: 52px; color: var(--cyan); }
-    .nb-intro h2 { font-size: 1.75rem; font-weight: 800; line-height: 1.35; color: #fff; }
-    .nb-intro-sub { font-size: 0.92rem; color: var(--muted); font-weight: 600; }
-    .nb-features { width: 100%; display: flex; flex-direction: column; gap: 12px; margin: 6px 0; text-align: right; }
-    .nb-feat-row {
-      display: flex; align-items: center; gap: 14px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px;
-    }
-    .nb-feat-circle {
-      width: 40px; height: 40px; border-radius: 12px; background: rgba(56,189,248,0.12);
-      border: 1px solid rgba(56,189,248,0.28);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--cyan);
-    }
-    .nb-feat-text { font-size: 0.9rem; color: #e5e7eb; font-weight: 600; }
-    .nb-start-btn {
-      background: linear-gradient(135deg, var(--orbit-a), var(--orbit-b)); color: #030407; border: none; border-radius: 999px;
-      padding: 13px 30px; font-size: 0.96rem; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 8px;
-    }
-    .nb-editor { max-width: 560px; width: 100%; margin: 16px auto; display: flex; flex-direction: column; gap: 12px; }
-
-    /* Visual Theme Picker Grid Cards */
-    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .theme-card {
-      background: #080a0f; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px;
-      padding: 10px; text-align: right; cursor: pointer; display: flex; flex-direction: column; gap: 8px;
-      transition: transform 0.14s, border-color 0.16s;
-    }
-    .theme-card:active { transform: scale(0.97); }
-    .theme-card.active { border-color: var(--cyan); box-shadow: 0 0 18px var(--accent-glow); }
-    .theme-mini {
-      height: 54px; border-radius: 10px; padding: 7px; display: flex; flex-direction: column;
-      justify-content: space-between; border: 1px solid rgba(255,255,255,0.08);
-    }
-    .theme-mini-b1 { width: 65%; height: 10px; border-radius: 999px; align-self: flex-start; opacity: 0.85; }
-    .theme-mini-b2 { width: 82%; height: 12px; border-radius: 999px; align-self: flex-end; background: rgba(255,255,255,0.12); }
-    .theme-card-name { font-size: 0.8rem; font-weight: 800; color: #fff; }
-    .theme-card-sub { font-size: 0.68rem; color: var(--muted); }
-
-    /* Account Switcher List */
-    .acc-list { display: flex; flex-direction: column; gap: 7px; }
-    .acc-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 9px 11px; cursor: pointer; color: #fff; text-align: right; width: 100%;
-    }
-    .acc-item.active { border-color: var(--cyan); }
-    .acc-av {
-      width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--orbit-a), var(--orbit-b)); color: #030407;
-      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.82rem;
-    }
-    .acc-av img { width: 100%; height: 100%; object-fit: cover; }
-
-    /* Modals */
-    .modal {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 680px; background: var(--panel);
-      border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
-      max-height: 85dvh; display: flex; flex-direction: column;
-    }
-    .modal-box.small { max-width: 420px; }
-    .modal-head {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.9rem; font-weight: 700; flex-shrink: 0;
-    }
-    .modal-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .modal-frame { width: 100%; height: 380px; background: #fff; border: none; }
-    .report-opt {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 10px; text-align: right; font-size: 0.84rem; cursor: pointer;
-    }
-    .report-opt.active { border-color: #f87171; background: rgba(248, 113, 113, 0.12); }
-    .field-box {
-      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      border-radius: 12px; padding: 11px 12px; font-size: 0.88rem; resize: none; outline: none;
-    }
-    .btn-primary {
-      background: var(--blue); color: #fff; border: none; border-radius: 12px;
-      padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
-    }
-    .btn-danger {
-      background: #dc2626; color: #fff; border: none; border-radius: 12px;
-      padding: 11px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
-    }
-    .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .gallery-card { background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
-    .gallery-card img { width: 100%; height: 140px; object-fit: cover; display: block; cursor: zoom-in; }
+    /* Welcome Screen */
+    #welcomeScreen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; gap: 24px; }
+    .hero-title { font-size: 2rem; font-weight: 900; background: linear-gradient(135deg, var(--blue), var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+    .hero-subtitle { color: var(--muted); font-size: 0.95rem; line-height: 1.6; max-width: 300px; }
+    .login-btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 24px; border-radius: 99px; background: #fff; color: #000; font-weight: 800; border: none; cursor: pointer; width: 100%; max-width: 280px; box-shadow: 0 4px 20px rgba(255,255,255,0.2); transition: 0.2s; }
+    .login-btn:active { transform: scale(0.98); }
+    .guest-btn { background: transparent; color: var(--text); border: 1px solid var(--border); box-shadow: none; }
+    
+    /* Chat Container */
+    #chatScreen { flex: 1; display: none; flex-direction: column; position: relative; }
+    #chatArea { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
+    
+    /* Message Bubbles */
+    .msg { display: flex; flex-direction: column; max-width: 88%; }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.ai { align-self: flex-start; align-items: flex-start; }
+    .msg-content { padding: 12px 16px; border-radius: 18px; font-size: 0.95rem; line-height: 1.6; word-wrap: break-word; }
+    .msg.user .msg-content { background: var(--accent); color: #000; border-bottom-left-radius: 4px; box-shadow: 0 4px 15px var(--accent-glow); }
+    .msg.ai .msg-content { background: var(--card); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--border); border-bottom-right-radius: 4px; color: var(--text); }
+    .msg-actions { display: flex; gap: 12px; margin-top: 6px; opacity: 0.7; padding: 0 4px; }
+    .msg-actions button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.75rem; display: flex; align-items: center; gap: 4px; }
+    .msg-actions button:active { color: var(--accent); }
+    
+    /* Chat Input */
+    .input-area { padding: 12px 16px 20px; background: linear-gradient(to top, var(--bg) 50%, transparent); display: flex; flex-direction: column; gap: 10px; }
+    .input-box { display: flex; align-items: flex-end; gap: 8px; background: var(--card); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--border); border-radius: 24px; padding: 8px 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+    .input-box textarea { flex: 1; background: transparent; border: none; color: var(--text); resize: none; padding: 10px 4px; font-size: 0.95rem; outline: none; max-height: 120px; }
+    .input-box textarea::placeholder { color: var(--muted); }
+    .send-btn { background: var(--accent); color: #000; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; box-shadow: 0 0 15px var(--accent-glow); transition: 0.2s; flex-shrink: 0; }
+    .send-btn:active { transform: scale(0.92); }
+    .send-btn svg { width: 20px; height: 20px; }
+    .icon-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .icon-btn svg { width: 22px; height: 22px; }
+    
+    /* Suggestions */
+    .suggestions { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .suggestions::-webkit-scrollbar { display: none; }
+    .chip { background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 8px 16px; border-radius: 99px; font-size: 0.8rem; white-space: nowrap; cursor: pointer; }
+    .chip:active { background: var(--accent); color: #000; }
+    
+    /* Code Blocks */
+    pre { background: #0d1117; padding: 12px; border-radius: 12px; overflow-x: auto; border: 1px solid #30363d; margin: 10px 0; direction: ltr; text-align: left; }
+    code { font-family: monospace; font-size: 0.85rem; color: #e6edf3; }
   </style>
 </head>
-<body>
-  <div class="auth-screen hidden" id="authScreen">
-    <div class="auth-card">
-      <div class="auth-logo">
-        <svg class="orbit-svg" viewBox="0 0 120 120">
-          <defs>
-            <radialGradient id="authIce" cx="50%" cy="50%" r="48%">
-              <stop offset="35%" stop-color="#7dd3fc" stop-opacity="0.32"/>
-              <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="authChrA" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="40%" stop-color="#cbd5e1"/>
-              <stop offset="72%" stop-color="#475569"/>
-              <stop offset="100%" stop-color="#f1f5f9"/>
-            </linearGradient>
-            <linearGradient id="authChrB" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#e2e8f0"/>
-              <stop offset="50%" stop-color="#94a3b8"/>
-              <stop offset="100%" stop-color="#ffffff"/>
-            </linearGradient>
-          </defs>
-          <circle cx="60" cy="60" r="46" fill="url(#authIce)"/>
-          <ellipse class="orbit-ring-1" cx="60" cy="60" rx="34" ry="25" transform="rotate(-24 60 60)" stroke="url(#authChrA)" stroke-width="8.5"/>
-          <ellipse class="orbit-ring-2" cx="60" cy="60" rx="34" ry="25" transform="rotate(36 60 60)" stroke="url(#authChrB)" stroke-width="7.5" opacity="0.92"/>
-          <ellipse cx="60" cy="60" rx="34" ry="25" transform="rotate(96 60 60)" stroke="url(#authChrA)" stroke-width="6" opacity="0.78"/>
-          <circle cx="60" cy="60" r="18" fill="#05070a" stroke="#7dd3fc" stroke-width="1.2" stroke-opacity="0.5"/>
-        </svg>
-      </div>
-      <div class="auth-title">APEX AI</div>
-      <p class="auth-sub">Your all-in-one AI assistant for analysis, coding, charts, and image generation</p>
-
-      <button class="sso-google" id="googleSignInBtn" type="button">
-        <svg viewBox="0 0 48 48" style="stroke:none;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-        <span>Continue with Google</span>
-      </button>
-
-      <button class="auth-guest" id="authGuestBtn" type="button">Continue as Guest</button>
-      <div class="saved-acc-box" id="authSavedAccounts"></div>
-      <div id="authMsg" style="display:none;font-size:0.78rem;color:#fca5a5;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);padding:8px 10px;border-radius:12px;line-height:1.5;"></div>
-      <div class="auth-foot"><a href="/privacy" target="_blank">Privacy Policy</a></div>
-    </div>
+<body><!-- شاشة الترحيب وتسجيل الدخول -->
+<div id="welcomeScreen">
+  <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--cyan)); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 40px var(--accent-glow); margin-bottom: 10px;">
+    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#040814" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
   </div>
-
-  <header class="topbar">
-    <button class="icon-plain" id="historyBtn" title="القائمة">
-      <svg viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg>
+  <div>
+    <h1 class="hero-title">APEX AI</h1>
+    <p class="hero-subtitle">مساعدك الذكي للتحليل، البرمجة، الإبداع، وتوليد الصور. جاهز للانطلاق؟</p>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 280px;">
+    <button class="login-btn" id="googleLoginBtn">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      الدخول بحساب Google
     </button>
-
-    <button class="mode-trigger" id="modeTrigger">
-      <span id="modeLabel">APEX AI</span>
-      <svg style="width:16px;height:16px;color:var(--muted)" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    <button class="login-btn guest-btn" id="guestLoginBtn">
+      الدخول كزائر
     </button>
+  </div>
+  <p style="font-size: 0.75rem; color: var(--muted); margin-top: 20px;">باستخدامك للتطبيق، أنت توافق على <a href="/privacy" style="color: var(--accent); text-decoration: none;">سياسة الخصوصية</a>.</p>
+</div>
 
-    <div class="top-spacer"></div>
-
-    <div class="mode-menu" id="modeMenu">
-      <button class="mode-opt active" data-mode="daily" data-label="APEX AI" data-sys="">
-        <div>
-          <span class="mode-opt-title">الوضع الشامل</span>
-          <span class="mode-opt-sub">سريع، ذكي، ومباشر</span>
-        </div>
-        <span class="mode-check">✓</span>
-      </button>
-      <button class="mode-opt" data-mode="multi" data-label="APEX عقول" data-sys="أنت APEX AI في وضع العقول المتعددة. ناقش كل طلب من 3 زوايا واضحة: 1) رأي الخبير التقني، 2) رأي الناقد الصريح (المخاطر)، 3) الخطة النهائية الأفضل.">
-        <div>
-          <span class="mode-opt-title">العقول المتعددة</span>
-          <span class="mode-opt-sub">رأي الخبير + الناقد + الخطة</span>
-        </div>
-        <span class="mode-check"></span>
-      </button>
-      <button class="mode-opt" data-mode="deep" data-label="APEX أعمق" data-sys="أنت APEX AI في وضع التحليل العميق. فكّر خطوة بخطوة وقدم إجابات عميقة ومفصلة.">
-        <div>
-          <span class="mode-opt-title">تحليل أعمق</span>
-          <span class="mode-opt-sub">تفكير منطقي وتحليل مفصل</span>
-        </div>
-        <span class="mode-check"></span>
-      </button>
-      <button class="mode-opt" data-mode="code" data-label="APEX مبرمج" data-sys="أنت APEX AI في وضع الهندسة البرمجية. اكتب أكواداً نظيفة، افحص الثغرات، وقدّم حلولاً قابلة للتشغيل.">
-        <div>
-          <span class="mode-opt-title">خبير برمجة</span>
-          <span class="mode-opt-sub">بناء، فحص ثغرات، وتشغيل</span>
-        </div>
-        <span class="mode-check"></span>
-      </button>
+<!-- شاشة الدردشة الرئيسية -->
+<div id="chatScreen">
+  <header>
+    <button class="menu-btn" id="openDrawerBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+    </button>
+    <div class="brand">
+      <img src="/icon.svg" alt="APEX" />
+      <span>APEX AI</span>
     </div>
+    <div style="width: 40px;"></div> <!-- Spacer for symmetry -->
   </header>
 
-  <div class="net-banner" id="netBanner"></div>
-  <div class="nb-active-bar" id="nbActiveBar">
-    <span id="nbActiveLabel">دفتر: ...</span>
-    <button class="nb-exit" id="nbExitBtn" type="button">إغلاق الدفتر</button>
+  <div id="chatArea">
+    <!-- Welcome Message from AI -->
+    <div class="msg ai" style="margin-top: 20px;">
+      <div class="msg-content">
+        مرحباً بك! أنا APEX AI. كيف يمكنني مساعدتك اليوم في البرمجة، التحليل، أو الإبداع؟
+      </div>
+    </div>
   </div>
 
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="drawer" id="drawer">
-    <div class="drawer-top">
-      <div class="drawer-brand-wrap">
-        <img src="/icon.svg" alt="VOID" style="width:24px;height:24px;border-radius:6px;" />
-        <span class="drawer-brand">APEX AI</span>
-      </div>
-      <div class="drawer-top-btns">
-        <button class="icon-plain" id="drawerSearchToggle" title="بحث">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </button>
-        <button class="icon-plain" id="drawerCloseBtn" title="إغلاق">
-          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
+  <div class="input-area">
+    <div class="suggestions" id="suggestionsBox">
+      <button class="chip" onclick="fillInput('اكتب لي كود بايثون لسحب البيانات')">🐍 كود بايثون</button>
+      <button class="chip" onclick="fillInput('حلل لي هذا المشروع وكيف أربح منه')">📊 تحليل مشروع</button>
+      <button class="chip" onclick="fillInput('ارسم لي صورة لمدينة مستقبلية')">🎨 توليد صورة</button>
+      <button class="chip" onclick="fillInput('مرحبا، كيف حالك؟')">👋 مرحباً</button>
     </div>
-
-    <div class="drawer-profile-card">
-      <div class="drawer-user">
-        <div class="user-avatar" id="userAvatar">V</div>
-        <div class="user-meta">
-          <div class="user-name" id="userName">زائر</div>
-          <div class="user-status" id="userStatusTag">LOCAL // GUEST</div>
-        </div>
-      </div>
-      <button class="icon-plain" id="settingsBtn" title="إعدادات الحساب">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <div class="input-box">
+      <button class="icon-btn" id="attachBtn" title="إرفاق ملف">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+      </button>
+      <textarea id="chatInput" placeholder="اسأل APEX AI..." rows="1"></textarea>
+      <button class="icon-btn" id="micBtn" title="تسجيل صوتي">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+      </button>
+      <button class="send-btn" id="sendBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
       </button>
     </div>
+  </div>
+</div><!-- القائمة الجانبية (Drawer) -->
+<div id="drawerOverlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 90; display: none; opacity: 0; transition: opacity 0.3s;"></div>
 
-    <button class="new-chat-glow" id="newChatBtn" type="button">
-      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      <span>محادثة جديدة</span>
+<div id="drawer" style="position: fixed; top: 0; right: -320px; width: 300px; height: 100dvh; background: var(--panel); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-left: 1px solid var(--border); z-index: 100; transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column;">
+  
+  <!-- User Profile -->
+  <div style="padding: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div id="userAvatar" style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--cyan)); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #040814; font-size: 1.1rem; overflow: hidden;">
+        U
+      </div>
+      <div>
+        <div id="userName" style="font-weight: 800; font-size: 0.95rem; color: #fff;">المستخدم</div>
+        <div id="userEmail" style="font-size: 0.75rem; color: var(--muted);">guest@apex.ai</div>
+      </div>
+    </div>
+    <button id="closeDrawerBtn" style="background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px;">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  </div>
+
+  <!-- Drawer Content -->
+  <div style="flex: 1; overflow-y: auto; padding: 12px;">
+    
+    <button class="new-chat-btn" onclick="startNewChat()" style="width: 100%; padding: 12px; border-radius: 12px; background: rgba(56, 189, 248, 0.1); border: 1px solid var(--accent); color: var(--accent); font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px; cursor: pointer;">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      محادثة جديدة
     </button>
 
-    <div class="drawer-search-box" id="drawerSearchBox">
-      <input class="drawer-search-input" id="drawerSearchInput" type="text" placeholder="ابحث في المحادثات..." />
-    </div>
-
-    <div class="drawer-scroll">
-      <div class="d-sec-title"><span>الأدوات والذاكرة</span></div>
-      <button class="d-menu-item" id="libraryBtn" type="button">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-        <span>المكتبة</span>
-      </button>
-      <button class="d-menu-item" id="galleryBtn" type="button">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-        <span>الصور</span>
-      </button>
-      <button class="d-menu-item" id="memoryNavBtn" type="button">
-        <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.2 5.9V17a2 2 0 0 1-2 2h-3.6a2 2 0 0 1-2-2v-2.1C6.3 13.7 5 11.5 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="22" x2="15" y2="22"/></svg>
-        <span>الذاكرة المخصّصة</span>
-      </button>
-      <button class="d-menu-item" id="customBtn" type="button">
-        <svg viewBox="0 0 24 24"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
-        <span>تخصيص</span>
-      </button>
-      <button class="d-menu-item" id="exportNavBtn" type="button">
-        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span>تصدير المحادثة</span>
-      </button>
-
-      <div class="d-sec-title"><span>دفاتر الملاحظات</span></div>
-      <button class="d-menu-item" id="notesBtn" type="button">
-        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>دفتر ملاحظات جديد</span>
-      </button>
-      <div id="notebooksDrawerList"></div>
-
-      <div class="d-sec-title"><span>المحادثات</span></div>
-      <div id="historyList"></div>
-
-      <button class="d-menu-item hidden" id="ownerPanelBtn" type="button" style="color:var(--cyan);font-weight:800;margin-top:8px;background:rgba(125,211,252,0.06);border:1px solid rgba(125,211,252,0.22);">
-        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span>APEX Console</span>
-      </button>
-    </div>
-
-    <div class="drawer-foot">
-      <button class="foot-btn" id="themeNavBtn" type="button">
-        <svg viewBox="0 0 24 24" style="width:15px;height:15px;"><circle cx="12" cy="12" r="9"/></svg>
-        <span>الستايلات</span>
-      </button>
-      <button class="foot-btn" id="langNavBtn" type="button">
-        <svg viewBox="0 0 24 24" style="width:15px;height:15px;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
-        <span>لغة التطبيق</span>
-      </button>
-      <button class="foot-btn logout" id="drawerLogoutBtn" type="button">
-        <svg viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        <span id="drawerLogoutLabel">تسجيل الخروج</span>
-      </button>
-    </div>
-  </aside>
-
-  <main class="main-view" id="chatView"></main>
-
-  <div class="composer-wrap">
-    <div class="quick-bar">
-      <button class="q-chip" data-prefix="حلل فكرة هذا المشروع من 3 زوايا (الخبير، الناقد، والخطة): ">تحليل مشروع</button>
-      <button class="q-chip" data-prefix="ارسم لي مخططاً بيانياً للبيانات التالية: ">مخطط بياني</button>
-      <button class="q-chip" data-prefix="افحص هذا الكود واكتشف الأخطاء والثغرات وحسّنه: ">فحص كود</button>
-      <button class="q-chip" data-prefix="ابحث في الويب عن: ">بحث حي</button>
-      <button class="q-chip" data-prefix="ارسم ">صورة</button>
-    </div>
-    <div class="composer">
-      <div class="preview-bar" id="previewBar">
-        <img id="previewImg" class="preview-img" alt="preview" />
-        <span id="previewName">ملف مرفق</span>
-        <button class="remove-img" id="removeImgBtn">حذف</button>
+    <!-- Menu Items -->
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+      <div class="drawer-item" onclick="showSection('history')">
+        <span>🕒 سجل المحادثات</span>
       </div>
-      <textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل APEX AI..."></textarea>
-      <div class="composer-bottom">
-        <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.csv,.js,.html,.css,.json,.md" hidden />
-        <button class="icon-plain" id="imgBtn" title="إرفاق صورة أو ملف">
-          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        </button>
-        <div class="composer-left">
-          <button class="mic-btn" id="micBtn" title="تحدث بالصوت">
-            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          </button>
-          <button class="send-circle" id="sendBtn" title="إرسال">
-            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
-          </button>
-        </div>
+      <div class="drawer-item" onclick="showSection('notebooks')">
+        <span>📓 دفاتر الملاحظات</span>
+      </div>
+      <div class="drawer-item" onclick="showSection('gallery')">
+        <span>🖼️ معرض الصور</span>
+      </div>
+      <div class="drawer-item" onclick="showSection('settings')">
+        <span>⚙️ الإعدادات والتخصيص</span>
+      </div>
+      <div class="drawer-item" id="adminLink" onclick="window.location.href='/admin'" style="display: none; color: var(--accent);">
+        <span>👑 لوحة تحكم المالك</span>
       </div>
     </div>
+
+    <!-- History List (Hidden by default) -->
+    <div id="section-history" style="display: none; margin-top: 16px;">
+      <h3 style="font-size: 0.85rem; color: var(--muted); margin-bottom: 8px;">السجل</h3>
+      <div id="historyList" style="display: flex; flex-direction: column; gap: 4px;"></div>
+    </div>
+
+    <!-- Notebooks List (Hidden by default) -->
+    <div id="section-notebooks" style="display: none; margin-top: 16px;">
+      <h3 style="font-size: 0.85rem; color: var(--muted); margin-bottom: 8px;">الدفاتر</h3>
+      <div id="notebooksList" style="display: flex; flex-direction: column; gap: 8px;">
+        <!-- Notebook cards will be injected here -->
+      </div>
+      <button onclick="createNotebook()" style="width: 100%; margin-top: 10px; padding: 8px; background: var(--card); border: 1px dashed var(--border); color: var(--muted); border-radius: 8px; cursor: pointer;">+ إنشاء دفتر جديد</button>
+    </div>
+
+    <!-- Settings (Hidden by default) -->
+    <div id="section-settings" style="display: none; margin-top: 16px;">
+      <h3 style="font-size: 0.85rem; color: var(--muted); margin-bottom: 8px;">التخصيص</h3>
+      
+      <label style="font-size: 0.8rem; color: var(--muted);">الثيم</label>
+      <select id="themeSelector" style="width: 100%; padding: 10px; margin: 8px 0; background: var(--card); color: #fff; border: 1px solid var(--border); border-radius: 8px;">
+        <option value="apex">APEX Glass (الافتراضي)</option>
+        <option value="oled">OLED الأسود</option>
+        <option value="indigo">بنفسجي ملكي</option>
+        <option value="emerald">زمردي</option>
+      </select>
+
+      <label style="font-size: 0.8rem; color: var(--muted); margin-top: 10px; display: block;">تعليمات مخصصة (System Prompt)</label>
+      <textarea id="customInstruction" style="width: 100%; height: 80px; margin-top: 8px; padding: 10px; background: var(--card); color: #fff; border: 1px solid var(--border); border-radius: 8px; resize: none; font-size: 0.85rem;" placeholder="مثال: أجب باختصار، أو تحدث بأسلوب مرح..."></textarea>
+      <button onclick="saveSettings()" style="width: 100%; margin-top: 8px; padding: 10px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: 800; cursor: pointer;">حفظ</button>
+      
+      <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;" />
+      <button onclick="logout()" style="width: 100%; padding: 10px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; font-weight: 800; cursor: pointer;">تسجيل الخروج</button>
+    </div>
+
+  </div>
+  
+  <!-- Footer -->
+  <div style="padding: 16px; text-align: center; font-size: 0.7rem; color: var(--muted); border-top: 1px solid var(--border);">
+    APEX AI v3.0 • آمن ومشفر
+  </div>
+</div>
+
+<style>
+  .drawer-item { padding: 12px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; transition: 0.2s; }
+  .drawer-item:active { background: rgba(255,255,255,0.05); }
+</style><script>
+  // ====== 1. إدارة الحالة والمتغيرات ======
+  let currentUser = JSON.parse(localStorage.getItem('apex_user') || 'null');
+  let currentMessages = [];
+  let isGenerating = false;
+
+  // ====== 2. التنقل بين الشاشات ======
+  function showScreen(screenId) {
+    document.getElementById('welcomeScreen').style.display = 'none';
+    document.getElementById('chatScreen').style.display = 'none';
+    document.getElementById(screenId).style.display = 'flex';
+  }
+
+  function initApp() {
+    if (currentUser) {
+      showScreen('chatScreen');
+      updateUserUI();
+      loadChatHistory();
+      if (currentUser.isOwner) {
+        document.getElementById('adminLink').style.display = 'flex';
+      }
+    } else {
+      showScreen('welcomeScreen');
+    }
+  }
+
+  function updateUserUI() {
+    if (!currentUser) return;
+    document.getElementById('userName').textContent = currentUser.name || 'زائر';
+    document.getElementById('userEmail').textContent = currentUser.email || 'guest@apex.ai';
+    const avatar = document.getElementById('userAvatar');
+    if (currentUser.picture) {
+      avatar.innerHTML = `<img src="${currentUser.picture}" style="width:100%;height:100%;object-fit:cover;">`;
+    } else {
+      avatar.textContent = (currentUser.name || 'U').charAt(0).toUpperCase();
+    }
+  }
+
+  // ====== 3. تسجيل الدخول ======
+  async function handleGoogleLogin(response) {
+    try {
+      const res = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential: response.credential })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'فشل تسجيل الدخول');
+      
+      currentUser = data;
+      localStorage.setItem('apex_user', JSON.stringify(data));
+      initApp();
+    } catch (e) {
+      alert('خطأ في تسجيل الدخول: ' + e.message);
+    }
+  }
+
+  document.getElementById('guestLoginBtn').onclick = async () => {
+    currentUser = { name: 'زائر', email: 'guest@apex.ai', isOwner: false };
+    localStorage.setItem('apex_user', JSON.stringify(currentUser));
+    // إبلاغ الخادم (اختياري)
+    try {
+      await fetch('/api/track-login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...currentUser, provider: 'guest' })
+      });
+    } catch(e) {}
+    initApp();
+  };
+
+  // تهيئة زر Google
+  window.onload = () => {
+    initApp();
+    // تحميل مكتبة Google لاحقاً إذا لزم الأمر
+    if (typeof google !== 'undefined') {
+      google.accounts.id.initialize({
+        client_id: "أدخل_معرف_العميل_هنا", // سيتم سحبه ديناميكياً لاحقاً
+        callback: handleGoogleLogin
+      });
+    }
+  };
+
+  document.getElementById('googleLoginBtn').onclick = () => {
+    // في حال عدم تهيئة Google، نوجه المستخدم لتسجيل الدخول
+    if (typeof google !== 'undefined') {
+       google.accounts.id.prompt(); 
+    } else {
+       alert("جاري تحميل خدمة Google...");
+    }
+  };
+
+  // ====== 4. الدردشة ======
+  const chatArea = document.getElementById('chatArea');
+  const chatInput = document.getElementById('chatInput');
+  
+  function addMessageToUI(role, text, imageUrl = null) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `msg ${role === 'user' ? 'user' : 'ai'}`;
     
-  </div>
-
-  <!-- Gemini-Style Notebooks Screen -->
-  <div class="nb-screen" id="nbScreen">
-    <div class="nb-topbar">
-      <button class="icon-plain" id="nbCloseBtn" title="إغلاق">
-        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-      <span style="font-weight:700;font-size:0.95rem;">دفاتر الملاحظات</span>
-      <div style="width:38px;"></div>
-    </div>
-
-    <div class="nb-intro" id="nbIntroView">
-      <svg class="nb-intro-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      <h2>نقدّم لك "دفاتر الملاحظات"</h2>
-      <div class="nb-intro-sub">آفاق جديدة لمشاريعك | بمساعدة APEX Notebook</div>
-
-      <div class="nb-features">
-        <div class="nb-feat-row">
-          <div class="nb-feat-circle"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-          <span class="nb-feat-text">تجميع المحادثات حسب الموضوع</span>
-        </div>
-        <div class="nb-feat-row">
-          <div class="nb-feat-circle"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="13" height="15" rx="2"/><path d="M5 7H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1"/></svg></div>
-          <span class="nb-feat-text">إضافة وحفظ مصادر وملاحظات متعددة</span>
-        </div>
-        <div class="nb-feat-row">
-          <div class="nb-feat-circle"><svg viewBox="0 0 24 24"><polyline points="3 7 5 9 9 5"/><line x1="12" y1="7" x2="21" y2="7"/><polyline points="3 16 5 18 9 14"/><line x1="12" y1="16" x2="21" y2="16"/></svg></div>
-          <span class="nb-feat-text">ضبط تعليمات مخصّصة لكل مشروع</span>
-        </div>
-      </div>
-
-      <button class="nb-start-btn" id="nbStartBtn" type="button">
-        <span>+ البدء</span>
-      </button>
-    </div>
-
-    <div class="nb-editor hidden" id="nbEditorView">
-      <input class="field-box" id="nbTitleInput" type="text" placeholder="اسم الدفتر (مثال: مشروع التخرج / تعلم البرمجة)..." />
-      <textarea class="field-box" id="nbSourcesInput" rows="5" placeholder="ألصق هنا المصادر أو النصوص أو الملاحظات التي تريد أن يعتمد عليها الذكاء الاصطناعي..."></textarea>
-      <textarea class="field-box" id="nbInstrInput" rows="2" placeholder="تعليمات مخصّصة لهذا الدفتر (اختياري)..."></textarea>
-      <button class="btn-primary" id="nbSaveAndUseBtn" type="button">حفظ وبدء المحادثة داخل الدفتر</button>
-      <div id="nbSavedCards" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
-    </div>
-  </div>
-
-  <!-- Live Code Preview Modal -->
-  <div class="modal" id="codeModal">
-    <div class="modal-box">
-      <div class="modal-head"><span>معاينة الكود المباشرة</span><button class="icon-plain" id="closeModal">✕</button></div>
-      <iframe id="modalFrame" class="modal-frame" sandbox="allow-scripts"></iframe>
-    </div>
-  </div>
-
-  <!-- Image Zoom Modal -->
-  <div class="modal" id="imgZoomModal">
-    <div class="modal-box" style="background:transparent;border:none;max-width:94vw;">
-      <div style="text-align:left;margin-bottom:8px;"><button class="icon-plain" id="closeZoom" style="background:rgba(0,0,0,0.7);color:#fff;">✕</button></div>
-      <img id="zoomImg" src="" alt="zoom" style="width:100%;max-height:80dvh;object-fit:contain;border-radius:16px;" />
-    </div>
-  </div>
-
-  <!-- Report Modal -->
-  <div class="modal" id="reportModal">
-    <div class="modal-box small">
-      <div class="modal-head"><span>الإبلاغ عن محتوى غير لائق</span><button class="icon-plain" id="closeReport">✕</button></div>
-      <div class="modal-body">
-        <button class="report-opt active" data-reason="محتوى مسيء أو عنيف">محتوى مسيء أو عنيف</button>
-        <button class="report-opt" data-reason="محتوى غير مناسب للقاصرين">محتوى غير مناسب للقاصرين</button>
-        <button class="report-opt" data-reason="معلومات خاطئة أو مضللة">معلومات خاطئة أو مضللة</button>
-        <button class="report-opt" data-reason="سبب آخر">سبب آخر</button>
-        <textarea class="field-box" id="reportNote" rows="2" placeholder="تفاصيل إضافية (اختياري)..."></textarea>
-        <button class="btn-danger" id="submitReportBtn">إرسال البلاغ</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Library (Favorites) Modal -->
-  <div class="modal" id="libraryModal">
-    <div class="modal-box">
-      <div class="modal-head"><span>المكتبة (الردود المحفوظة)</span><button class="icon-plain" id="closeLibrary">✕</button></div>
-      <div class="modal-body" id="favList"></div>
-    </div>
-  </div>
-
-  <!-- Images Gallery Modal -->
-  <div class="modal" id="galleryModal">
-    <div class="modal-box">
-      <div class="modal-head"><span>معرض الصور</span><button class="icon-plain" id="closeGallery">✕</button></div>
-      <div class="modal-body" id="galleryList"></div>
-    </div>
-  </div>
-
-  <!-- Custom Instructions Modal -->
-  <div class="modal" id="customModal">
-    <div class="modal-box small">
-      <div class="modal-head"><span>تخصيص APEX AI</span><button class="icon-plain" id="closeCustom">✕</button></div>
-      <div class="modal-body">
-        <p style="font-size:0.82rem;color:var(--muted);">اكتب تعليمات ثابتة يتذكرها APEX AI في كل محادثة (مثل: أجب باختصار، أو اشرح لي بلغة بسيطة).</p>
-        <textarea class="field-box" id="customPromptInput" rows="4" placeholder="مثال: خاطبني دائماً بأسلوب تقني مختصر..."></textarea>
-        <button class="btn-primary" id="saveCustomBtn">حفظ التخصيص</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Dedicated Custom Memory Modal -->
-  <div class="modal" id="memoryModal">
-    <div class="modal-box small">
-      <div class="modal-head"><span>الذاكرة المخصّصة</span><button class="icon-plain" id="closeMemory">✕</button></div>
-      <div class="modal-body">
-        <p style="font-size:0.82rem;color:var(--muted);">أضف معلوماتك واهتماماتك هنا ليتذكرك APEX AI دائماً في كل محادثة.</p>
-        <textarea class="field-box" id="memAboutInput" rows="3" placeholder="معلومات عنك (اسمك، بلدك، اهتماماتك، فريقك المفضل...)"></textarea>
-        <textarea class="field-box" id="memStyleInput" rows="2" placeholder="كيف تفضل أسلوب الرد؟ (مثال: مختصر ومباشر، بالعربية...)"></textarea>
-        <div style="display:flex;gap:8px;">
-          <button class="btn-primary" id="saveMemoryBtn" type="button" style="flex:1;">حفظ الذاكرة</button>
-          <button class="code-btn" id="clearMemoryBtn" type="button" style="padding:0 12px;">مسح</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Export Chat Modal -->
-  <div class="modal" id="exportModal">
-    <div class="modal-box small">
-      <div class="modal-head"><span id="exportModalTitle">تصدير المحادثة الحالية</span><button class="icon-plain" id="closeExport">✕</button></div>
-      <div class="modal-body">
-        <button class="btn-primary" id="expJsonBtn" type="button">تصدير بصيغة JSON</button>
-        <button class="btn-primary" id="expMdBtn" type="button">تصدير بصيغة Markdown (.md)</button>
-        <button class="btn-primary" id="expPdfBtn" type="button">حفظ / طباعة كـ PDF</button>
-      </div>
-    </div>
-  </div>
-  <!-- Themes Modal (Visual Grid Cards) -->
-  <div class="modal" id="themeModal">
-    <div class="modal-box small">
-      <div class="modal-head"><span id="themeModalTitle">اختر ستايل التطبيق</span><button class="icon-plain" id="closeTheme">✕</button></div>
-      <div class="modal-body">
-        <div class="theme-grid" id="themePicker">
-          <button type="button" class="theme-card theme-opt" data-t="spatial">
-            <div class="theme-mini" style="background:#030407;"><span class="theme-mini-b1" style="background:linear-gradient(90deg,#38bdf8,#818cf8);"></span><span class="theme-mini-b2"></span></div>
-            <span class="theme-card-name">Obsidian Spatial</span>
-            <span class="theme-card-sub">الفضائي الجليدي (الافتراضي)</span>
-          </button>
-          <button type="button" class="theme-card theme-opt" data-t="indigo">
-            <div class="theme-mini" style="background:#06070c;"><span class="theme-mini-b1" style="background:linear-gradient(90deg,#818cf8,#c084fc);"></span><span class="theme-mini-b2"></span></div>
-            <span class="theme-card-name">Linear Indigo</span>
-            <span class="theme-card-sub">داكن تقني بنفسجي</span>
-          </button>
-          <button type="button" class="theme-card theme-opt" data-t="warm">
-            <div class="theme-mini" style="background:#0d0c0a;"><span class="theme-mini-b1" style="background:linear-gradient(90deg,#fb923c,#fbbf24);"></span><span class="theme-mini-b2"></span></div>
-            <span class="theme-card-name">Claude Warm</span>
-            <span class="theme-card-sub">فحمي دافئ مريح</span>
-          </button>
-          <button type="button" class="theme-card theme-opt" data-t="emerald">
-            <div class="theme-mini" style="background:#040806;"><span class="theme-mini-b1" style="background:linear-gradient(90deg,#10b981,#34d399);"></span><span class="theme-mini-b2"></span></div>
-            <span class="theme-card-name">Emerald Matrix</span>
-            <span class="theme-card-sub">تيتانيوم وزمردي</span>
-          </button>
-          <button type="button" class="theme-card theme-opt" data-t="gold">
-            <div class="theme-mini" style="background:#070604;"><span class="theme-mini-b1" style="background:linear-gradient(90deg,#f59e0b,#fde68a);"></span><span class="theme-mini-b2"></span></div>
-            <span class="theme-card-name">Royal Gold</span>
-            <span class="theme-card-sub">أسود وذهبي فخم</span>
-          </button>
-          <button type="button" class="theme-card theme-opt" data-t="oled">
-            <div class="theme-mini" style="background:#000000;"><span class="theme-mini-b1" style="background:#ffffff;"></span><span class="theme-mini-b2"></span></div>
-            <span class="theme-card-name">OLED Pure</span>
-            <span class="theme-card-sub">أسود نقي وأبيض</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- App Language Modal -->
-  <div class="modal" id="langModal">
-    <div class="modal-box small">
-      <div class="modal-head"><span id="langModalTitle">لغة التطبيق (الواجهة)</span><button class="icon-plain" id="closeLang">✕</button></div>
-      <div class="modal-body">
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;" id="langPicker">
-          <button type="button" class="code-btn lang-opt" data-lang="ar" style="padding:12px;">العربية</button>
-          <button type="button" class="code-btn lang-opt" data-lang="en" style="padding:12px;">English</button>
-          <button type="button" class="code-btn lang-opt" data-lang="fr" style="padding:12px;">Français</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- Account & Switcher Modal -->
-  <div class="modal" id="settingsModal">
-    <div class="modal-box small">
-      <div class="modal-head"><span>الحساب وتبديل الحسابات</span><button class="icon-plain" id="closeSettings">✕</button></div>
-      <div class="modal-body">
-        <div style="font-size:0.84rem;color:var(--text);font-weight:700;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:14px;" id="settingsAccountInfo"></div>
-        <div style="font-size:0.75rem;color:var(--muted);font-weight:700;margin-top:4px;">الحسابات المحفوظة على هذا الجهاز:</div>
-        <div class="acc-list" id="savedAccountsList"></div>
-        <button class="btn-primary" id="switchAddGoogleBtn" type="button" style="background:rgba(255,255,255,0.08);border:1px solid var(--border);">+ إضافة / تبديل بحساب Google آخر</button>
-        <a id="settingsPrivacyLink" href="/privacy" target="_blank" style="color:var(--cyan);font-size:0.82rem;text-decoration:none;margin-top:2px;">عرض سياسة الخصوصية</a>
-        <button class="btn-danger" id="logoutBtn">تسجيل الخروج</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Logout Confirmation Modal -->
-  <div class="modal" id="logoutConfirmModal">
-    <div class="modal-box small">
-      <div class="modal-head"><span id="logoutConfirmTitle">تأكيد تسجيل الخروج</span><button class="icon-plain" id="closeLogoutConfirm">✕</button></div>
-      <div class="modal-body">
-        <p id="logoutConfirmDesc" style="font-size:0.86rem;color:var(--muted);line-height:1.6;">هل أنت متأكد من رغبتك في تسجيل الخروج من هذا الحساب؟ سيتم إغلاق الجلسة الحالية بأمان.</p>
-        <div style="display:flex;gap:8px;margin-top:4px;">
-          <button class="btn-danger" id="confirmLogoutYesBtn" type="button" style="flex:1;">تأكيد الخروج</button>
-          <button class="code-btn" id="confirmLogoutNoBtn" type="button" style="flex:1;padding:11px;">إلغاء</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js').catch(function () {});
-      }
-
-      var netBanner = document.getElementById('netBanner');
-      function updateOnlineState() {
-        if (!navigator.onLine) {
-          netBanner.textContent = 'لا يوجد اتصال بالإنترنت. تحقق من الشبكة.';
-          netBanner.className = 'net-banner show';
-        } else {
-          netBanner.className = 'net-banner';
-        }
-      }
-      window.addEventListener('online', updateOnlineState);
-      window.addEventListener('offline', updateOnlineState);
-      updateOnlineState();
-      setInterval(function () { if (navigator.onLine) fetch('/api/ping').catch(function () {}); }, 240000);
-
-      var pingTimer = setTimeout(function () {
-        if (navigator.onLine) {
-          netBanner.textContent = 'جاري تنشيط الخادم، يرجى الانتظار لحظات...';
-          netBanner.className = 'net-banner show warn';
-        }
-      }, 2500);
-      fetch('/api/app-config').then(function (r) { return r.json(); }).then(function (ac) {
-        clearTimeout(pingTimer); updateOnlineState();
-        if (ac && ac.banner && navigator.onLine) {
-          netBanner.textContent = ac.banner;
-          netBanner.className = 'net-banner show warn';
-        }
-        if (ac && ac.allowGuest === false && authGuestBtn) {
-          authGuestBtn.style.display = 'none';
-        }
-      }).catch(function () { clearTimeout(pingTimer); });
-
-      var googleClientId = '';
-      var googleOneTapInited = false;
-      function showAuthMsg(msg) {
-        var am = document.getElementById('authMsg');
-        if (!am) return;
-        am.style.display = 'block';
-        am.textContent = msg;
-      }
-      async function handleGoogleCredential(response) {
-        if (!response || !response.credential) return;
-        try {
-          var r = await fetch('/api/auth/google', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ credential: response.credential })
-          });
-          var info = await r.json();
-          if (!r.ok || !info.email) {
-            showAuthMsg(info.error || 'Unable to verify Google account.');
-            return;
-          }
-          enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google', isOwner: !!info.isOwner, adminKey: info.adminKey || '' });
-        } catch (err) {
-          showAuthMsg('Unable to reach server to verify Google account.');
-        }
-      }
-      function redirectGoogleOAuth() {
-        if (!googleClientId) {
-          showAuthMsg('Google Sign-In is not configured (missing GOOGLE_CLIENT_ID). Use Continue as Guest.');
-          return;
-        }
-        var redir = window.location.origin;
-        var url = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=' + encodeURIComponent(googleClientId) +
-          '&redirect_uri=' + encodeURIComponent(redir) +
-          '&response_type=token&scope=' + encodeURIComponent('openid email profile') +
-          '&prompt=select_account';
-        window.location.href = url;
-      }
-      function openGoogleOAuthFallback() {
-        if (!googleClientId) {
-          showAuthMsg('Google Sign-In is not configured (missing GOOGLE_CLIENT_ID). Use Continue as Guest.');
-          return;
-        }
-        redirectGoogleOAuth();
-      }
-      fetch('/api/auth-config').then(function (r) { return r.json(); }).then(function (cfg) {
-        googleClientId = (cfg && cfg.googleClientId) || '';
-      }).catch(function () {});
-
-      var currentUser = null;
-      try { currentUser = JSON.parse(localStorage.getItem('nexus_user_v1') || 'null'); } catch (e) { currentUser = null; }
-      (async function checkHashToken() {
-        if (window.location.hash && (window.location.hash.indexOf('access_token=') !== -1 || window.location.hash.indexOf('error=') !== -1)) {
-          var params = new URLSearchParams(window.location.hash.slice(1));
-          var tok = params.get('access_token');
-          var err = params.get('error');
-          history.replaceState(null, '', window.location.pathname);
-          if (err) {
-            showAuthMsg('Google Sign-In failed: ' + err);
-            return;
-          }
-          if (tok) {
-            showAuthMsg('Signing in with Google...');
-            try {
-              var r = await fetch('/api/auth/google-token', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ access_token: tok })
-              });
-              var info = await r.json();
-              if (r.ok && info.email) {
-                enterApp({ name: info.name || info.email.split('@')[0], email: info.email, picture: info.picture || '', provider: 'google', isOwner: !!info.isOwner, adminKey: info.adminKey || '' });
-              } else {
-                showAuthMsg(info.error || 'Unable to verify Google account.');
-              }
-            } catch (_) {
-              showAuthMsg('Unable to reach server to verify Google account.');
-            }
-          }
-        }
-      })();
-      var chats = [];
-      var favs = [];
-      var notebooks = [];
-      var activeNotebook = null;
-      var customInstruction = '';
-      var memAbout = '';
-      var memStyle = '';
-
-      var authScreen = document.getElementById('authScreen');
-      var googleSignInBtn = document.getElementById('googleSignInBtn');
-      var authGuestBtn = document.getElementById('authGuestBtn');
-
-      function userKey(prefix) {
-        var id = (currentUser && currentUser.email) ? currentUser.email.toLowerCase() : 'guest';
-        return prefix + '_' + id;
-      }
-      function loadUserData() {
-        try { chats = JSON.parse(localStorage.getItem(userKey('nexus_chats')) || '[]'); } catch (e) { chats = []; }
-        try { favs = JSON.parse(localStorage.getItem(userKey('nexus_favs')) || '[]'); } catch (e) { favs = []; }
-        try { notebooks = JSON.parse(localStorage.getItem(userKey('nexus_notebooks')) || '[]'); } catch (e) { notebooks = []; }
-        try { customInstruction = localStorage.getItem(userKey('nexus_custom')) || ''; } catch (e) { customInstruction = ''; }
-        try { var memObj = JSON.parse(localStorage.getItem(userKey('nexus_memory')) || '{}'); memAbout = memObj.about || ''; memStyle = memObj.style || ''; } catch (e) { memAbout = ''; memStyle = ''; }
-
-        var name = (currentUser && currentUser.name) ? currentUser.name : 'زائر';
-        var email = (currentUser && currentUser.email && currentUser.email !== 'guest') ? currentUser.email : 'حساب زائر (محلي)';
-        document.getElementById('userName').textContent = name;
-        document.getElementById('settingsAccountInfo').textContent = name + ' — ' + email;
-        var av = document.getElementById('userAvatar');
-        if (currentUser && currentUser.picture) {
-          av.innerHTML = '<img src="' + currentUser.picture + '" alt="avatar" />';
-        } else {
-          av.textContent = name.charAt(0).toUpperCase();
-        }
-        var isOwner = !!(currentUser && (currentUser.isOwner || String(currentUser.email || '').toLowerCase().trim() === 'iyedxsonic1@gmail.com'));
-        var stTag = document.getElementById('userStatusTag');
-        if (stTag) {
-          if (isOwner) stTag.textContent = 'OWNER // VERIFIED';
-          else if (currentUser && currentUser.provider === 'google') stTag.textContent = 'GOOGLE // SYNCED';
-          else stTag.textContent = 'LOCAL // GUEST';
-        }
-        var opb = document.getElementById('ownerPanelBtn');
-        if (opb) {
-          if (isOwner) opb.classList.remove('hidden');
-          else opb.classList.add('hidden');
-        }
-        currentChatId = null;
-        renderNotebooksDrawer();
-        renderHistory();
-        renderMessages([]);
-      }
-      function getSavedAccounts() {
-        try { return JSON.parse(localStorage.getItem('void_saved_accounts_v1') || '[]'); } catch (_) { return []; }
-      }
-      function saveAccountToDevice(userObj) {
-        if (!userObj || !userObj.email) return;
-        var list = getSavedAccounts().filter(function (a) { return a.email !== userObj.email; });
-        list.unshift({ name: userObj.name || 'User', email: userObj.email, picture: userObj.picture || '', provider: userObj.provider || 'guest' });
-        try { localStorage.setItem('void_saved_accounts_v1', JSON.stringify(list.slice(0, 6))); } catch (_) {}
-      }
-      function renderSavedAccountsUI() {
-        var list = getSavedAccounts();
-        var box = document.getElementById('savedAccountsList');
-        if (box) {
-          box.innerHTML = list.length ? list.map(function (a, i) {
-            var isCur = currentUser && currentUser.email === a.email;
-            return '<button type="button" class="acc-item ' + (isCur ? 'active' : '') + '" data-idx="' + i + '">' +
-              '<div style="display:flex;align-items:center;gap:10px;overflow:hidden;">' +
-                '<div class="acc-av">' + (a.picture ? '<img src="' + a.picture + '"/>' : (a.name || 'V').charAt(0).toUpperCase()) + '</div>' +
-                '<div style="overflow:hidden;"><div style="font-size:0.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + a.name + '</div><div style="font-size:0.7rem;color:var(--muted);">' + (a.email === 'guest' ? 'حساب زائر' : a.email) + '</div></div>' +
-              '</div>' +
-              '<span style="font-size:0.7rem;color:var(--cyan);font-weight:800;">' + (isCur ? 'نشط' : 'تبديل') + '</span>' +
-            '</button>';
-          }).join('') : '<div style="font-size:0.78rem;color:var(--muted);">لا توجد حسابات أخرى محفوظة.</div>';
-          box.querySelectorAll('.acc-item').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              var acc = list[Number(btn.getAttribute('data-idx'))];
-              if (acc) {
-                document.getElementById('settingsModal').classList.remove('open');
-                closeDrawer();
-                enterApp(acc);
-              }
-            });
-          });
-        }
-        var authBox = document.getElementById('authSavedAccounts');
-        if (authBox) {
-          var gList = list.filter(function (a) { return a.email !== 'guest'; });
-          authBox.innerHTML = gList.slice(0, 2).map(function (a, i) {
-            return '<button type="button" class="saved-acc-btn" data-gidx="' + i + '">' +
-              (a.picture ? '<img src="' + a.picture + '" alt=""/>' : '') +
-              '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Continue as ' + a.name + '</span>' +
-            '</button>';
-          }).join('');
-          authBox.querySelectorAll('.saved-acc-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              var acc = gList[Number(btn.getAttribute('data-gidx'))];
-              if (acc) enterApp(acc);
-            });
-          });
-        }
-      }
-      function enterApp(userObj) {
-        currentUser = userObj;
-        saveAccountToDevice(userObj);
-        renderSavedAccountsUI();
-        try {
-          localStorage.setItem('nexus_user_v1', JSON.stringify(userObj));
-          if (userObj && userObj.isOwner && userObj.adminKey) {
-            localStorage.setItem('void_admin_key', userObj.adminKey);
-          } else {
-            localStorage.removeItem('void_admin_key');
-          }
-        } catch (e) {}
-        fetch('/api/track-login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(userObj)
-        }).then(function (r) { return r.json(); }).then(function (d) {
-          if (d && d.isOwner && d.adminKey) {
-            currentUser.isOwner = true;
-            currentUser.adminKey = d.adminKey;
-            try {
-              localStorage.setItem('nexus_user_v1', JSON.stringify(currentUser));
-              localStorage.setItem('void_admin_key', d.adminKey);
-            } catch (_) {}
-            var opb = document.getElementById('ownerPanelBtn');
-            if (opb) opb.classList.remove('hidden');
-          }
-        }).catch(function () {});
-        authScreen.classList.add('hidden');
-        loadUserData();
-      }
-
-      googleSignInBtn.addEventListener('click', function () {
-        if (!googleClientId) {
-          showAuthMsg('Google Sign-In is not configured (missing GOOGLE_CLIENT_ID).');
-          return;
-        }
-        openGoogleOAuthFallback();
-      });
-
-      authGuestBtn.addEventListener('click', function () {
-        enterApp({ name: 'زائر', email: 'guest', provider: 'guest' });
-      });
-
-      function performLogout() {
-        if (currentUser && currentUser.provider === 'cloud' && typeof puter !== 'undefined' && puter.auth) {
-          try { puter.auth.signOut(); } catch (_) {}
-        }
-        if (window.google && google.accounts && google.accounts.id) {
-          try { google.accounts.id.disableAutoSelect(); } catch (_) {}
-        }
-        localStorage.removeItem('nexus_user_v1');
-        localStorage.removeItem('void_admin_key');
-        var opb = document.getElementById('ownerPanelBtn');
-        if (opb) opb.classList.add('hidden');
-        currentUser = null;
-        document.getElementById('settingsModal').classList.remove('open');
-        document.getElementById('logoutConfirmModal').classList.remove('open');
-        closeDrawer();
-        authScreen.classList.remove('hidden');
-      }
-      function openLogoutConfirm() {
-        document.getElementById('settingsModal').classList.remove('open');
-        document.getElementById('logoutConfirmModal').classList.add('open');
-      }
-      var profCard = document.querySelector('.drawer-profile-card');
-      if (profCard) profCard.addEventListener('click', function () { renderSavedAccountsUI(); document.getElementById('settingsModal').classList.add('open'); });
-      var addGBtn = document.getElementById('switchAddGoogleBtn');
-      if (addGBtn) addGBtn.addEventListener('click', function () { openGoogleOAuthFallback(); });
-      renderSavedAccountsUI();
-      document.getElementById('logoutBtn').addEventListener('click', openLogoutConfirm);
-      document.getElementById('drawerLogoutBtn').addEventListener('click', openLogoutConfirm);
-      document.getElementById('confirmLogoutYesBtn').addEventListener('click', performLogout);
-      document.getElementById('confirmLogoutNoBtn').addEventListener('click', function () {
-        document.getElementById('logoutConfirmModal').classList.remove('open');
-      });
-      document.getElementById('closeLogoutConfirm').addEventListener('click', function () {
-        document.getElementById('logoutConfirmModal').classList.remove('open');
-      });
-
-      var currentChatId = null;
-      var currentMode = 'daily';
-      var currentSys = '';
-      var attachedFile = null;
-      var attachedText = '';
-      var recognition = null;
-      var isRecording = false;
-      var pendingReportSnippet = '';
-      var selectedReportReason = 'محتوى مسيء أو عنيف';
-      var activeSpeakBtn = null;
-
-      var chatView = document.getElementById('chatView');
-      var drawer = document.getElementById('drawer');
-      var drawerBackdrop = document.getElementById('drawerBackdrop');
-      var historyList = document.getElementById('historyList');
-      var drawerSearchInput = document.getElementById('drawerSearchInput');
-      var msgInput = document.getElementById('msgInput');
-      var sendBtn = document.getElementById('sendBtn');
-      var fileInput = document.getElementById('fileInput');
-      var previewBar = document.getElementById('previewBar');
-      var previewImg = document.getElementById('previewImg');
-      var previewName = document.getElementById('previewName');
-      var micBtn = document.getElementById('micBtn');
-      var modeTrigger = document.getElementById('modeTrigger');
-      var modeMenu = document.getElementById('modeMenu');
-      var modeLabel = document.getElementById('modeLabel');
-
-      var nbScreen = document.getElementById('nbScreen');
-      var nbIntroView = document.getElementById('nbIntroView');
-      var nbEditorView = document.getElementById('nbEditorView');
-      var nbActiveBar = document.getElementById('nbActiveBar');
-
-      var SVG_SPEAK = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
-      var SVG_STOP = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-      var SVG_COPY = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-      var SVG_SAVE = '<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
-      var SVG_SHARE = '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
-      var SVG_DL = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
-      var SVG_FLAG = '<svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
-      var SVG_DONE = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
-      var SVG_CHECKLIST = '<svg class="thinking-checklist" viewBox="0 0 24 24"><polyline points="3 7 5 9 9 5"/><line x1="12" y1="7" x2="21" y2="7"/><polyline points="3 16 5 18 9 14"/><line x1="12" y1="16" x2="21" y2="16"/></svg>';
-
-      function openDrawer() { drawer.classList.add('open'); drawerBackdrop.classList.add('open'); }
-      function closeDrawer() { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); }
-
-      document.getElementById('historyBtn').addEventListener('click', openDrawer);
-      document.getElementById('ownerPanelBtn').addEventListener('click', function () { window.location.href = '/admin'; });
-      document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
-      drawerBackdrop.addEventListener('click', closeDrawer);
-
-      document.getElementById('drawerSearchToggle').addEventListener('click', function () {
-        var box = document.getElementById('drawerSearchBox');
-        box.classList.toggle('open');
-        if (box.classList.contains('open')) drawerSearchInput.focus();
-        else { drawerSearchInput.value = ''; renderHistory(); }
-      });
-      drawerSearchInput.addEventListener('input', function () { renderHistory(drawerSearchInput.value.trim()); });
-
-      document.getElementById('newChatBtn').addEventListener('click', function () {
-        currentChatId = null; closeDrawer(); renderMessages([]); renderHistory();
-      });
-
-      document.getElementById('libraryBtn').addEventListener('click', function () {
-        closeDrawer(); renderFavs(); document.getElementById('libraryModal').classList.add('open');
-      });
-      document.getElementById('closeLibrary').addEventListener('click', function () {
-        document.getElementById('libraryModal').classList.remove('open');
-      });
-
-      document.getElementById('galleryBtn').addEventListener('click', function () {
-        closeDrawer(); renderGallery(); document.getElementById('galleryModal').classList.add('open');
-      });
-      document.getElementById('closeGallery').addEventListener('click', function () {
-        document.getElementById('galleryModal').classList.remove('open');
-      });
-
-      document.getElementById('customBtn').addEventListener('click', function () {
-        closeDrawer();
-        document.getElementById('customPromptInput').value = customInstruction;
-        document.getElementById('customModal').classList.add('open');
-      });
-      document.getElementById('closeCustom').addEventListener('click', function () {
-        document.getElementById('customModal').classList.remove('open');
-      });
-      document.getElementById('saveCustomBtn').addEventListener('click', function () {
-        customInstruction = document.getElementById('customPromptInput').value.trim();
-        try { localStorage.setItem(userKey('nexus_custom'), customInstruction); } catch (_) {}
-        document.getElementById('customModal').classList.remove('open');
-      });
-
-      // Notebooks (Gemini Notebook Style)
-      document.getElementById('notesBtn').addEventListener('click', function () {
-        closeDrawer();
-        nbIntroView.classList.remove('hidden');
-        nbEditorView.classList.add('hidden');
-        nbScreen.classList.add('open');
-      });
-      document.getElementById('nbCloseBtn').addEventListener('click', function () {
-        nbScreen.classList.remove('open');
-      });
-      document.getElementById('nbStartBtn').addEventListener('click', function () {
-        nbIntroView.classList.add('hidden');
-        nbEditorView.classList.remove('hidden');
-        renderNotebooksEditor();
-      });
-      document.getElementById('nbSaveAndUseBtn').addEventListener('click', function () {
-        var title = document.getElementById('nbTitleInput').value.trim() || 'دفتر مشروع جديد';
-        var sources = document.getElementById('nbSourcesInput').value.trim();
-        var instr = document.getElementById('nbInstrInput').value.trim();
-        var nb = { id: Date.now(), title: title, sources: sources, instr: instr };
-        notebooks.unshift(nb);
-        try { localStorage.setItem(userKey('nexus_notebooks'), JSON.stringify(notebooks.slice(0, 20))); } catch (_) {}
-        document.getElementById('nbTitleInput').value = '';
-        document.getElementById('nbSourcesInput').value = '';
-        document.getElementById('nbInstrInput').value = '';
-        activateNotebook(nb);
-        nbScreen.classList.remove('open');
-        renderNotebooksDrawer();
-      });
-      document.getElementById('nbExitBtn').addEventListener('click', function () {
-        activeNotebook = null;
-        nbActiveBar.classList.remove('show');
-      });
-
-      function activateNotebook(nb) {
-        activeNotebook = nb;
-        document.getElementById('nbActiveLabel').textContent = 'دفتر نشط: ' + nb.title;
-        nbActiveBar.classList.add('show');
-        currentChatId = null;
-        renderMessages([]);
-      }
-
-      function renderNotebooksDrawer() {
-        var el = document.getElementById('notebooksDrawerList');
-        el.innerHTML = '';
-        notebooks.slice(0, 5).forEach(function (nb) {
-          var row = document.createElement('div');
-          row.className = 'hist-item' + (activeNotebook && activeNotebook.id === nb.id ? ' active' : '');
-          var t = document.createElement('span'); t.className = 'hist-text'; t.textContent = nb.title;
-          t.addEventListener('click', function () { closeDrawer(); activateNotebook(nb); });
-          var d = document.createElement('span'); d.className = 'hist-del'; d.textContent = '✕';
-          d.addEventListener('click', function (e) {
-            e.stopPropagation();
-            notebooks = notebooks.filter(function (x) { return x.id !== nb.id; });
-            if (activeNotebook && activeNotebook.id === nb.id) { activeNotebook = null; nbActiveBar.classList.remove('show'); }
-            try { localStorage.setItem(userKey('nexus_notebooks'), JSON.stringify(notebooks)); } catch (_) {}
-            renderNotebooksDrawer();
-          });
-          row.appendChild(t); row.appendChild(d); el.appendChild(row);
-        });
-      }
-
-      function renderNotebooksEditor() {
-        var box = document.getElementById('nbSavedCards');
-        box.innerHTML = '';
-        notebooks.forEach(function (nb) {
-          var card = document.createElement('div');
-          card.style.cssText = 'background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;';
-          card.innerHTML = '<span style="font-size:0.86rem;font-weight:700;">' + nb.title + '</span><button class="code-btn" type="button">فتح</button>';
-          card.querySelector('button').addEventListener('click', function () {
-            activateNotebook(nb);
-            nbScreen.classList.remove('open');
-          });
-          box.appendChild(card);
-        });
-      }
-
-      document.getElementById('memoryNavBtn').addEventListener('click', function () {
-        closeDrawer();
-        document.getElementById('memAboutInput').value = memAbout;
-        document.getElementById('memStyleInput').value = memStyle;
-        document.getElementById('memoryModal').classList.add('open');
-      });
-      document.getElementById('closeMemory').addEventListener('click', function () {
-        document.getElementById('memoryModal').classList.remove('open');
-      });
-      document.getElementById('exportNavBtn').addEventListener('click', function () {
-        closeDrawer();
-        document.getElementById('exportModal').classList.add('open');
-      });
-      document.getElementById('closeExport').addEventListener('click', function () {
-        document.getElementById('exportModal').classList.remove('open');
-      });
-      function downloadTextFile(filename, content, mime) {
-        var blob = new Blob([content], { type: mime });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = filename;
-        a.click();
-      }
-      document.getElementById('expJsonBtn').addEventListener('click', function () {
-        var chat = chats.find(function (c) { return c.id === currentChatId; });
-        if (!chat || !chat.messages.length) return alert('لا توجد رسائل في المحادثة الحالية.');
-        downloadTextFile('void-chat-' + chat.id + '.json', JSON.stringify(chat, null, 2), 'application/json');
-        document.getElementById('exportModal').classList.remove('open');
-      });
-      document.getElementById('expMdBtn').addEventListener('click', function () {
-        var chat = chats.find(function (c) { return c.id === currentChatId; });
-        if (!chat || !chat.messages.length) return alert('لا توجد رسائل في المحادثة الحالية.');
-        var md = '# ' + (chat.title || 'APEX AI Chat') + '\n\n' + chat.messages.map(function (m) {
-          return '### ' + (m.role === 'user' ? 'User' : 'APEX AI') + '\n' + (m.text || '');
-        }).join('\n\n');
-        downloadTextFile('void-chat-' + chat.id + '.md', md, 'text/markdown');
-        document.getElementById('exportModal').classList.remove('open');
-      });
-      document.getElementById('expPdfBtn').addEventListener('click', function () {
-        document.getElementById('exportModal').classList.remove('open');
-        window.print();
-      });
-      document.getElementById('themeNavBtn').addEventListener('click', function () {
-        closeDrawer();
-        document.getElementById('themeModal').classList.add('open');
-      });
-      document.getElementById('closeTheme').addEventListener('click', function () {
-        document.getElementById('themeModal').classList.remove('open');
-      });
-      document.getElementById('langNavBtn').addEventListener('click', function () {
-        closeDrawer();
-        document.getElementById('langModal').classList.add('open');
-      });
-      document.getElementById('closeLang').addEventListener('click', function () {
-        document.getElementById('langModal').classList.remove('open');
-      });
-      document.getElementById('settingsBtn').addEventListener('click', function () {
-        document.getElementById('settingsModal').classList.add('open');
-      });
-      document.getElementById('saveMemoryBtn').addEventListener('click', function () {
-        memAbout = document.getElementById('memAboutInput').value.trim();
-        memStyle = document.getElementById('memStyleInput').value.trim();
-        try { localStorage.setItem(userKey('nexus_memory'), JSON.stringify({ about: memAbout, style: memStyle })); } catch (_) {}
-        document.getElementById('memoryModal').classList.remove('open');
-      });
-      document.getElementById('clearMemoryBtn').addEventListener('click', function () {
-        memAbout = ''; memStyle = '';
-        document.getElementById('memAboutInput').value = '';
-        document.getElementById('memStyleInput').value = '';
-        try { localStorage.removeItem(userKey('nexus_memory')); } catch (_) {}
-      });
-      document.getElementById('closeSettings').addEventListener('click', function () {
-        document.getElementById('settingsModal').classList.remove('open');
-      });
-
-      document.getElementById('closeZoom').addEventListener('click', function () {
-        document.getElementById('imgZoomModal').classList.remove('open');
-      });
-
-      function copyToClipboard(txt) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          return navigator.clipboard.writeText(txt).catch(function () { fallbackCopy(txt); });
-        }
-        fallbackCopy(txt);
-        return Promise.resolve();
-      }
-      function fallbackCopy(txt) {
-        var ta = document.createElement('textarea');
-        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); } catch (_) {}
-        document.body.removeChild(ta);
-      }
-
-      modeTrigger.addEventListener('click', function (e) { e.stopPropagation(); modeMenu.classList.toggle('open'); });
-      document.addEventListener('click', function () { modeMenu.classList.remove('open'); });
-      document.querySelectorAll('.mode-opt').forEach(function (opt) {
-        opt.addEventListener('click', function () {
-          document.querySelectorAll('.mode-opt').forEach(function (o) {
-            o.classList.remove('active');
-            o.querySelector('.mode-check').textContent = '';
-          });
-          opt.classList.add('active');
-          opt.querySelector('.mode-check').textContent = '✓';
-          currentMode = opt.getAttribute('data-mode');
-          currentSys = opt.getAttribute('data-sys');
-          modeLabel.textContent = opt.getAttribute('data-label');
-          modeMenu.classList.remove('open');
-        });
-      });
-
-      document.querySelectorAll('.q-chip').forEach(function (q) {
-        q.addEventListener('click', function () {
-          msgInput.value = q.getAttribute('data-prefix') + msgInput.value;
-          msgInput.focus(); autoResize();
-        });
-      });
-
-      document.getElementById('imgBtn').addEventListener('click', function () { fileInput.click(); });
-      document.getElementById('removeImgBtn').addEventListener('click', clearAttachment);
-
-      fileInput.addEventListener('change', function (e) {
-        var file = e.target.files[0]; if (!file) return;
-        var reader = new FileReader();
-        if (file.type.startsWith('image/') || file.type === 'application/pdf') {
-          reader.onload = function () {
-            attachedFile = {
-              dataUrl: file.type.startsWith('image/') ? reader.result : null,
-              base64: reader.result.split(',')[1],
-              mime: file.type, name: file.name
-            };
-            attachedText = '';
-            previewImg.style.display = file.type.startsWith('image/') ? 'block' : 'none';
-            if (file.type.startsWith('image/')) previewImg.src = reader.result;
-            previewName.textContent = file.name;
-            previewBar.style.display = 'flex';
-          };
-          reader.readAsDataURL(file);
-        } else {
-          reader.onload = function () {
-            attachedText = '\n[محتوى الملف ' + file.name + ']:\n' + reader.result.slice(0, 8000);
-            attachedFile = null; previewImg.style.display = 'none';
-            previewName.textContent = file.name; previewBar.style.display = 'flex';
-          };
-          reader.readAsText(file);
-        }
-        e.target.value = '';
-      });
-
-      function clearAttachment() {
-        attachedFile = null; attachedText = ''; previewBar.style.display = 'none';
-      }
-
-      micBtn.addEventListener('click', function () {
-        var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) return alert('المتصفح لا يدعم الصوت.');
-        if (isRecording && recognition) { recognition.stop(); return; }
-        recognition = new SpeechRec();
-        var lCode = document.documentElement.lang; recognition.lang = lCode === 'en' ? 'en-US' : (lCode === 'fr' ? 'fr-FR' : 'ar-SA');
-        recognition.onstart = function () { isRecording = true; micBtn.classList.add('recording'); };
-        recognition.onend = function () { isRecording = false; micBtn.classList.remove('recording'); };
-        recognition.onresult = function (ev) {
-          msgInput.value = (msgInput.value ? msgInput.value + ' ' : '') + ev.results[0][0].transcript;
-          autoResize();
-        };
-        recognition.start();
-      });
-
-      function autoResize() {
-        msgInput.style.height = 'auto';
-        msgInput.style.height = Math.min(msgInput.scrollHeight, 110) + 'px';
-      }
-      msgInput.addEventListener('input', autoResize);
-      msgInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
-      });
-      sendBtn.addEventListener('click', sendMessage);
-
-      function stopSpeaking() {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        if (activeSpeakBtn) {
-          activeSpeakBtn.innerHTML = SVG_SPEAK;
-          activeSpeakBtn.classList.remove('speaking');
-          activeSpeakBtn = null;
-        }
-      }
-
-      function toggleSpeak(text, btn) {
-        if (!('speechSynthesis' in window)) return;
-        if (activeSpeakBtn === btn) {
-          stopSpeaking();
-          return;
-        }
-        stopSpeaking();
-        var fence = new RegExp('\\x60\\x60\\x60[\\s\\S]*?\\x60\\x60\\x60', 'g');
-        var cleanSpeech = text.replace(fence, '').replace(/CHART_JSON:[\s\S]*/g, '').replace(/[*#`]/g, '').trim();
-        if (!cleanSpeech) return;
-        var utter = new SpeechSynthesisUtterance(cleanSpeech);
-        utter.lang = /[\u0600-\u06FF]/.test(cleanSpeech) ? 'ar-SA' : (document.documentElement.lang === 'fr' ? 'fr-FR' : 'en-US');
-        activeSpeakBtn = btn;
-        btn.innerHTML = SVG_STOP;
-        btn.classList.add('speaking');
-        utter.onend = stopSpeaking;
-        utter.onerror = stopSpeaking;
-        window.speechSynthesis.speak(utter);
-      }
-
-      function formatText(text) {
-        var clean = text.replace(/CHART_JSON:\s*\{[\s\S]*\}/g, '').trim();
-        var codeBlocks = [];
-        var blockRe = new RegExp('\\x60\\x60\\x60(\\w*)\\n?([\\s\\S]*?)\\x60\\x60\\x60', 'g');
-        var withTokens = clean.replace(blockRe, function (_, lang, code) {
-          var idx = codeBlocks.length;
-          var escCode = code.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          var isWeb = /html|xml|svg/i.test(lang) || code.indexOf('<html') !== -1 || code.indexOf('<div') !== -1;
-          var runBtn = isWeb ? '<button class="code-btn run" type="button">تشغيل</button>' : '';
-          var zipBtn = isWeb ? '<button class="code-btn zip" type="button">ZIP</button>' : '';
-          var label = lang ? lang : 'code';
-          codeBlocks.push('<div class="code-block" dir="ltr"><div class="code-head"><span class="code-lang">' + label + '</span><div class="code-btns">' + runBtn + zipBtn + '<button class="code-btn copy" type="button">نسخ</button></div></div><pre><code>' + escCode + '</code></pre></div>');
-          return '@@CODEBLOCK_' + idx + '@@';
-        });
-
-        var safe = withTokens.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        var inlineRe = new RegExp('\\x60([^\\x60]+)\\x60', 'g');
-
-        safe = safe
-          .replace(/^#{1,6}\s+(.*)$/gm, '<h3>$1</h3>')
-          .replace(/^---+$/gm, '')
-          .replace(/^[\*\-]\s+(.*)$/gm, '<div class="bullet-line"><span class="bullet-dot">•</span><span>$1</span></div>')
-          .replace(inlineRe, '<code class="inline-code">$1</code>')
-          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-          .replace(/\*(.*?)\*/g, '$1')
-          .replace(/[\*#]/g, '')
-          .replace(/\n/g, '<br>')
-          .replace(/(<\/h3>|<\/div>)<br>/g, '$1');
-
-        for (var i = 0; i < codeBlocks.length; i++) {
-          safe = safe.replace('@@CODEBLOCK_' + i + '@@', codeBlocks[i]);
-        }
-        return safe;
-      }
-
-      function extractChart(text) {
-        var m = text.match(/CHART_JSON:\s*(\{[\s\S]*\})/);
-        if (!m) return null;
-        try { return JSON.parse(m[1]); } catch (_) { return null; }
-      }
-
-      function renderChartBox(bubble, chartObj) {
-        if (!chartObj || typeof Chart === 'undefined') return;
-        var wrap = document.createElement('div');
-        wrap.className = 'chart-wrap';
-        var cv = document.createElement('canvas');
-        wrap.appendChild(cv);
-        bubble.appendChild(wrap);
-        new Chart(cv, {
-          type: chartObj.type || 'bar',
-          data: {
-            labels: chartObj.labels || [],
-            datasets: [{
-              label: chartObj.label || 'البيانات',
-              data: chartObj.data || [],
-              backgroundColor: ['#60a5fa', '#a78bfa', '#34d399', '#fbbf24', '#f472b6'],
-              borderColor: '#60a5fa',
-              borderWidth: 2
-            }]
-          },
-          options: {
-            responsive: true,
-            plugins: { legend: { labels: { color: '#f3f4f6' } } },
-            scales: chartObj.type === 'pie' ? {} : {
-              x: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.06)' } },
-              y: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.06)' } }
-            }
-          }
-        });
-      }
-
-      document.getElementById('closeModal').addEventListener('click', function () {
-        document.getElementById('codeModal').classList.remove('open');
-      });
-
-      var reportModal = document.getElementById('reportModal');
-      document.getElementById('closeReport').addEventListener('click', function () {
-        reportModal.classList.remove('open');
-      });
-      document.querySelectorAll('.report-opt').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          document.querySelectorAll('.report-opt').forEach(function (b) { b.classList.remove('active'); });
-          btn.classList.add('active');
-          selectedReportReason = btn.getAttribute('data-reason');
-        });
-      });
-      document.getElementById('submitReportBtn').addEventListener('click', function () {
-        var note = document.getElementById('reportNote').value.trim();
-        fetch('/api/report', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ reason: selectedReportReason, details: note, snippet: pendingReportSnippet })
-        }).catch(function () {});
-        document.getElementById('reportNote').value = '';
-        reportModal.classList.remove('open');
-        alert('تم استلام بلاغك، شكراً لمساعدتنا في الحفاظ على أمان APEX AI.');
-      });
-
-      function saveChats() {
-        try {
-          localStorage.setItem(userKey('nexus_chats'), JSON.stringify(chats.slice(0, 25)));
-        } catch (e) {
-          var slim = chats.slice(0, 15).map(function (c) {
-            return {
-              id: c.id, title: c.title,
-              messages: c.messages.map(function (m) {
-                return { role: m.role, text: m.text };
-              })
-            };
-          });
-          try { localStorage.setItem(userKey('nexus_chats'), JSON.stringify(slim)); } catch (_) {}
-        }
-        renderHistory(drawerSearchInput.value.trim());
-      }
-
-      function renderHistory(filterText) {
-        var list = filterText
-          ? chats.filter(function (c) { return (c.title || '').toLowerCase().indexOf(filterText.toLowerCase()) !== -1; })
-          : chats;
-        historyList.innerHTML = list.length ? '' : '<div style="font-size:0.8rem;color:var(--muted);padding:10px;">لا توجد محادثات.</div>';
-        list.forEach(function (chat) {
-          var item = document.createElement('div');
-          item.className = 'hist-item' + (chat.id === currentChatId ? ' active' : '');
-          var t = document.createElement('span');
-          t.className = 'hist-text'; t.textContent = chat.title;
-          t.addEventListener('click', function () {
-            currentChatId = chat.id; closeDrawer(); renderMessages(chat.messages, false, false, false); renderHistory(drawerSearchInput.value.trim());
-          });
-          var d = document.createElement('span');
-          d.className = 'hist-del'; d.textContent = '✕';
-          d.addEventListener('click', function (e) {
-            e.stopPropagation();
-            chats = chats.filter(function (c) { return c.id !== chat.id; });
-            if (currentChatId === chat.id) { currentChatId = null; renderMessages([]); }
-            saveChats();
-          });
-          item.appendChild(t); item.appendChild(d); historyList.appendChild(item);
-        });
-      }
-
-      function renderFavs() {
-        var favList = document.getElementById('favList');
-        favList.innerHTML = favs.length ? '' : '<div style="font-size:0.84rem;color:var(--muted);">لا توجد ردود محفوظة في المكتبة بعد.</div>';
-        favs.forEach(function (txt, idx) {
-          var card = document.createElement('div');
-          card.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;';
-          card.innerHTML = '<div style="font-size:0.82rem;line-height:1.55;">' + txt.slice(0, 220) + (txt.length > 220 ? '...' : '') + '</div><div style="display:flex;gap:8px;"><button class="code-btn cp">نسخ</button><button class="code-btn dl">حذف</button></div>';
-          card.querySelector('.cp').addEventListener('click', function () { copyToClipboard(txt); });
-          card.querySelector('.dl').addEventListener('click', function () {
-            favs.splice(idx, 1); try { localStorage.setItem(userKey('nexus_favs'), JSON.stringify(favs)); } catch (e) {} renderFavs();
-          });
-          favList.appendChild(card);
-        });
-      }
-
-      function renderGallery() {
-        var gList = document.getElementById('galleryList');
-        var imgs = [];
-        chats.forEach(function (c) {
-          (c.messages || []).forEach(function (m) {
-            if (m.imageUrl || m.imageDataUrl) imgs.push(m.imageUrl || m.imageDataUrl);
-          });
-        });
-        if (!imgs.length) {
-          gList.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">لا توجد صور محفوظة بعد. اطلب من APEX AI رسم صورة!</div>';
-          return;
-        }
-        var grid = document.createElement('div');
-        grid.className = 'gallery-grid';
-        imgs.forEach(function (src) {
-          var card = document.createElement('div');
-          card.className = 'gallery-card';
-          card.innerHTML = '<img src="' + src + '" alt="VOID Image" /><div style="padding:6px;text-align:center;"><a href="' + src + '" download="nexus-image.png" target="_blank" style="color:var(--cyan);font-size:0.78rem;text-decoration:none;">تنزيل</a></div>';
-          card.querySelector('img').addEventListener('click', function () {
-            document.getElementById('zoomImg').src = src;
-            document.getElementById('imgZoomModal').classList.add('open');
-          });
-          grid.appendChild(card);
-        });
-        gList.innerHTML = ''; gList.appendChild(grid);
-      }
-
-      async function generateSmartImage(prompt) {
-        var richPrompt = prompt + ', ultra detailed, sharp focus, photorealistic, high quality, natural lighting';
-        try {
-          var el = await puter.ai.txt2img(richPrompt, { model: 'black-forest-labs/FLUX.1-schnell' });
-          return el.src;
-        } catch (_) {
-          try {
-            var el2 = await puter.ai.txt2img(richPrompt, { model: 'dall-e-3' });
-            return el2.src;
-          } catch (_2) {
-            var el3 = await puter.ai.txt2img(richPrompt);
-            return el3.src;
-          }
-        }
-      }
-
-      function typeEffect(el, fullText, doneCb) {
-        var clean = fullText.replace(/CHART_JSON:\s*\{[\s\S]*\}/g, '').replace(/[\*#]/g, '').trim();
-        var words = clean.split(' '), i = 0;
-        var timer = setInterval(function () {
-          i += 5;
-          if (i >= words.length) {
-            clearInterval(timer); el.innerHTML = formatText(fullText); doneCb();
-          } else {
-            el.textContent = words.slice(0, i).join(' ');
-          }
-        }, 20);
-      }
-
-      function attachCodeHandlers(bubble) {
-        bubble.querySelectorAll('.code-block').forEach(function (blk) {
-          var codeText = blk.querySelector('code').textContent;
-          var cp = blk.querySelector('.copy');
-          if (cp) cp.addEventListener('click', function () {
-            copyToClipboard(codeText); cp.textContent = 'تم';
-            setTimeout(function () { cp.textContent = 'نسخ'; }, 1500);
-          });
-          var rn = blk.querySelector('.run');
-          if (rn) rn.addEventListener('click', function () {
-            document.getElementById('modalFrame').srcdoc = codeText;
-            document.getElementById('codeModal').classList.add('open');
-          });
-          var zp = blk.querySelector('.zip');
-          if (zp) zp.addEventListener('click', async function () {
-            if (typeof JSZip === 'undefined') return;
-            var zip = new JSZip(); zip.file('index.html', codeText);
-            var blob = await zip.generateAsync({ type: 'blob' });
-            var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nexus-project.zip'; a.click();
-          });
-        });
-      }
-
-      function renderMessages(messages, animateLast, isThinking, scrollBottom) {
-        stopSpeaking();
-        chatView.innerHTML = '';
-        if (!messages.length && !isThinking) {
-          var w = document.createElement('div');
-          w.className = 'welcome';
-          w.innerHTML =
-            '<div class="orbit-wrap">' +
-              '<svg class="orbit-svg" viewBox="0 0 120 120">' +
-                '<defs>' +
-                  '<radialGradient id="orbIce" cx="50%" cy="50%" r="48%"><stop offset="35%" stop-color="#7dd3fc" stop-opacity="0.28"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>' +
-                  '<linearGradient id="orbChrA" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="var(--orbit-b)"/><stop offset="100%" stop-color="var(--orbit-a)"/></linearGradient>' +
-                '</defs>' +
-                '<circle cx="60" cy="60" r="46" fill="url(#orbIce)"/>' +
-                '<ellipse class="orbit-ring-1" cx="60" cy="60" rx="34" ry="25" transform="rotate(-24 60 60)" stroke="url(#orbChrA)" stroke-width="8.5"/>' +
-                '<ellipse class="orbit-ring-2" cx="60" cy="60" rx="34" ry="25" transform="rotate(36 60 60)" stroke="url(#orbChrA)" stroke-width="7.5" opacity="0.9"/>' +
-                '<ellipse cx="60" cy="60" rx="34" ry="25" transform="rotate(96 60 60)" stroke="url(#orbChrA)" stroke-width="6" opacity="0.75"/>' +
-                '<circle cx="60" cy="60" r="18" fill="#05070a" stroke="var(--cyan)" stroke-width="1.2" stroke-opacity="0.5"/>' +
-              '</svg>' +
-            '</div>' +
-            '<h1>APEX AI</h1>' +
-            '<div class="welcome-ver">v3.0 // NEURAL CORE</div>' +
-            '<div class="status-pill"><i></i><span>SYSTEM ONLINE</span></div>';
-          var grid = document.createElement('div');
-          grid.className = 'sug-grid';
-          var curL = (UI_I18N[document.documentElement.lang] || UI_I18N.ar);
-          var items = [
-            { t: curL.sug1, i: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>' },
-            { t: curL.sug2, i: '<svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>' },
-            { t: curL.sug3, i: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' },
-            { t: curL.sug4, i: '<svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>' }
-          ];
-          items.forEach(function (item) {
-            var card = document.createElement('div');
-            card.className = 'sug-card';
-            card.innerHTML = item.i + '<span>' + item.t + '</span>';
-            card.addEventListener('click', function () { msgInput.value = item.t; sendMessage(); });
-            grid.appendChild(card);
-          });
-          w.appendChild(grid); chatView.appendChild(w); return;
-        }
-
-        messages.forEach(function (m, idx) {
-          if (m.role === 'model' && !m.text && !m.imageUrl && !m.imageDataUrl) return;
-          var row = document.createElement('div');
-          row.className = 'msg-row ' + (m.role === 'user' ? 'user' : 'model');
-          var bubble = document.createElement('div');
-          bubble.className = 'bubble';
-          var chartObj = m.role === 'model' ? extractChart(m.text || '') : null;
-
-          if (animateLast && idx === messages.length - 1 && m.role === 'model' && !m.imageUrl && (m.text || '').length > 20) {
-            typeEffect(bubble, m.text, function () {
-              attachCodeHandlers(bubble);
-              if (chartObj) renderChartBox(bubble, chartObj);
-            });
-          } else {
-            bubble.innerHTML = formatText(m.text || '');
-            attachCodeHandlers(bubble);
-            if (chartObj) renderChartBox(bubble, chartObj);
-          }
-
-          if (m.imageDataUrl || m.imageUrl) {
-            var imgSrc = m.imageDataUrl || m.imageUrl;
-            var img = document.createElement('img'); img.className = 'msg-media'; img.src = imgSrc;
-            img.addEventListener('click', function () {
-              document.getElementById('zoomImg').src = imgSrc;
-              document.getElementById('imgZoomModal').classList.add('open');
-            });
-            bubble.appendChild(img);
-          }
-          row.appendChild(bubble);
-
-          if (m.role === 'model') {
-            var actions = document.createElement('div'); actions.className = 'msg-actions';
-
-            var speakB = document.createElement('button'); speakB.className = 'act-icon'; speakB.title = 'استماع / إيقاف'; speakB.innerHTML = SVG_SPEAK;
-            speakB.addEventListener('click', function () { toggleSpeak(m.text || '', speakB); });
-            actions.appendChild(speakB);
-
-            var copyB = document.createElement('button'); copyB.className = 'act-icon'; copyB.title = 'نسخ'; copyB.innerHTML = SVG_COPY;
-            copyB.addEventListener('click', function () {
-              copyToClipboard(m.text || ''); copyB.innerHTML = SVG_DONE;
-              setTimeout(function () { copyB.innerHTML = SVG_COPY; }, 1500);
-            });
-            actions.appendChild(copyB);
-
-            var shareB = document.createElement('button'); shareB.className = 'act-icon'; shareB.title = 'مشاركة'; shareB.innerHTML = SVG_SHARE;
-            shareB.addEventListener('click', function () {
-              if (navigator.share) navigator.share({ text: m.text || '' }).catch(function () {});
-              else copyToClipboard(m.text || '');
-            });
-            actions.appendChild(shareB);
-
-            var favB = document.createElement('button'); favB.className = 'act-icon'; favB.title = 'حفظ'; favB.innerHTML = SVG_SAVE;
-            favB.addEventListener('click', function () {
-              favs.unshift(m.text || ''); try { localStorage.setItem(userKey('nexus_favs'), JSON.stringify(favs.slice(0, 30))); } catch (e) {}
-              favB.innerHTML = SVG_DONE;
-            });
-            actions.appendChild(favB);
-
-            if (m.imageUrl) {
-              var dl = document.createElement('a'); dl.className = 'act-icon'; dl.title = 'تنزيل';
-              dl.href = m.imageUrl; dl.download = 'nexus-image.png';
-              dl.target = '_blank'; dl.innerHTML = SVG_DL; actions.appendChild(dl);
-            }
-
-            var flagB = document.createElement('button'); flagB.className = 'act-icon report'; flagB.title = 'إبلاغ عن محتوى'; flagB.innerHTML = SVG_FLAG;
-            flagB.addEventListener('click', function () {
-              pendingReportSnippet = (m.text || '') + (m.imageUrl ? ' [IMAGE]' : '');
-              reportModal.classList.add('open');
-            });
-            actions.appendChild(flagB);
-
-            row.appendChild(actions);
-          }
-          chatView.appendChild(row);
-        });
-
-        if (isThinking) {
-          var tRow = document.createElement('div');
-          tRow.className = 'msg-row model';
-          tRow.innerHTML = '<div class="thinking-wrap">' + SVG_CHECKLIST + '<div class="typing-dots"><span></span><span></span><span></span></div></div>';
-          chatView.appendChild(tRow);
-        }
-        if (scrollBottom) {
-          chatView.scrollTop = chatView.scrollHeight;
-        }
-      }
-
-      function getGuestUsage() {
-        try { return JSON.parse(localStorage.getItem('nexus_guest_usage') || '{"msgs":0,"imgs":0}'); } catch (_) { return { msgs: 0, imgs: 0 }; }
-      }
-      function saveGuestUsage(u) {
-        try { localStorage.setItem('nexus_guest_usage', JSON.stringify(u)); } catch (_) {}
-      }
-
-      async function sendMessage() {
-        if (!navigator.onLine) {
-          alert('لا يوجد اتصال بالإنترنت حالياً.');
-          return;
-        }
-        var text = (msgInput.value.trim() + attachedText).trim();
-        if (!text && !attachedFile) return;
-
-
-        if (!currentChatId) {
-          currentChatId = Date.now().toString();
-          chats.unshift({ id: currentChatId, title: msgInput.value.trim() || 'ملف مرفق', messages: [] });
-        }
-        var chat = chats.find(function (c) { return c.id === currentChatId; });
-        chat.messages.push({
-          role: 'user', text: text || 'حلل هذا الملف',
-          imageBase64: attachedFile ? attachedFile.base64 : null,
-          imageMime: attachedFile ? attachedFile.mime : null,
-          imageDataUrl: attachedFile ? attachedFile.dataUrl : null
-        });
-        msgInput.value = ''; msgInput.style.height = 'auto'; clearAttachment();
-        saveChats();
-        renderMessages(chat.messages, false, true, true);
-        sendBtn.disabled = true;
-
-        var nbSys = activeNotebook
-          ? ('أنت تعمل داخل دفتر الملاحظات "' + activeNotebook.title + '".\n' + (activeNotebook.sources ? 'المصادر:\n' + activeNotebook.sources + '\n' : '') + (activeNotebook.instr || ''))
-          : '';
-        var memSys = (memAbout || memStyle)
-          ? ('ذاكرة المستخدم الدائمة:\n' + (memAbout ? ('معلومات عن المستخدم: ' + memAbout + '\n') : '') + (memStyle ? ('أسلوب الرد المفضل: ' + memStyle) : ''))
-          : '';
-        var combinedSys = [currentSys, customInstruction, memSys, nbSys].filter(Boolean).join('\n');
-
-        var didStream = false;
-        var totalMsgs = chat.messages.length;
-        var payloadObj = {
-          mode: currentMode, system: combinedSys || undefined,
-          messages: chat.messages.map(function (m, idx) {
-            var keepMedia = idx >= totalMsgs - 2;
-            return {
-              role: m.role,
-              text: m.text,
-              imagePrompt: m.imagePrompt || undefined,
-              imageBase64: keepMedia ? m.imageBase64 : null,
-              imageMime: keepMedia ? m.imageMime : null
-            };
-          })
-        };
-        async function fallbackNormalChat(replaceLast) {
-          var r2 = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payloadObj)
-          });
-          var d2 = await r2.json();
-          if (!r2.ok) {
-            var errMsg = 'خطأ: ' + (d2.error || 'حاول مجدداً');
-            if (replaceLast) chat.messages[chat.messages.length - 1] = { role: 'model', text: errMsg };
-            else chat.messages.push({ role: 'model', text: errMsg });
-          } else if (d2.imagePrompt && !d2.imageUrl) {
-            renderMessages(chat.messages, false, true, false);
-            var imgUrl2 = await generateSmartImage(d2.imagePrompt);
-            if (replaceLast) chat.messages[chat.messages.length - 1] = { role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl2, imagePrompt: d2.imagePrompt };
-            else chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl2, imagePrompt: d2.imagePrompt });
-          } else {
-            var okObj = { role: 'model', text: d2.text || '', imageUrl: d2.imageUrl || null, imagePrompt: d2.imagePrompt || undefined };
-            if (replaceLast) chat.messages[chat.messages.length - 1] = okObj;
-            else chat.messages.push(okObj);
-          }
-        }
-        try {
-          var res = await fetch('/api/chat-stream', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payloadObj)
-          });
-          var ct = res.headers.get('content-type') || '';
-          if (!res.ok || ct.indexOf('application/json') !== -1 || !res.body) {
-            var data = await res.json();
-            if (!res.ok) {
-              await fallbackNormalChat(false);
-            } else if (data.imagePrompt && !data.imageUrl) {
-              renderMessages(chat.messages, false, true, false);
-              var imgUrl = await generateSmartImage(data.imagePrompt);
-              chat.messages.push({ role: 'model', text: 'إليك الصورة:', imageUrl: imgUrl, imagePrompt: data.imagePrompt });
-            } else {
-              chat.messages.push({ role: 'model', text: data.text || '', imageUrl: data.imageUrl || null, imagePrompt: data.imagePrompt || undefined });
-            }
-          } else {
-            didStream = true;
-            var modelMsg = null;
-            var liveBubble = null;
-            function ensureModelRow() {
-              if (!modelMsg) {
-                modelMsg = { role: 'model', text: '' };
-                chat.messages.push(modelMsg);
-                renderMessages(chat.messages, false, false, true);
-                var bubbles = chatView.querySelectorAll('.msg-row.model .bubble');
-                liveBubble = bubbles[bubbles.length - 1];
-              }
-            }
-            var reader = res.body.getReader();
-            var dec = new TextDecoder();
-            var sBuf = '';
-            var gotDone = false;
-            var pendingImgPrompt = '';
-            function handleLine(ln) {
-              if (!ln || !ln.trim()) return;
-              try {
-                var pkt = JSON.parse(ln);
-                if (pkt.error && (!modelMsg || !modelMsg.text)) {
-                  ensureModelRow();
-                  modelMsg.text = 'خطأ: ' + pkt.error;
-                  if (liveBubble) liveBubble.innerHTML = formatText(modelMsg.text);
-                }
-                if (pkt.imageUrl) {
-                  ensureModelRow();
-                  modelMsg.text = pkt.text || 'إليك الصورة:';
-                  modelMsg.imageUrl = pkt.imageUrl;
-                  if (pkt.imagePrompt) modelMsg.imagePrompt = pkt.imagePrompt;
-                }
-                if (pkt.imagePrompt && !pkt.imageUrl) {
-                  pendingImgPrompt = pkt.imagePrompt;
-                }
-                if (pkt.chunk) {
-                  ensureModelRow();
-                  modelMsg.text += pkt.chunk;
-                  if (liveBubble) liveBubble.innerHTML = formatText(modelMsg.text);
-                  chatView.scrollTop = chatView.scrollHeight;
-                }
-                if (pkt.done) gotDone = true;
-              } catch (_) {}
-            }
-            while (true) {
-              var rd = await reader.read();
-              if (rd.done) break;
-              sBuf += dec.decode(rd.value, { stream: true });
-              var lines = sBuf.split('\n');
-              sBuf = lines.pop() || '';
-              for (var li = 0; li < lines.length; li++) handleLine(lines[li]);
-            }
-            if (sBuf.trim()) handleLine(sBuf);
-            if (pendingImgPrompt) {
-              didStream = false;
-              renderMessages(chat.messages, false, true, false);
-              var imgUrlS = await generateSmartImage(pendingImgPrompt);
-              var imgObjS = { role: 'model', text: 'إليك الصورة:', imageUrl: imgUrlS, imagePrompt: pendingImgPrompt };
-              if (modelMsg) chat.messages[chat.messages.length - 1] = imgObjS;
-              else chat.messages.push(imgObjS);
-            } else if (!modelMsg || (!modelMsg.text.trim() && !modelMsg.imageUrl) || !gotDone) {
-              didStream = false;
-              await fallbackNormalChat(Boolean(modelMsg));
-            }
-          }
-        } catch (e) {
-          try {
-            await fallbackNormalChat(Boolean(modelMsg));
-            didStream = false;
-          } catch (e2) {
-            var failObj = { role: 'model', text: 'تعذر إتمام الطلب، حاول مجدداً بعد لحظات.' };
-            if (modelMsg) chat.messages[chat.messages.length - 1] = failObj;
-            else chat.messages.push(failObj);
-            didStream = false;
-          }
-        } finally {
-          sendBtn.disabled = false; saveChats(); renderMessages(chat.messages, !didStream, false, false);
-        }
-      }
-
-      var UI_I18N = {
-        ar: {
-          dir: 'rtl',
-          searchPh: 'ابحث في المحادثات...',
-          newChat: 'محادثة جديدة', library: 'المكتبة', gallery: 'الصور', exportNav: 'تصدير المحادثة', exportTitle: 'تصدير المحادثة الحالية',
-          custom: 'تخصيص', memory: 'الذاكرة المخصّصة',
-          notebooksSec: 'دفاتر الملاحظات', newNb: 'دفتر ملاحظات جديد', chatsSec: 'المحادثات',
-          msgPh: 'اسأل APEX AI...',
-          chipProj: 'تحليل مشروع', chipChart: 'مخطط بياني', chipCode: 'فحص كود', chipWeb: 'بحث حي', chipImg: 'صورة',
-          settingsTitle: 'الحساب', langTitle: 'لغة التطبيق (الواجهة)', themeTitle: 'الستايلات والألوان', themeNav: 'الستايلات', langNav: 'لغة التطبيق',
-          privacyLink: 'عرض سياسة الخصوصية', logout: 'تسجيل الخروج',
-          tCrimson: 'أحمر غامض', tGold: 'ذهبي فخم', tEmerald: 'أخضر زمردي', tIce: 'أزرق جليدي',
-          mDaily: 'الوضع الشامل', mDailySub: 'سريع، ذكي، ومباشر',
-          mMulti: 'العقول المتعددة', mMultiSub: 'رأي الخبير + الناقد + الخطة',
-          mDeep: 'تحليل أعمق', mDeepSub: 'تفكير منطقي وتحليل مفصل',
-          mCode: 'خبير برمجة', mCodeSub: 'بناء، فحص ثغرات، وتشغيل',
-          customTitle: 'تخصيص APEX AI', saveCustom: 'حفظ التخصيص',
-          memTitle: 'الذاكرة المخصّصة', saveMem: 'حفظ الذاكرة', clearMem: 'مسح',
-          libTitle: 'المكتبة (الردود المحفوظة)', galTitle: 'معرض الصور',
-          repTitle: 'الإبلاغ عن محتوى غير لائق', repSend: 'إرسال البلاغ',
-          sug1: 'اشرح أو لخّص لي أي موضوع بوضوح',
-          sug2: 'اكتب لي كوداً أو صحّح أخطاء برمجية',
-          sug3: 'ابحث عن آخر الأخبار والمعلومات الحية',
-          sug4: 'أنشئ صورة بالذكاء الاصطناعي أو مخططاً'
-        },
-        en: {
-          dir: 'ltr',
-          searchPh: 'Search chats...',
-          newChat: 'New Chat', library: 'Library', gallery: 'Images', exportNav: 'Export Chat', exportTitle: 'Export Current Chat',
-          custom: 'Customize', memory: 'Custom Memory',
-          notebooksSec: 'Notebooks', newNb: 'New Notebook', chatsSec: 'Chats',
-          msgPh: 'Ask APEX AI...',
-          chipProj: 'Project Analysis', chipChart: 'Chart', chipCode: 'Code Audit', chipWeb: 'Live Search', chipImg: 'Image',
-          settingsTitle: 'Account', langTitle: 'App Language (Interface)', themeTitle: 'Themes & Colors', themeNav: 'Themes', langNav: 'App Language',
-          privacyLink: 'View Privacy Policy', logout: 'Log Out',
-          tCrimson: 'Crimson Dark', tGold: 'Luxury Gold', tEmerald: 'Emerald', tIce: 'Ice Blue',
-          mDaily: 'All-in-One', mDailySub: 'Fast, smart, and direct',
-          mMulti: 'Multi-Mind', mMultiSub: 'Expert + Critic + Final Plan',
-          mDeep: 'Deep Analysis', mDeepSub: 'Step-by-step reasoning',
-          mCode: 'Code Expert', mCodeSub: 'Build, audit, and run',
-          customTitle: 'Customize APEX AI', saveCustom: 'Save Instructions',
-          memTitle: 'Custom Memory', saveMem: 'Save Memory', clearMem: 'Clear',
-          libTitle: 'Library (Saved Replies)', galTitle: 'Image Gallery',
-          repTitle: 'Report Inappropriate Content', repSend: 'Submit Report',
-          sug1: 'Explain or summarize any topic clearly',
-          sug2: 'Write code or fix programming bugs',
-          sug3: 'Search latest news and live info',
-          sug4: 'Generate an AI image or chart'
-        },
-        fr: {
-          dir: 'ltr',
-          searchPh: 'Rechercher...',
-          newChat: 'Nouveau chat', library: 'Bibliothèque', gallery: 'Images', exportNav: 'Exporter le chat', exportTitle: 'Exporter la discussion',
-          custom: 'Personnaliser', memory: 'Mémoire perso',
-          notebooksSec: 'Carnets', newNb: 'Nouveau carnet', chatsSec: 'Discussions',
-          msgPh: 'Demander à APEX AI...',
-          chipProj: 'Analyse projet', chipChart: 'Graphique', chipCode: 'Audit code', chipWeb: 'Recherche live', chipImg: 'Image',
-          settingsTitle: 'Compte', langTitle: "Langue de l'application", themeTitle: 'Thèmes & Couleurs', themeNav: 'Thèmes', langNav: "Langue de l'app",
-          privacyLink: 'Politique de confidentialité', logout: 'Déconnexion',
-          tCrimson: 'Rouge Sombre', tGold: 'Or Luxe', tEmerald: 'Émeraude', tIce: 'Bleu Glace',
-          mDaily: 'Mode Complet', mDailySub: 'Rapide, intelligent et direct',
-          mMulti: 'Multi-Esprits', mMultiSub: 'Expert + Critique + Plan',
-          mDeep: 'Analyse Profonde', mDeepSub: 'Raisonnement étape par étape',
-          mCode: 'Expert Code', mCodeSub: 'Créer, auditer et exécuter',
-          customTitle: 'Personnaliser APEX AI', saveCustom: 'Enregistrer',
-          memTitle: 'Mémoire personnalisée', saveMem: 'Enregistrer', clearMem: 'Effacer',
-          libTitle: 'Bibliothèque (Favoris)', galTitle: "Galerie d'images",
-          repTitle: 'Signaler un contenu', repSend: 'Envoyer le signalement',
-          sug1: 'Expliquer ou résumer un sujet clairement',
-          sug2: 'Écrire du code ou corriger des bugs',
-          sug3: 'Rechercher les dernières actualités',
-          sug4: 'Créer une image IA ou un graphique'
-        }
-      };
-      function applyAppLang(lang) {
-        var L = UI_I18N[lang] || UI_I18N.ar;
-        document.documentElement.lang = lang || 'ar';
-        document.documentElement.dir = L.dir;
-        try { localStorage.setItem('void_app_lang_v1', lang || 'ar'); } catch (_) {}
-        var setTxt = function (sel, txt) { var el = document.querySelector(sel); if (el) el.textContent = txt; };
-        document.getElementById('drawerSearchInput').placeholder = L.searchPh;
-        setTxt('#newChatBtn span', L.newChat);
-        setTxt('#libraryBtn span', L.library);
-        setTxt('#galleryBtn span', L.gallery);
-        setTxt('#exportNavBtn span', L.exportNav);
-        setTxt('#exportModalTitle', L.exportTitle);
-        setTxt('#customBtn span', L.custom);
-        setTxt('#memoryNavBtn span', L.memory);
-        var secs = document.querySelectorAll('.d-sec-title span');
-        if (secs[0]) secs[0].textContent = L.notebooksSec;
-        if (secs[1]) secs[1].textContent = L.chatsSec;
-        setTxt('#notesBtn span', L.newNb);
-        msgInput.placeholder = L.msgPh;
-        var chips = document.querySelectorAll('.q-chip');
-        if (chips[0]) chips[0].textContent = L.chipProj;
-        if (chips[1]) chips[1].textContent = L.chipChart;
-        if (chips[2]) chips[2].textContent = L.chipCode;
-        if (chips[3]) chips[3].textContent = L.chipWeb;
-        if (chips[4]) chips[4].textContent = L.chipImg;
-        setTxt('#settingsModal .modal-head span', L.settingsTitle);
-        setTxt('#themeNavBtn span', L.themeNav);
-        setTxt('#langNavBtn span', L.langNav);
-        setTxt('#langModalTitle', L.langTitle);
-        setTxt('#themeModalTitle', L.themeTitle);
-        setTxt('#settingsPrivacyLink', L.privacyLink);
-        setTxt('#logoutBtn', L.logout);
-        setTxt('#drawerLogoutLabel', L.logout);
-        var mopts = document.querySelectorAll('.mode-opt');
-        if (mopts[0]) { mopts[0].querySelector('.mode-opt-title').textContent = L.mDaily; mopts[0].querySelector('.mode-opt-sub').textContent = L.mDailySub; }
-        if (mopts[1]) { mopts[1].querySelector('.mode-opt-title').textContent = L.mMulti; mopts[1].querySelector('.mode-opt-sub').textContent = L.mMultiSub; }
-        if (mopts[2]) { mopts[2].querySelector('.mode-opt-title').textContent = L.mDeep; mopts[2].querySelector('.mode-opt-sub').textContent = L.mDeepSub; }
-        if (mopts[3]) { mopts[3].querySelector('.mode-opt-title').textContent = L.mCode; mopts[3].querySelector('.mode-opt-sub').textContent = L.mCodeSub; }
-        setTxt('#customModal .modal-head span', L.customTitle);
-        setTxt('#saveCustomBtn', L.saveCustom);
-        setTxt('#memoryModal .modal-head span', L.memTitle);
-        setTxt('#saveMemoryBtn', L.saveMem);
-        setTxt('#clearMemoryBtn', L.clearMem);
-        setTxt('#libraryModal .modal-head span', L.libTitle);
-        setTxt('#galleryModal .modal-head span', L.galTitle);
-        setTxt('#reportModal .modal-head span', L.repTitle);
-        setTxt('#submitReportBtn', L.repSend);
-        document.querySelectorAll('.lang-opt').forEach(function (b) {
-          b.style.borderColor = (b.getAttribute('data-lang') === (lang || 'ar')) ? 'var(--cyan)' : 'rgba(255,255,255,0.1)';
-        });
-        if (!currentChatId && chatView && chatView.querySelector('.welcome')) {
-          var sugs = chatView.querySelectorAll('.sug-card span');
-          if (sugs[0]) sugs[0].textContent = L.sug1;
-          if (sugs[1]) sugs[1].textContent = L.sug2;
-          if (sugs[2]) sugs[2].textContent = L.sug3;
-          if (sugs[3]) sugs[3].textContent = L.sug4;
-        }
-      }
-      document.querySelectorAll('.lang-opt').forEach(function (b) {
-        b.addEventListener('click', function () { applyAppLang(b.getAttribute('data-lang')); });
-      });
-      try { applyAppLang(localStorage.getItem('void_app_lang_v1') || 'ar'); } catch (_) {}
-
-      function applyTheme(t) {
-        var val = t || 'spatial';
-        if (val === 'spatial') document.documentElement.removeAttribute('data-theme');
-        else document.documentElement.setAttribute('data-theme', val);
-        document.querySelectorAll('.theme-card').forEach(function (c) {
-          c.classList.toggle('active', c.getAttribute('data-t') === val);
-        });
-        try { localStorage.setItem('void_theme_v3', val); } catch (_) {}
-      }
-      try { applyTheme(localStorage.getItem('void_theme_v3') || 'spatial'); } catch (_) {}
-      document.querySelectorAll('.theme-opt').forEach(function (b) {
-        b.addEventListener('click', function () { applyTheme(b.getAttribute('data-t')); });
-      });
-      if (currentUser) {
-        loadUserData();
-        fetch('/api/track-login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(currentUser)
-        }).then(function (r) { return r.json(); }).then(function (d) {
-          if (d && d.isOwner && d.adminKey) {
-            currentUser.isOwner = true;
-            currentUser.adminKey = d.adminKey;
-            try {
-              localStorage.setItem('nexus_user_v1', JSON.stringify(currentUser));
-              localStorage.setItem('void_admin_key', d.adminKey);
-            } catch (_) {}
-            var opb = document.getElementById('ownerPanelBtn');
-            if (opb) opb.classList.remove('hidden');
-          }
-        }).catch(function () {});
-      } else {
-        authScreen.classList.remove('hidden');
-      }
+    const contentDiv = document.createElement('div');
+    contentDiv.className = 'msg-content';
+    
+    // معالجة النص (دعم الماركداون البسيط)
+    let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+    contentDiv.innerHTML = formattedText;
+
+    if (imageUrl) {
+      const img = document.createElement('img');
+      img.src = imageUrl;
+      img.style.cssText = "width:100%; border-radius:12px; margin-top:8px; display:block;";
+      contentDiv.appendChild(img);
+    }
+    
+    msgDiv.appendChild(contentDiv);
+
+    // أزرار الإجراءات (نسخ، إعجاب، الخ)
+    const actionsDiv = document.createElement('div');
+    actionsDiv.className = 'msg-actions';
+    actionsDiv.innerHTML = `
+      <button onclick="copyText(this)">📋 نسخ</button>
+      <button>👍</button>
+      <button>👎</button>
+    `;
+    msgDiv.appendChild(actionsDiv);
+
+    chatArea.appendChild(msgDiv);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  // زر النسخ (تم إصلاحه لنسخ الرسالة فقط)
+  window.copyText = (btn) => {
+    // نبحث عن أقرب عنصر نصي للزر
+    const msgContent = btn.closest('.msg').querySelector('.msg-content');
+    const textToCopy = msgContent.innerText;
+    
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      const originalText = btn.innerText;
+      btn.innerText = '✅ تم النسخ';
+      setTimeout(() => btn.innerText = originalText, 2000);
     });
-  </script>
-</body>
+  };
+
+  async function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text || isGenerating) return;
+
+    chatInput.value = '';
+    chatInput.style.height = 'auto'; // تصفير الطول
+    
+    // 1. إضافة رسالة المستخدم
+    addMessageToUI('user', text);
+    
+    // 2. إضافة رسالة مؤقتة للذكاء الاصطناعي
+    isGenerating = true;
+    const loadingId = 'loading-' + Date.now();
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'msg ai';
+    loadingDiv.id = loadingId;
+    loadingDiv.innerHTML = `<div class="msg-content" style="color:var(--muted);">جاري التفكير...</div>`;
+    chatArea.appendChild(loadingDiv);
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    // تحديث السياق
+    currentMessages.push({ role: 'user', text: text });
+
+    try {
+      // 3. الاتصال بالخادم (البث المباشر)
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: currentMessages,
+          mode: 'daily' // يمكن تغييره حسب إعدادات المستخدم
+        })
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || 'فشل الاتصال بالخادم');
+      }
+
+      const data = await response.json();
+      
+      // مسح رسالة التحميل
+      document.getElementById(loadingId).remove();
+
+      // 4. إضافة رد الذكاء الاصطناعي
+      addMessageToUI('model', data.text, data.imageUrl);
+      currentMessages.push({ role: 'model', text: data.text, imageUrl: data.imageUrl });
+
+      // حفظ المحادثة محلياً (يمكن تحسينه لاحقاً)
+      localStorage.setItem('apex_current_chat', JSON.stringify(currentMessages));
+
+    } catch (error) {
+      document.getElementById(loadingId).innerHTML = `<div class="msg-content" style="color:#ef4444; border-color:#ef4444;">خطأ: ${error.message}</div>`;
+    } finally {
+      isGenerating = false;
+    }
+  }
+
+  document.getElementById('sendBtn').onclick = sendMessage;
+  chatInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // ====== 5. القائمة الجانبية والأقسام ======
+  const drawer = document.getElementById('drawer');
+  const overlay = document.getElementById('drawerOverlay');
+
+  function toggleDrawer(open) {
+    if (open) {
+      overlay.style.display = 'block';
+      setTimeout(() => overlay.style.opacity = '1', 10);
+      drawer.style.right = '0';
+    } else {
+      overlay.style.opacity = '0';
+      setTimeout(() => overlay.style.display = 'none', 300);
+      drawer.style.right = '-320px';
+    }
+  }
+
+  document.getElementById('openDrawerBtn').onclick = () => toggleDrawer(true);
+  document.getElementById('closeDrawerBtn').onclick = () => toggleDrawer(false);
+  overlay.onclick = () => toggleDrawer(false);
+
+  window.showSection = (sectionId) => {
+    document.querySelectorAll('[id^="section-"]').forEach(el => el.style.display = 'none');
+    const target = document.getElementById('section-' + sectionId);
+    if (target) target.style.display = 'block';
+  };
+
+  // ====== 6. أدوات مساعدة ======
+  window.fillInput = (text) => {
+    chatInput.value = text;
+    chatInput.focus();
+  };
+
+  window.startNewChat = () => {
+    currentMessages = [];
+    chatArea.innerHTML = `
+      <div class="msg ai" style="margin-top: 20px;">
+        <div class="msg-content">مرحباً بك مجدداً! أنا هنا لمساعدتك.</div>
+      </div>`;
+    toggleDrawer(false);
+    localStorage.removeItem('apex_current_chat');
+  };
+
+  window.logout = () => {
+    localStorage.removeItem('apex_user');
+    localStorage.removeItem('apex_current_chat');
+    document.cookie = "apex_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    window.location.reload();
+  };
+
+  function loadChatHistory() {
+    const saved = localStorage.getItem('apex_current_chat');
+    if (saved) {
+      currentMessages = JSON.parse(saved);
+      chatArea.innerHTML = ''; // مسح الترحيب
+      currentMessages.forEach(msg => addMessageToUI(msg.role, msg.text, msg.imageUrl));
+    }
+  }
+  
+  // تغيير الثيم
+  document.getElementById('themeSelector').onchange = (e) => {
+    const theme = e.target.value;
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('apex_theme', theme);
+  };
+  // تحميل الثيم المحفوظ
+  const savedTheme = localStorage.getItem('apex_theme');
+  if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+
+</script></body>
 </html>
