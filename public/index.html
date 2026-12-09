@@ -1,11 +1,11 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
-  <title>VOID AI</title>
+  <title>APEX AI</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -540,7 +540,7 @@
           <circle cx="60" cy="60" r="18" fill="#05070a" stroke="#7dd3fc" stroke-width="1.2" stroke-opacity="0.5"/>
         </svg>
       </div>
-      <div class="auth-title">VOID AI</div>
+      <div class="auth-title">APEX AI</div>
       <p class="auth-sub">Your all-in-one AI assistant for analysis, coding, charts, and image generation</p>
 
       <button class="sso-google" id="googleSignInBtn" type="button">
@@ -561,35 +561,35 @@
     </button>
 
     <button class="mode-trigger" id="modeTrigger">
-      <span id="modeLabel">VOID AI</span>
+      <span id="modeLabel">APEX AI</span>
       <svg style="width:16px;height:16px;color:var(--muted)" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
     </button>
 
     <div class="top-spacer"></div>
 
     <div class="mode-menu" id="modeMenu">
-      <button class="mode-opt active" data-mode="daily" data-label="VOID AI" data-sys="">
+      <button class="mode-opt active" data-mode="daily" data-label="APEX AI" data-sys="">
         <div>
           <span class="mode-opt-title">الوضع الشامل</span>
           <span class="mode-opt-sub">سريع، ذكي، ومباشر</span>
         </div>
         <span class="mode-check">✓</span>
       </button>
-      <button class="mode-opt" data-mode="multi" data-label="VOID عقول" data-sys="أنت VOID AI في وضع العقول المتعددة. ناقش كل طلب من 3 زوايا واضحة: 1) رأي الخبير التقني، 2) رأي الناقد الصريح (المخاطر)، 3) الخطة النهائية الأفضل.">
+      <button class="mode-opt" data-mode="multi" data-label="APEX عقول" data-sys="أنت APEX AI في وضع العقول المتعددة. ناقش كل طلب من 3 زوايا واضحة: 1) رأي الخبير التقني، 2) رأي الناقد الصريح (المخاطر)، 3) الخطة النهائية الأفضل.">
         <div>
           <span class="mode-opt-title">العقول المتعددة</span>
           <span class="mode-opt-sub">رأي الخبير + الناقد + الخطة</span>
         </div>
         <span class="mode-check"></span>
       </button>
-      <button class="mode-opt" data-mode="deep" data-label="VOID أعمق" data-sys="أنت VOID AI في وضع التحليل العميق. فكّر خطوة بخطوة وقدم إجابات عميقة ومفصلة.">
+      <button class="mode-opt" data-mode="deep" data-label="APEX أعمق" data-sys="أنت APEX AI في وضع التحليل العميق. فكّر خطوة بخطوة وقدم إجابات عميقة ومفصلة.">
         <div>
           <span class="mode-opt-title">تحليل أعمق</span>
           <span class="mode-opt-sub">تفكير منطقي وتحليل مفصل</span>
         </div>
         <span class="mode-check"></span>
       </button>
-      <button class="mode-opt" data-mode="code" data-label="VOID مبرمج" data-sys="أنت VOID AI في وضع الهندسة البرمجية. اكتب أكواداً نظيفة، افحص الثغرات، وقدّم حلولاً قابلة للتشغيل.">
+      <button class="mode-opt" data-mode="code" data-label="APEX مبرمج" data-sys="أنت APEX AI في وضع الهندسة البرمجية. اكتب أكواداً نظيفة، افحص الثغرات، وقدّم حلولاً قابلة للتشغيل.">
         <div>
           <span class="mode-opt-title">خبير برمجة</span>
           <span class="mode-opt-sub">بناء، فحص ثغرات، وتشغيل</span>
@@ -610,7 +610,7 @@
     <div class="drawer-top">
       <div class="drawer-brand-wrap">
         <img src="/icon.svg" alt="VOID" style="width:24px;height:24px;border-radius:6px;" />
-        <span class="drawer-brand">VOID AI</span>
+        <span class="drawer-brand">APEX AI</span>
       </div>
       <div class="drawer-top-btns">
         <button class="icon-plain" id="drawerSearchToggle" title="بحث">
@@ -679,7 +679,7 @@
 
       <button class="d-menu-item hidden" id="ownerPanelBtn" type="button" style="color:var(--cyan);font-weight:800;margin-top:8px;background:rgba(125,211,252,0.06);border:1px solid rgba(125,211,252,0.22);">
         <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span>VOID Console</span>
+        <span>APEX Console</span>
       </button>
     </div>
 
@@ -715,7 +715,7 @@
         <span id="previewName">ملف مرفق</span>
         <button class="remove-img" id="removeImgBtn">حذف</button>
       </div>
-      <textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل VOID AI..."></textarea>
+      <textarea class="msg-input" id="msgInput" rows="1" placeholder="اسأل APEX AI..."></textarea>
       <div class="composer-bottom">
         <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.csv,.js,.html,.css,.json,.md" hidden />
         <button class="icon-plain" id="imgBtn" title="إرفاق صورة أو ملف">
@@ -747,7 +747,7 @@
     <div class="nb-intro" id="nbIntroView">
       <svg class="nb-intro-icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       <h2>نقدّم لك "دفاتر الملاحظات"</h2>
-      <div class="nb-intro-sub">آفاق جديدة لمشاريعك | بمساعدة VOID Notebook</div>
+      <div class="nb-intro-sub">آفاق جديدة لمشاريعك | بمساعدة APEX Notebook</div>
 
       <div class="nb-features">
         <div class="nb-feat-row">
@@ -828,9 +828,9 @@
   <!-- Custom Instructions Modal -->
   <div class="modal" id="customModal">
     <div class="modal-box small">
-      <div class="modal-head"><span>تخصيص VOID AI</span><button class="icon-plain" id="closeCustom">✕</button></div>
+      <div class="modal-head"><span>تخصيص APEX AI</span><button class="icon-plain" id="closeCustom">✕</button></div>
       <div class="modal-body">
-        <p style="font-size:0.82rem;color:var(--muted);">اكتب تعليمات ثابتة يتذكرها VOID AI في كل محادثة (مثل: أجب باختصار، أو اشرح لي بلغة بسيطة).</p>
+        <p style="font-size:0.82rem;color:var(--muted);">اكتب تعليمات ثابتة يتذكرها APEX AI في كل محادثة (مثل: أجب باختصار، أو اشرح لي بلغة بسيطة).</p>
         <textarea class="field-box" id="customPromptInput" rows="4" placeholder="مثال: خاطبني دائماً بأسلوب تقني مختصر..."></textarea>
         <button class="btn-primary" id="saveCustomBtn">حفظ التخصيص</button>
       </div>
@@ -842,7 +842,7 @@
     <div class="modal-box small">
       <div class="modal-head"><span>الذاكرة المخصّصة</span><button class="icon-plain" id="closeMemory">✕</button></div>
       <div class="modal-body">
-        <p style="font-size:0.82rem;color:var(--muted);">أضف معلوماتك واهتماماتك هنا ليتذكرك VOID AI دائماً في كل محادثة.</p>
+        <p style="font-size:0.82rem;color:var(--muted);">أضف معلوماتك واهتماماتك هنا ليتذكرك APEX AI دائماً في كل محادثة.</p>
         <textarea class="field-box" id="memAboutInput" rows="3" placeholder="معلومات عنك (اسمك، بلدك، اهتماماتك، فريقك المفضل...)"></textarea>
         <textarea class="field-box" id="memStyleInput" rows="2" placeholder="كيف تفضل أسلوب الرد؟ (مثال: مختصر ومباشر، بالعربية...)"></textarea>
         <div style="display:flex;gap:8px;">
@@ -1444,8 +1444,8 @@
       document.getElementById('expMdBtn').addEventListener('click', function () {
         var chat = chats.find(function (c) { return c.id === currentChatId; });
         if (!chat || !chat.messages.length) return alert('لا توجد رسائل في المحادثة الحالية.');
-        var md = '# ' + (chat.title || 'VOID AI Chat') + '\n\n' + chat.messages.map(function (m) {
-          return '### ' + (m.role === 'user' ? 'User' : 'VOID AI') + '\n' + (m.text || '');
+        var md = '# ' + (chat.title || 'APEX AI Chat') + '\n\n' + chat.messages.map(function (m) {
+          return '### ' + (m.role === 'user' ? 'User' : 'APEX AI') + '\n' + (m.text || '');
         }).join('\n\n');
         downloadTextFile('void-chat-' + chat.id + '.md', md, 'text/markdown');
         document.getElementById('exportModal').classList.remove('open');
@@ -1714,7 +1714,7 @@
         }).catch(function () {});
         document.getElementById('reportNote').value = '';
         reportModal.classList.remove('open');
-        alert('تم استلام بلاغك، شكراً لمساعدتنا في الحفاظ على أمان VOID AI.');
+        alert('تم استلام بلاغك، شكراً لمساعدتنا في الحفاظ على أمان APEX AI.');
       });
 
       function saveChats() {
@@ -1783,7 +1783,7 @@
           });
         });
         if (!imgs.length) {
-          gList.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">لا توجد صور محفوظة بعد. اطلب من VOID AI رسم صورة!</div>';
+          gList.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">لا توجد صور محفوظة بعد. اطلب من APEX AI رسم صورة!</div>';
           return;
         }
         var grid = document.createElement('div');
@@ -1873,7 +1873,7 @@
                 '<circle cx="60" cy="60" r="18" fill="#05070a" stroke="var(--cyan)" stroke-width="1.2" stroke-opacity="0.5"/>' +
               '</svg>' +
             '</div>' +
-            '<h1>VOID AI</h1>' +
+            '<h1>APEX AI</h1>' +
             '<div class="welcome-ver">v3.0 // NEURAL CORE</div>' +
             '<div class="status-pill"><i></i><span>SYSTEM ONLINE</span></div>';
           var grid = document.createElement('div');
@@ -2165,7 +2165,7 @@
           newChat: 'محادثة جديدة', library: 'المكتبة', gallery: 'الصور', exportNav: 'تصدير المحادثة', exportTitle: 'تصدير المحادثة الحالية',
           custom: 'تخصيص', memory: 'الذاكرة المخصّصة',
           notebooksSec: 'دفاتر الملاحظات', newNb: 'دفتر ملاحظات جديد', chatsSec: 'المحادثات',
-          msgPh: 'اسأل VOID AI...',
+          msgPh: 'اسأل APEX AI...',
           chipProj: 'تحليل مشروع', chipChart: 'مخطط بياني', chipCode: 'فحص كود', chipWeb: 'بحث حي', chipImg: 'صورة',
           settingsTitle: 'الحساب', langTitle: 'لغة التطبيق (الواجهة)', themeTitle: 'الستايلات والألوان', themeNav: 'الستايلات', langNav: 'لغة التطبيق',
           privacyLink: 'عرض سياسة الخصوصية', logout: 'تسجيل الخروج',
@@ -2174,7 +2174,7 @@
           mMulti: 'العقول المتعددة', mMultiSub: 'رأي الخبير + الناقد + الخطة',
           mDeep: 'تحليل أعمق', mDeepSub: 'تفكير منطقي وتحليل مفصل',
           mCode: 'خبير برمجة', mCodeSub: 'بناء، فحص ثغرات، وتشغيل',
-          customTitle: 'تخصيص VOID AI', saveCustom: 'حفظ التخصيص',
+          customTitle: 'تخصيص APEX AI', saveCustom: 'حفظ التخصيص',
           memTitle: 'الذاكرة المخصّصة', saveMem: 'حفظ الذاكرة', clearMem: 'مسح',
           libTitle: 'المكتبة (الردود المحفوظة)', galTitle: 'معرض الصور',
           repTitle: 'الإبلاغ عن محتوى غير لائق', repSend: 'إرسال البلاغ',
@@ -2189,7 +2189,7 @@
           newChat: 'New Chat', library: 'Library', gallery: 'Images', exportNav: 'Export Chat', exportTitle: 'Export Current Chat',
           custom: 'Customize', memory: 'Custom Memory',
           notebooksSec: 'Notebooks', newNb: 'New Notebook', chatsSec: 'Chats',
-          msgPh: 'Ask VOID AI...',
+          msgPh: 'Ask APEX AI...',
           chipProj: 'Project Analysis', chipChart: 'Chart', chipCode: 'Code Audit', chipWeb: 'Live Search', chipImg: 'Image',
           settingsTitle: 'Account', langTitle: 'App Language (Interface)', themeTitle: 'Themes & Colors', themeNav: 'Themes', langNav: 'App Language',
           privacyLink: 'View Privacy Policy', logout: 'Log Out',
@@ -2198,7 +2198,7 @@
           mMulti: 'Multi-Mind', mMultiSub: 'Expert + Critic + Final Plan',
           mDeep: 'Deep Analysis', mDeepSub: 'Step-by-step reasoning',
           mCode: 'Code Expert', mCodeSub: 'Build, audit, and run',
-          customTitle: 'Customize VOID AI', saveCustom: 'Save Instructions',
+          customTitle: 'Customize APEX AI', saveCustom: 'Save Instructions',
           memTitle: 'Custom Memory', saveMem: 'Save Memory', clearMem: 'Clear',
           libTitle: 'Library (Saved Replies)', galTitle: 'Image Gallery',
           repTitle: 'Report Inappropriate Content', repSend: 'Submit Report',
@@ -2213,7 +2213,7 @@
           newChat: 'Nouveau chat', library: 'Bibliothèque', gallery: 'Images', exportNav: 'Exporter le chat', exportTitle: 'Exporter la discussion',
           custom: 'Personnaliser', memory: 'Mémoire perso',
           notebooksSec: 'Carnets', newNb: 'Nouveau carnet', chatsSec: 'Discussions',
-          msgPh: 'Demander à VOID AI...',
+          msgPh: 'Demander à APEX AI...',
           chipProj: 'Analyse projet', chipChart: 'Graphique', chipCode: 'Audit code', chipWeb: 'Recherche live', chipImg: 'Image',
           settingsTitle: 'Compte', langTitle: "Langue de l'application", themeTitle: 'Thèmes & Couleurs', themeNav: 'Thèmes', langNav: "Langue de l'app",
           privacyLink: 'Politique de confidentialité', logout: 'Déconnexion',
@@ -2222,7 +2222,7 @@
           mMulti: 'Multi-Esprits', mMultiSub: 'Expert + Critique + Plan',
           mDeep: 'Analyse Profonde', mDeepSub: 'Raisonnement étape par étape',
           mCode: 'Expert Code', mCodeSub: 'Créer, auditer et exécuter',
-          customTitle: 'Personnaliser VOID AI', saveCustom: 'Enregistrer',
+          customTitle: 'Personnaliser APEX AI', saveCustom: 'Enregistrer',
           memTitle: 'Mémoire personnalisée', saveMem: 'Enregistrer', clearMem: 'Effacer',
           libTitle: 'Bibliothèque (Favoris)', galTitle: "Galerie d'images",
           repTitle: 'Signaler un contenu', repSend: 'Envoyer le signalement',
